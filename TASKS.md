@@ -1,0 +1,506 @@
+# Implementation Roadmap and Task Tracker: Portfolio
+
+## 1. Document Metadata and Current State
+
+| Field | Value |
+|---|---|
+| Project Name | Portfolio (`v1.0.0`) |
+| Document Type | Central Implementation Roadmap & Task Tracker (`TASKS.md`) |
+| Status | `Approved — Active Implementation Roadmap` |
+| Portfolio Owner | Tanmay Bhatnagar |
+| Target Launch Date | December 6, 2026 |
+| Current Phase | Phase 1 — Planning and Documentation |
+| Phase 1 Progress | `8 of 9` steps completed (`88.9%`; Steps 1.1–1.8 complete; Step 1.9 pending — next active task: `P1-T09`) |
+| Authoritative Specs | `PRD.md`, `CONTENT.md`, `DESIGN.md`, `ARCHITECTURE.md`, `SECURITY.md`, `AGENTS.md` |
+
+### Current Repository & Environment State
+
+- Application implementation has not started; no application dependencies are installed.
+- Local Git repository exists on branch `main` with no initial commit and no connected remote GitHub repository.
+- External original asset staging directory (`../Portfolio-Assets/`) remains outside the repository and untouched.
+
+---
+
+## 2. Task Tracking Conventions
+
+- **Task IDs:** `P<phase>-T<number>` (e.g., `P1-T01`, `P2-T01`, `P6-T03`).
+- **Statuses:** `Pending` | `In progress` | `Blocked` | `Complete` | `Deferred`.
+- **Classifications:**
+  - `[Mandatory]` — Required for `v1.0.0` implementation.
+  - `[Release Blocker]` — Mandatory pre-deployment gate; production launch cannot proceed while unresolved.
+  - `[Owner-Dependent]` — Requires explicit owner input, asset delivery, or authorization.
+  - `[Optional / Deferred]` — Tracked separately in Section 7; excluded from `v1.0.0` release gating.
+- **Verification Commands:** Commands referencing `package.json` scripts (e.g., `npm run check`, `npm run test:unit`, `npm run build`) are **proposed commands** requiring confirmation during Phase 2 foundation setup (`P2-T04`).
+- **Completion Rule:** A task may be marked `Complete` only when its acceptance criteria are met, required verification is executed, evidence is recorded, and required owner approvals are obtained.
+
+---
+
+## 3. Progress Summary
+
+> **Note:** Progress below tracks completed mandatory tasks versus total mandatory tasks. Task counts reflect discrete tracking units, not uniform engineering effort.
+
+| Phase | Name | Mandatory Complete / Total | Status |
+|---|---|---|---|
+| Phase 1 | Planning and Documentation | 8 / 9 (88.9%) | In progress |
+| Phase 2 | Project Foundation | 0 / 7 | Pending |
+| Phase 3 | Content and Asset Preparation | 0 / 8 | Pending |
+| Phase 4 | Core Website Implementation | 0 / 7 | Pending |
+| Phase 5 | Project Case Studies | 0 / 6 | Pending |
+| Phase 6 | Interactive Terminal | 0 / 5 | Pending |
+| Phase 7 | Security, Privacy and SEO | 0 / 5 | Pending |
+| Phase 8 | Testing and Quality Assurance | 0 / 5 | Pending |
+| Phase 9 | CI/CD and Deployment | 0 / 4 | Pending |
+| Phase 10 | Production Verification and Closure | 0 / 4 | Pending |
+| **Total** | **All Phases (`v1.0.0`)** | **8 / 60 (13.3%; 52 remaining)** | **In progress** |
+
+---
+
+## 4. Phase-by-Phase Task Breakdown
+
+### Phase 1 — Planning and Documentation
+
+| ID | Task | Status | Priority | Dependencies |
+|---|---|---|---|---|
+| `P1-T01` | Step 1.1 — Workspace initialization `[Mandatory]` | `Complete` | High | None |
+| `P1-T02` | Step 1.2 — `PRD.md` specification `[Mandatory]` | `Complete` | High | `P1-T01` |
+| `P1-T03` | Step 1.3 — `CONTENT.md` inventory `[Mandatory]` | `Complete` | High | `P1-T02` |
+| `P1-T04` | Step 1.4 — `DESIGN.md` specification `[Mandatory]` | `Complete` | High | `P1-T02`, `P1-T03` |
+| `P1-T05` | Step 1.5 — `ARCHITECTURE.md` specification `[Mandatory]` | `Complete` | High | `P1-T02`–`P1-T04` |
+| `P1-T06` | Step 1.6 — `SECURITY.md` specification `[Mandatory]` | `Complete` | High | `P1-T02`–`P1-T05` |
+| `P1-T07` | Step 1.7 — `AGENTS.md` operating rules `[Mandatory]` | `Complete` | High | `P1-T02`–`P1-T06` |
+
+- **`P1-T08`: Step 1.8 — Create `TASKS.md`** `[Mandatory]` `[Owner-Dependent]`
+  - **Status:** `Complete` | **Priority:** High | **Dependencies:** `P1-T01`–`P1-T07`
+  - **Scope:** Author central dependency-ordered roadmap in `TASKS.md` without modifying other files or scaffolding code.
+  - **Acceptance Criteria:** Covers Phases 1–10, traceability to `PRD.md`/`DESIGN.md`/`ARCHITECTURE.md`/`SECURITY.md`, release blockers, schedule, and current state accurately.
+  - **Verification:** File inspection against all approved specs; `git status` confirms only `TASKS.md` modified.
+  - **Evidence / Blockers:** Execution report reviewed and owner-review closure recorded (specification-level acceptance); zero blockers.
+
+- **`P1-T09`: Step 1.9 — Final Documentation Review and Git Setup** `[Mandatory]` `[Owner-Dependent]`
+  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P1-T08`
+  - **Scope:** Cross-document consistency review and `ARCHITECTURE.md` Section 17 editorial fix (`"2 GitHub releases (TraceLens, Nexis, Aesora—3 releases total)"` -> `3 GitHub releases (TraceLens, Nexis, and Aesora)`) **completed in Step 1.9.1**; remaining scope: create initial `README.md`; configure `.gitignore` (`node_modules/`, `dist/`, `.astro/`, `.env*`) and `.editorconfig`; verify zero secrets/PII and that `../Portfolio-Assets/` remains outside the repo; review staged files; create initial Git commit, private GitHub repo, remote connection, and initial push **only after explicit owner authorization**.
+  - **Acceptance Criteria:** Specs aligned and `ARCHITECTURE.md` editorial fix applied (verified in Step 1.9.1); `.gitignore`/`.editorconfig`/`README.md` ready; initial commit and private remote push completed only upon authorization.
+  - **Verification:** File inspection, `git status`, `git diff`, `git log -1`, `git remote -v`.
+  - **Blockers:** Owner review of `TASKS.md` and explicit authorization for commit/repo creation/push.
+
+---
+
+### Phase 2 — Project Foundation
+
+- **`P2-T01`: Verify Runtime and Dependency Compatibility** `[Mandatory]`
+  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P1-T09`
+  - **Scope:** Verify Node.js LTS (e.g., `22.x`) and `npm` availability; verify Astro, React, `@astrojs/react`, `@astrojs/sitemap`, Tailwind CSS, TypeScript, Vitest, and Playwright compatibility and licenses (`ARCHITECTURE.md` Section 3.2, `SECURITY.md` Section 16).
+  - **Acceptance Criteria:** Compatible LTS Node/npm and package versions confirmed with no unapproved frameworks.
+  - **Verification:** `node -v`, `npm -v`, registry metadata inspection.
+
+- **`P2-T02`: Scaffold Astro Project** `[Mandatory]` `[Owner-Dependent]`
+  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P2-T01`
+  - **Scope:** Initialize Astro within `Portfolio/` without overwriting `PRD.md`, `CONTENT.md`, `DESIGN.md`, `ARCHITECTURE.md`, `SECURITY.md`, `AGENTS.md`, `TASKS.md`, or `README.md`. Obtain explicit owner authorization before installing dependencies.
+  - **Acceptance Criteria:** Astro project initialized cleanly; all Phase 1 docs preserved intact.
+  - **Verification:** `git status`, `git diff` on documentation files.
+  - **Blockers:** Requires explicit owner authorization for dependency installation (`AGENTS.md` Section 4).
+
+- **`P2-T03`: Configure React, Strict TypeScript, and Tailwind CSS** `[Mandatory]`
+  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P2-T02`
+  - **Scope:** Configure `@astrojs/react`, strict `tsconfig.json` (`strict: true`), and supported Tailwind CSS integration (`astro.config.mjs`) (`PRD.md` `FR-008`, `ARCHITECTURE.md` Section 3.1).
+  - **Acceptance Criteria:** React island hydration supported; strict TS enforced; Tailwind compiles with custom CSS tokens.
+  - **Verification:** Inspect `astro.config.mjs` and `tsconfig.json`; run proposed `npm run check`.
+
+- **`P2-T04`: Establish Directory Structure and `package.json` Scripts** `[Mandatory]`
+  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P2-T03`
+  - **Scope:** Create `src/` (`assets/`, `components/`, `data/`, `layouts/`, `lib/`, `pages/`, `styles/`), `public/`, and `tests/` (`unit/`, `integration/`, `e2e/`); configure `dev`, `check`, `test:unit`, `test:integration`, `test:e2e`, `build`, and `preview` scripts (`ARCHITECTURE.md` Sections 5, 21.1).
+  - **Acceptance Criteria:** Directory layout matches `ARCHITECTURE.md` Section 5; all scripts defined and confirmed.
+  - **Verification:** Directory listing and `package.json` inspection.
+
+- **`P2-T05`: Configure Lockfile, Vitest, and Playwright** `[Mandatory]`
+  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P2-T04`
+  - **Scope:** Commit `package-lock.json` (`npm ci` reproducible); configure Vitest (`tests/unit`, `tests/integration`) and Playwright (`tests/e2e` targeting `astro preview`) (`ARCHITECTURE.md` Section 20).
+  - **Acceptance Criteria:** `npm ci` works deterministically; Vitest and Playwright execute baseline sanity checks.
+  - **Verification:** `npm ci`, proposed `npm run test:unit`, `npx playwright --version`.
+
+- **`P2-T06`: Run Initial Dependency Audit** `[Mandatory]` `[Release Blocker]`
+  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P2-T05`
+  - **Scope:** Inspect install scripts and run `npm audit --audit-level=high` (`PRD.md` `SEC-007`, `SECURITY.md` Section 16). Never run `npm audit fix --force` automatically.
+  - **Acceptance Criteria:** Zero unresolved high or critical advisories.
+  - **Verification:** `npm audit --audit-level=high`.
+
+- **`P2-T07`: Verify Local Dev Server, Type Checking, and Initial Build** `[Mandatory]`
+  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P2-T05`
+  - **Scope:** Confirm `astro dev`, `astro check && tsc --noEmit`, and `astro build` produce clean `dist/` output.
+  - **Acceptance Criteria:** Zero type errors; clean static `dist/` build; local dev server serves without errors.
+  - **Verification:** Proposed `npm run check`, `npm run build`, `npm run dev` smoke check.
+
+---
+
+### Phase 3 — Content and Asset Preparation
+
+> **Phase 3 Dependency Note:** Development of project layouts, content modules, and case study routes (Phases 4–6) may proceed independently while awaiting sanitized screenshots (`P3-T06`) or the owner-supplied public resume (`P3-T08`), without introducing generated replacement screenshots. Integration of approved sanitized screenshots (`P3-T06`), final visual acceptance (`P8-T04`), and production release approval (`P9-T04`) remain mandatory release gates alongside the resume gate (`P3-T08`).
+
+- **`P3-T01`: Create Shared TypeScript Content Types** `[Mandatory]`
+  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P2-T03`
+  - **Scope:** Implement `src/data/types.ts` defining `ProjectSlug`, `CredentialType`, `PersonalProfile`, `ProjectRecord` (including `_verification`), `SkillGroup`, `ExperienceEntry`, `EducationEntry`, `CredentialEntry`, and `ResumeMetadata` (`ARCHITECTURE.md` Section 8.2).
+  - **Acceptance Criteria:** Strict types cover all 12 case study fields, 4 slugs, 9 credentials, and non-public `_verification` separation.
+  - **Verification:** Proposed `npm run check`.
+
+- **`P3-T02`: Populate Profile, Contact, Skills, Experience, and Education** `[Mandatory]`
+  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P3-T01`
+  - **Scope:** Populate `src/data/profile.ts` and `src/data/background.ts` from `CONTENT.md` Sections 6, 8–10, 13 (ServiceNow labeled `Virtual Internship / Training Program`; no skill percentages; Astro/TS omitted unless verified).
+  - **Acceptance Criteria:** Exact owner-confirmed copy; zero emojis, phone numbers, or excluded claims.
+  - **Verification:** File inspection + unit validation (`P3-T05`).
+
+- **`P3-T03`: Populate Four Approved Projects and Verify External URLs** `[Mandatory]`
+  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P3-T01`
+  - **Scope:** Populate `src/data/projects.ts` with `tracelens`, `nexis`, `aesora`, and `explainable-autism-detection` (`CONTENT.md` Section 7), preserving historical test qualifications, known limitations, Aesora non-audit framing, and EAD mock-inference disclosure; verify approved external URLs.
+  - **Acceptance Criteria:** Exactly 4 projects with all 12 case study fields; zero `GitHub Resume Automation` references; external URLs verified (`https:`/`mailto:` only).
+  - **Verification:** Unit validation (`P3-T05`) + link check.
+
+- **`P3-T04`: Populate Nine Approved Credentials** `[Mandatory]`
+  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P3-T01`
+  - **Scope:** Populate `src/data/credentials.ts` with the exact 9 entries and 5 public verification URLs (`CONTENT.md` Section 11), excluding Vityarthi, MATLAB, raw credential IDs, NPTEL roll numbers, and certificate PDFs.
+  - **Acceptance Criteria:** `CREDENTIALS.length === 9`; zero excluded issuers or raw IDs.
+  - **Verification:** Unit validation (`P3-T05`).
+
+- **`P3-T05`: Implement Build-Time Content Validation** `[Mandatory]`
+  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P3-T02`–`P3-T04`
+  - **Scope:** Implement `src/data/validate.ts` asserting exact counts (4 projects, 9 credentials), unique slugs, non-empty required fields, zero `TODO`/`PENDING`, excluded-term guards (`Vityarthi`, `MATLAB`, `GitHub Resume Automation`, emojis), URL scheme checks, and asset/resume gates (`ARCHITECTURE.md` Section 8.3).
+  - **Acceptance Criteria:** Validation fails fast on any inventory, privacy, or URL violation.
+  - **Verification:** Proposed `npm run test:unit`.
+
+- **`P3-T06`: Select, Sanitize Copies, Optimize Images, and Author Alt/Captions** `[Mandatory]` `[Release Blocker]` `[Owner-Dependent]`
+  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P2-T04`, `P3-T03`
+  - **Scope:** Copy only selected screenshots and 3 logos (`Metadata.png`, `Nexis.png`, `Aesora.png`) from `../Portfolio-Assets/` into `src/assets/` (leaving all 38 screenshots, 3 logos, 9 cert PDFs, raw resume, and private docs untouched in `../Portfolio-Assets/`); crop/redact local Windows paths on `TraceLens`, `Nexis`, and `Aesora` copies (omit/redact `gui_history_tab.png`); strip EXIF/`tEXt`/`iTXt` metadata; optimize (`AVIF`/`WebP` + PNG fallback, downscale EAD `3840px` and `Nexis.png` `256x275`); author descriptive `alt` and `<figcaption>` text (`DESIGN.md` Section 11, `ARCHITECTURE.md` Section 15.2).
+  - **Acceptance Criteria:** Sanitized copies crisp and path-free; originals unmodified; owner approves public asset set.
+  - **Verification:** Visual inspection, metadata check, `astro build` image processing.
+
+- **`P3-T07`: Verify and Prepare Self-Hosted WOFF2 Fonts and Licenses** `[Mandatory]` `[Release Blocker]`
+  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P2-T04`
+  - **Scope:** Download official `Geist Sans` (`400`, `500`, `600`) and `IBM Plex Mono` (`400`, `500`, `600`) `WOFF2` files to `public/fonts/`; verify and retain `OFL-1.1` `OFL.txt` license files (`DESIGN.md` Section 4.5, `PRD.md` `DES-003`).
+  - **Acceptance Criteria:** Self-hosted `WOFF2` and `OFL.txt` present in `public/fonts/`; zero external font CDNs.
+  - **Verification:** File inspection of `public/fonts/` and `OFL.txt`.
+
+- **`P3-T08`: Validate Owner-Supplied Public Resume PDF** `[Mandatory]` `[Release Blocker]` `[Owner-Dependent]`
+  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P2-T04`, `P3-T02`
+  - **Scope:** Receive sanitized `Tanmay_Bhatnagar_Resume.pdf` (personal phone number removed) from owner into `public/`; run 11-point resume privacy checklist (`SECURITY.md` Section 14.1); record `lastUpdated` and set `sanitizedVerified: true` in `src/data/profile.ts`; obtain owner approval for public distribution.
+  - **Acceptance Criteria:** Phone number absent in visual and `pdftotext` extraction; clean PDF metadata; selectable text intact; owner approved.
+  - **Verification:** Visual review, `pdftotext`, PDF metadata inspection, `validate.ts`.
+  - **Blockers:** Owner delivery of sanitized `Tanmay_Bhatnagar_Resume.pdf`.
+
+---
+
+### Phase 4 — Core Website Implementation
+
+- **`P4-T01`: Global Styling, Design Tokens, Typography, and Layout Foundations** `[Mandatory]`
+  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P2-T04`, `P3-T07`
+  - **Scope:** Implement `src/styles/tokens.css` (exact 8 `Midnight Terminal` hex tokens) and `src/styles/global.css` (`@font-face` `font-display: swap`, `Geist Sans` + `IBM Plex Mono`, `:focus-visible` `2px solid #7AA2F7`, `prefers-reduced-motion`, `scroll-margin-top`, `68ch` prose measure) (`DESIGN.md` Sections 3–5).
+  - **Acceptance Criteria:** Only approved 8 tokens used; `#1F2A37` decorative-only; `#7AA2F7` buttons use `#0B0F14` text; zero emojis/gradients/glows.
+  - **Verification:** CSS inspection + contrast audit (`DAC-01`, `DAC-02`).
+
+- **`P4-T02`: Base Layout, Header, Accessible Mobile Navigation, and Footer** `[Mandatory]`
+  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P3-T02`, `P4-T01`
+  - **Scope:** Implement `BaseLayout.astro` (landmarks, skip link, font preloads), `Header.astro`, `MobileNav.astro` (`44x44px` trigger, `aria-expanded`, `Escape` close & focus return), and `Footer.astro` (`DESIGN.md` Sections 6.2, 7).
+  - **Acceptance Criteria:** Conventional navigation works without terminal JS; keyboard and mobile drawer accessible.
+  - **Verification:** Proposed `npm run check`, `npm run build`, Playwright nav tests.
+
+- **`P4-T03`: Hero Section and Initial Static Terminal Presentation** `[Mandatory]`
+  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P3-T02`, `P4-T02`
+  - **Scope:** Implement `Hero.astro` (Option A: intro left, terminal mount right on desktop; stacked on tablet/mobile) with approved copy, `Explore Projects` / `View Resume` CTAs, and SSR-rendered initial terminal preview (`whoami`, `ls projects/`) (`DESIGN.md` Section 8).
+  - **Acceptance Criteria:** Essential hero content and initial terminal output paint in static HTML without JS.
+  - **Verification:** Inspect `dist/index.html` and Playwright SSR check.
+
+- **`P4-T04`: About and Selected Projects Sections** `[Mandatory]`
+  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P3-T02`, `P3-T03`, `P4-T02` (screenshot integration & visual acceptance gated by `P3-T06`)
+  - **Scope:** Implement `About.astro` (`4:8` split) and `SelectedProjects.astro` (`TraceLensShowcase.astro` full-width `5:7` prominence without repeated "flagship" labels + 3-column `ProjectCard.astro` for Nexis, Aesora, EAD with `Research Prototype · Mock Inference Only` badge) (`DESIGN.md` Sections 6.2, 9).
+  - **Acceptance Criteria:** Exact homepage sequence (`About` before `Selected Projects`); discrete accessible links (no card-wrapping `<a>`).
+  - **Verification:** DOM/visual inspection + `npm run test:integration`.
+
+- **`P4-T05`: Technical Skills, Professional Experience, and Education Sections** `[Mandatory]`
+  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P3-T02`, `P4-T02`
+  - **Scope:** Implement `Skills.astro` (5 categories, no percentages), `Experience.astro` (`ServiceNow Virtual Intern` with `Virtual Internship / Training Program` label), and `Education.astro` (VIT Bhopal B.Tech CSE Cybersecurity & Digital Forensics) (`DESIGN.md` Section 12).
+  - **Acceptance Criteria:** Accurate factual records; clean `4:8` editorial rows and semantic `<ul>` lists.
+  - **Verification:** Content inspection + `npm run test:integration`.
+
+- **`P4-T06`: Certifications & Credentials, Resume, and Contact Sections** `[Mandatory]`
+  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P3-T02`, `P3-T04`, `P3-T08`, `P4-T02`
+  - **Scope:** Implement `Credentials.astro` (9 entries, 5 `Verify` links, no raw IDs/roll numbers/PDFs), `Resume.astro` (`<section id="resume">`, View + Download PDF), and `Contact.astro` (`<section id="contact">`, `mailto:`, GitHub, LinkedIn; no contact form or phone) (`DESIGN.md` Sections 12.3, 13).
+  - **Acceptance Criteria:** Distinct `#resume` and `#contact` landmarks; `44x44px` touch targets; `rel="noopener noreferrer"` on external links.
+  - **Verification:** DOM/accessibility inspection + link attribute check.
+
+- **`P4-T07`: Custom 404 Page and Responsive/Accessibility Refinement** `[Mandatory]`
+  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P4-T02`–`P4-T06`
+  - **Scope:** Implement `src/pages/404.astro` (`noindex`, recovery links to `/` and `/#projects`) and refine responsive spacing/reflow across `320px`, `360px`, `390px`, `768px`, `1280px+`.
+  - **Acceptance Criteria:** All 11 homepage sections + 404 match `DESIGN.md` with zero horizontal overflow.
+  - **Verification:** Proposed `npm run build`, Playwright viewport checks.
+
+---
+
+### Phase 5 — Project Case Studies
+
+- **`P5-T01`: Shared Static Project Route Generation and Case Study Layout** `[Mandatory]`
+  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P3-T03`, `P4-T02` (screenshot integration & visual acceptance gated by `P3-T06`)
+  - **Scope:** Implement `src/pages/projects/[slug].astro` (`getStaticPaths()` restricted to 4 approved slugs), `CaseStudyMeta.astro`, and `ScreenshotGallery.astro` (responsive figures, captions, native `<dialog>` full-size lightbox with `Escape` close) (`ARCHITECTURE.md` Sections 6–7, `DESIGN.md` Section 10).
+  - **Acceptance Criteria:** Generates exactly 4 static case study routes; all 12 `FR-005` fields rendered cleanly on desktop and mobile.
+  - **Verification:** Proposed `npm run check`, `npm run build`.
+
+- **`P5-T02`: TraceLens Case Study (`/projects/tracelens`)** `[Mandatory]`
+  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P5-T01`
+  - **Scope:** Render TraceLens case study with deeper technical detail, sanitized GUI/CLI screenshots, `225 passed` historical test qualification, local SQLite/write-back limitations, and MIT/repo/release (`v2.0.0-cli`) links (`CONTENT.md` 7.1).
+  - **Acceptance Criteria:** All 12 fields accurate; zero local Windows paths in screenshots; no repeated "flagship" labels.
+  - **Verification:** Route build check + visual/content review.
+
+- **`P5-T03`: Nexis Case Study (`/projects/nexis`)** `[Mandatory]`
+  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P5-T01`
+  - **Scope:** Render Nexis case study with sanitized CLI screenshots, `186 @Test methods` historical qualification, unsigned JSON/WatchService limitations, and repo/release (`v1.0.0`) links (`CONTENT.md` 7.2).
+  - **Acceptance Criteria:** All 12 fields accurate; sanitized screenshots; historical test note explicit.
+  - **Verification:** Route build check + visual/content review.
+
+- **`P5-T04`: Aesora Case Study (`/projects/aesora`)** `[Mandatory]`
+  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P5-T01`
+  - **Scope:** Render Aesora case study with sanitized CLI screenshots, `8 test functions / 13 assertions` historical qualification, explicit non-audited cryptographic disclosure, known limitations, and repo/release (`Aesora-v1-0-0`) links (`CONTENT.md` 7.3).
+  - **Acceptance Criteria:** Never claims independent audit or production-ready crypto; all 12 fields accurate.
+  - **Verification:** Route build check + visual/content review.
+
+- **`P5-T05`: Explainable Autism Detection Case Study (`/projects/explainable-autism-detection`)** `[Mandatory]`
+  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P5-T01`
+  - **Scope:** Render EAD case study with 5 privacy-cleared UI screenshots, `126 pytest + 7 node --test` historical qualification, explicit **research prototype**, **mock inference (`MODEL_MODE=mock`)**, and **non-clinical** disclosures (`PRD.md` `FR-006`, `CONTENT.md` 7.4).
+  - **Acceptance Criteria:** Zero clinical/diagnostic efficacy claims; live demo link included only if workflow verified (`P8-T05`).
+  - **Verification:** Route build check + editorial/copy review.
+
+- **`P5-T06`: Case Study Links, Internal Navigation, and Direct-Access Verification** `[Mandatory]`
+  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P5-T02`–`P5-T05`
+  - **Scope:** Verify `Back to Selected Projects`, `Next Project` cycling, external repo/release/demo links (`rel="noopener noreferrer"`), and direct URL access / browser refresh across all 4 routes (`ARCHITECTURE.md` Section 6.2).
+  - **Acceptance Criteria:** All 4 routes return HTTP 200 on direct access/refresh; zero broken internal links.
+  - **Verification:** Proposed `npm run test:integration` and Playwright route tests.
+
+---
+
+### Phase 6 — Interactive Terminal
+
+- **`P6-T01`: Terminal Types and Shared Public Content Payload** `[Mandatory]`
+  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P3-T01`–`P3-T04`
+  - **Scope:** Implement `src/lib/terminal/types.ts` and `buildTerminalPayload()` stripping `_verification` and full prose so terminal and UI share one content source (`ARCHITECTURE.md` Sections 9–10).
+  - **Acceptance Criteria:** Only public fields serialized to `InteractiveTerminal.tsx`; strict TypeScript types.
+  - **Verification:** Proposed `npm run check` + payload inspection.
+
+- **`P6-T02`: Deterministic Parser, 15-Command Registry, Handlers, and Safe Navigation** `[Mandatory]`
+  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P6-T01`
+  - **Scope:** Implement `parser.ts` (trim, collapse spaces, lowercase match, `128`-char max, strip `[\x00-\x1F\x7F]`), `registry.ts` (15 commands only via `Map` / `Object.hasOwn()`), `handlers.ts` (all 15 commands + safe error messages), and validated navigation mapping (`/projects/<slug>` + static external links) (`PRD.md` `TERM-005`, `SECURITY.md` Section 7).
+  - **Acceptance Criteria:** Exactly 15 commands supported; prototype keys rejected; zero `eval`/`Function`/`fetch`/shell execution.
+  - **Verification:** Proposed `npm run test:unit`.
+
+- **`P6-T03`: Autocomplete Logic and Validated Session History Storage** `[Mandatory]`
+  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P6-T02`
+  - **Scope:** Implement `autocomplete.ts` (prefix matching for commands and 4 slugs) and `sessionStorage` (`portfolio_term_history`, max `50` validated normalized commands, `try/catch` + schema validation, in-memory fallback) (`SECURITY.md` Section 8).
+  - **Acceptance Criteria:** Invalid/malformed inputs never persisted; corrupted storage resets cleanly without throwing.
+  - **Verification:** Proposed `npm run test:unit`.
+
+- **`P6-T04`: React Terminal Interface (`InteractiveTerminal.tsx`)** `[Mandatory]`
+  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P4-T03`, `P6-T02`, `P6-T03`
+  - **Scope:** Implement `InteractiveTerminal.tsx` with single SSR initial output (`whoami`, `ls projects/`), `client:idle` hydration, `200`-block FIFO scrollback, mobile compact/expand toggle (`aria-expanded`), non-trapping keyboard (`Tab` / `ArrowRight` / clickable chips, `Shift+Tab`, `Escape`, `Up/Down`), no auto-focus, `aria-live="polite"`, and `prefers-reduced-motion` (`< 1.8s` intro bypass) (`DESIGN.md` Section 8.4, `ARCHITECTURE.md` Sections 10–12).
+  - **Acceptance Criteria:** Plain-text React rendering only (no `dangerouslySetInnerHTML`); zero horizontal overflow; accessible without trapping `Tab`.
+  - **Verification:** Proposed `npm run check`, `npm run build`, Playwright keyboard/mobile tests.
+
+- **`P6-T05`: Terminal Unit, Integration, and Browser Verification** `[Mandatory]`
+  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P6-T02`–`P6-T04`
+  - **Scope:** Write and run Vitest unit tests (15 commands, bounds, prototype keys, storage corruption) and Playwright E2E tests (keyboard non-trapping, `Escape`/`Shift+Tab`, XSS inertness, reduced motion, mobile expand/collapse) (`SECURITY.md` Section 22).
+  - **Acceptance Criteria:** All terminal functional, accessibility, and security tests pass.
+  - **Verification:** Proposed `npm run test:unit` and `npm run test:e2e`.
+
+---
+
+### Phase 7 — Security, Privacy and SEO
+
+> **Cross-Phase Build & Iterative Verification Policy (Phases 7–9):** Phases 7 and 8 execute iteratively without circular blocking:
+> 1. Initial `astro build` runs are permitted immediately after application implementation (`P4-T07`, `P5-T06`, `P6-T04`) so `dist/` exists for `P7-T02` and `P7-T04`.
+> 2. `P7-T04` inspects generated HTML, CSS, and JS in `dist/` to finalize CSP and `public/_headers`.
+> 3. Subsequent rebuilds after security/CSP/SEO changes (`P7-T04`, `P7-T05`, `P9-T03`) are re-verified via `P8-T02` (integration) and `P8-T03` (Playwright browser tests).
+> 4. `P9-T01` and `P9-T03` perform final verification on the exact `dist/` artifact intended for deployment.
+
+- **`P7-T01`: Content, Link Validation, and Terminal Security Review** `[Mandatory]`
+  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P3-T05`, `P6-T05`
+  - **Scope:** Verify `src/lib/links.ts` (`https:`/`mailto:` only, `rel="noopener noreferrer"`), `validate.ts`, and `InteractiveTerminal.tsx` against `SECURITY.md` Sections 7–9, 12.
+  - **Acceptance Criteria:** Zero unsafe URL schemes, zero `dangerouslySetInnerHTML`/`set:html`, zero open redirects.
+  - **Verification:** Static code review + Vitest security tests.
+
+- **`P7-T02`: Production Artifact, Secret, Resume, and Screenshot Privacy Checks** `[Mandatory]` `[Release Blocker]`
+  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P3-T06`, `P3-T08`, `P4-T07`, `P5-T06` (requires an existing `dist/` build from `astro build`)
+  - **Scope:** Inspect `dist/` for unexpected extensions, certificate PDFs, `.md`/`.env*`, local `C:\Users\` paths, raw IDs/roll numbers, secrets, `_verification` leaks, and excluded terms (`SECURITY.md` Section 20); confirm resume 11-point check and screenshot sanitization.
+  - **Acceptance Criteria:** Zero privacy or secret leaks in repo or `dist/`; `Tanmay_Bhatnagar_Resume.pdf` verified.
+  - **Verification:** Automated `dist/` scan (`test:integration`) + manual visual inspection.
+
+- **`P7-T03`: Dependency Vulnerability Audit** `[Mandatory]` `[Release Blocker]`
+  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P2-T06`, `P6-T05`
+  - **Scope:** Run `npm audit --audit-level=high` across final `package-lock.json` (`PRD.md` `SEC-007`, `AC-009`).
+  - **Acceptance Criteria:** Zero unresolved high or critical vulnerabilities.
+  - **Verification:** `npm audit --audit-level=high`.
+
+- **`P7-T04`: Built `dist/` Inspection, Restrictive CSP, and `_headers` Configuration** `[Mandatory]` `[Release Blocker]`
+  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P4-T07`, `P5-T06`, `P6-T04` (requires an initial `dist/` build from `astro build`)
+  - **Scope:** Inspect generated HTML/CSS/JS in `dist/` for inline scripts/styles; test provisional CSP (`SECURITY.md` Section 10.2) against `astro preview` without weakening CSP for convenience; configure `public/_headers` (`CSP`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options: DENY`, cache rules) (`SECURITY.md` Sections 10–11).
+  - **Acceptance Criteria:** Zero CSP violations in browser across `/`, 4 `/projects/<slug>`, and `/404`; terminal hydrates cleanly.
+  - **Verification:** `dist/` inspection + Playwright CSP/console check on `astro preview`.
+
+- **`P7-T05`: SEO Metadata, Canonical URLs, Sitemap, `robots.txt`, and Preview `noindex`** `[Mandatory]`
+  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P4-T02`, `P5-T01`, `P7-T04`
+  - **Scope:** Verify unique `<title>`, `<meta name="description">`, Open Graph tags, `<link rel="canonical">`, `404.astro` `noindex`, `@astrojs/sitemap` (`dist/sitemap-index.xml` excluding `/404`), `public/robots.txt`, and preview `noindex` (`X-Robots-Tag` / `CF_PAGES_BRANCH`) (`ARCHITECTURE.md` Section 18). Keep `Person` JSON-LD deferred and OG image optional; keep final hostname pending `P9-T03`.
+  - **Acceptance Criteria:** All indexable pages have valid SEO metadata; preview `noindex` configured; no unverified hostname hardcoded.
+  - **Verification:** `dist/` HTML/sitemap inspection + `robots.txt` check.
+
+---
+
+### Phase 8 — Testing and Quality Assurance
+
+- **`P8-T01`: Full Type Checking and Unit Test Suite** `[Mandatory]`
+  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P6-T05`, `P7-T01`
+  - **Scope:** Run `astro check && tsc --noEmit` and Vitest unit suite (`tests/unit`: content validation, terminal parser/handlers/security).
+  - **Acceptance Criteria:** Zero TypeScript/Astro errors; 100% unit tests passing.
+  - **Verification:** Proposed `npm run check` and `npm run test:unit`.
+
+- **`P8-T02`: Production Build Integration and Privacy Inspection** `[Mandatory]`
+  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P4-T07`, `P5-T06`, `P8-T01` (initial build); `P7-T02`, `P7-T04` (final `dist/` verification after security/CSP updates)
+  - **Scope:** Run `astro build` and Vitest integration suite (`tests/integration`) against `dist/` verifying all 6 routes, 11 sections, 12 case study fields, shared content parity, resume presence, and privacy/exclusion scans.
+  - **Acceptance Criteria:** All integration and `dist/` privacy assertions pass.
+  - **Verification:** Proposed `npm run build` and `npm run test:integration`.
+
+- **`P8-T03`: Browser & End-to-End Verification (Playwright)** `[Mandatory]`
+  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P8-T02`
+  - **Scope:** Run Playwright (`tests/e2e`) against `astro preview` covering: all 4 project routes, custom `/404`, conventional nav, JS-disabled fallback, keyboard navigation, terminal autocomplete & non-trapping, `prefers-reduced-motion`, resume view/download, XSS inertness, and responsive zero-overflow (`scrollWidth <= clientWidth`) at `320px`, `360px`, `390px`, `768px`, and `1280px+` (`PRD.md` `AC-002`–`AC-006`).
+  - **Acceptance Criteria:** All E2E checks pass with zero console/CSP errors and zero horizontal overflow.
+  - **Verification:** Proposed `npm run test:e2e`.
+
+- **`P8-T04`: Manual Accessibility Audit and Lighthouse Measurements** `[Mandatory]` `[Release Blocker]`
+  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P8-T03`
+  - **Scope:** Perform manual WCAG 2.2 AA audit (keyboard flow, focus visibility, `NVDA`/`VoiceOver` screen-reader live-region restraint, 200% zoom) and measure Lighthouse desktop/mobile (`Performance >= 90`, `Accessibility >= 95`, `Best Practices >= 95`, `SEO >= 95`, `CLS <= 0.1`; ~50 KB JS / ~15 KB CSS tracked as non-blocking optimization targets) (`PRD.md` `AC-001`, `DESIGN.md` Section 16).
+  - **Acceptance Criteria:** Lighthouse targets met AND manual keyboard/screen-reader checks pass (automated scores alone are insufficient).
+  - **Verification:** Lighthouse CLI/DevTools report + manual WCAG 2.2 AA checklist.
+
+- **`P8-T05`: EAD Live Browser Workflow Check, Final Audit, and Regression Testing** `[Mandatory]` `[Release Blocker]` `[Owner-Dependent]`
+  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P7-T03`, `P8-T03`
+  - **Scope:** Verify complete browser workflow on `https://explainable-autism-detection.onrender.com` (if linked as live demo); distinguish bot protection (`403`/`429`) from real `404`/`410` across external links; run final `npm audit --audit-level=high`; re-run affected tests after any fixes (`CONTENT.md` Section 17.2, `PRD.md` `AC-008`).
+  - **Acceptance Criteria:** External links verified; EAD demo workflow confirmed (or live link omitted if unavailable); final audit clean; zero regressions.
+  - **Verification:** Manual browser check, link check, `npm audit --audit-level=high`, `npm run check && npm run test:unit && npm run build && npm run test:integration && npm run test:e2e`.
+
+---
+
+### Phase 9 — CI/CD and Deployment
+
+- **`P9-T01`: Configure GitHub Actions CI Verification (`.github/workflows/ci.yml`)** `[Mandatory]` `[Release Blocker]`
+  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P8-T01`–`P8-T05`
+  - **Scope:** Create `ci.yml` (`pull_request` and `push` to `main`, `permissions: { contents: read }`, zero deploy secrets, SHA-pinned actions) running `npm ci`, `check`, `test:unit`, `build`, `test:integration`, `test:e2e`, `npm audit --audit-level=high`, and `dist/` privacy checks; upload verified `dist/` artifact with separate internal verification metadata (`ARCHITECTURE.md` Section 22.2, `SECURITY.md` Section 19).
+  - **Acceptance Criteria:** `ci.yml` passes on `main` and uploads verified `dist/` without exposing internal metadata in `dist/`.
+  - **Verification:** Inspect workflow run logs and artifact contents in GitHub Actions.
+
+- **`P9-T02`: Configure Owner-Triggered Deployment Workflow (`.github/workflows/deploy.yml`)** `[Mandatory]` `[Release Blocker]` `[Owner-Dependent]`
+  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P9-T01`
+  - **Scope:** Create `deploy.yml` (`workflow_dispatch`, restricted to `refs/heads/main`, `concurrency: cancel-in-progress: false`, SHA-pinned actions, pinned Wrangler version, least-privilege Cloudflare API token & Account ID in GitHub Secrets) validating repo, `ci.yml` run status, exact commit SHA, artifact identity/integrity, and preview/production separation (`SECURITY.md` Section 19). Disable competing Cloudflare Git auto-build.
+  - **Acceptance Criteria:** Only exact CI-verified `main` `dist/` artifact can deploy; untrusted PR artifacts rejected.
+  - **Verification:** Workflow configuration audit + Cloudflare Pages Direct Upload config check.
+
+- **`P9-T03`: Finalize Public Hostname, Canonical URLs, Sitemap, and Pre-Release Gates** `[Mandatory]` `[Release Blocker]` `[Owner-Dependent]`
+  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P7-T05`, `P9-T01`, `P9-T02`
+  - **Scope:** Confirm Cloudflare Pages hostname / custom domain; update canonical URLs and sitemap config in `astro.config.mjs` / `public/robots.txt`; **trigger a fresh `ci.yml` build and full verification** because `dist/` changes; confirm all mandatory release blockers (Section 6) are cleared.
+  - **Acceptance Criteria:** Verified hostname configured; fresh `ci.yml` green on target `main` SHA; all pre-deployment blockers cleared.
+  - **Verification:** `ci.yml` run green on final `main` commit SHA.
+
+- **`P9-T04`: Authorize and Deploy Verified Production Artifact** `[Mandatory]` `[Release Blocker]` `[Owner-Dependent]`
+  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P9-T03`
+  - **Scope:** Obtain explicit owner authorization and trigger `deploy.yml` (`workflow_dispatch` on `main`) to upload the exact CI-verified `dist/` artifact to Cloudflare Pages production (`AGENTS.md` Section 12).
+  - **Acceptance Criteria:** Wrangler Direct Upload succeeds without rebuilding unchecked artifacts; live deployment active.
+  - **Verification:** `deploy.yml` run log + Cloudflare Pages deployment record.
+  - **Blockers:** Explicit owner production deployment authorization.
+
+---
+
+### Phase 10 — Production Verification and Closure
+
+- **`P10-T01`: Verify Live Production Routes, HTTPS, Headers, CSP, and Indexing** `[Mandatory]` `[Release Blocker]`
+  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P9-T04`
+  - **Scope:** Verify live `/`, all 4 `/projects/<slug>` routes (direct access + browser refresh), custom `/404` (HTTP 404), HTTPS, live HTTP security headers (`CSP`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`), zero CSP console errors, production indexing enabled, and preview `noindex` (`PRD.md` `AC-009`, `AC-010`, `SECURITY.md` `SAC-REL-05`–`08`).
+  - **Acceptance Criteria:** All routes, HTTPS, headers, enforced CSP, and indexing rules verified on live responses.
+  - **Verification:** `curl -I` / HTTP response checks + browser DevTools inspection.
+
+- **`P10-T02`: Verify Live Production Functionality and Asset Privacy** `[Mandatory]` `[Release Blocker]`
+  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P10-T01`
+  - **Scope:** Verify live terminal hydration and 15 commands, conventional navigation, JS-disabled fallback, `Tanmay_Bhatnagar_Resume.pdf` view & download, external links (`rel="noopener noreferrer"`), 9 credentials presentation, deployment artifact identity, and public asset privacy spot-check (`SECURITY.md` `SAC-REL-09`–`10`).
+  - **Acceptance Criteria:** All functional flows and privacy checks pass on live production URL.
+  - **Verification:** Live browser walkthrough + URL spot-check.
+
+- **`P10-T03`: Verify Live Production Accessibility and Performance** `[Mandatory]` `[Release Blocker]`
+  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P10-T01`
+  - **Scope:** Run Lighthouse against live production URL (`Perf >= 90`, `A11y >= 95`, `BP >= 95`, `SEO >= 95`, `CLS <= 0.1`) and spot-check keyboard/screen-reader behavior (`PRD.md` `AC-001`, `AC-011`).
+  - **Acceptance Criteria:** Live production meets all Lighthouse and WCAG 2.2 AA release criteria.
+  - **Verification:** Production Lighthouse report + manual accessibility spot-check.
+
+- **`P10-T04`: Final `README.md` Updates and Project Closure Report** `[Mandatory]` `[Owner-Dependent]`
+  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P10-T02`, `P10-T03`
+  - **Scope:** Update `README.md` with verified setup, build/test commands, known limitations, actual testing evidence, live deployment URL, and Cloudflare Pages rollback procedure; produce final project closure report. Do not create a GitHub Release unless separately authorized.
+  - **Acceptance Criteria:** `README.md` accurate; closure evidence recorded; `v1.0.0` Definition of Done (`PRD.md` Section 19) satisfied.
+  - **Verification:** Document inspection + owner closure sign-off.
+
+---
+
+## 5. Requirements Traceability Matrix
+
+| Specification | Requirement / Criterion IDs | Implementing / Verifying Tasks |
+|---|---|---|
+| **`PRD.md`** | `FR-001`–`FR-010` (13 IA items, 4 projects, TraceLens prominence, EAD prototype, shared data, Astro/React/TS/Tailwind) | `P2-T03`, `P3-T01`–`P3-T05`, `P4-T01`–`P4-T07`, `P5-T01`–`P5-T06`, `P6-T01` |
+| **`PRD.md`** | `TERM-001`–`TERM-014` (Option A, initial output, 15 commands, history, non-trapping Tab, reduced motion, security) | `P4-T03`, `P6-T01`–`P6-T05`, `P8-T03`, `P10-T02` |
+| **`PRD.md`** | `DES-001`–`DES-006`, `CONT-001`–`CONT-008` (8 tokens, WOFF2 fonts, no emojis/exclusions, factual content) | `P3-T02`–`P3-T07`, `P4-T01`–`P4-T06`, `P7-T02` |
+| **`PRD.md`** | `NFR-001`–`NFR-008`, `SEC-001`–`SEC-008`, `A11Y-001`–`A11Y-007` | `P4-T01`–`P4-T07`, `P7-T01`–`P7-T05`, `P8-T03`–`P8-T05`, `P10-T01`–`P10-T03` |
+| **`PRD.md`** | `AC-001`–`AC-011` (Lighthouse, nav, terminal, mobile, resume, case studies, links, security, deploy, readiness) | `P8-T01`–`P8-T05`, `P9-T04`, `P10-T01`–`P10-T03` |
+| **`DESIGN.md`** | `DAC-01`–`DAC-10` (Tokens/contrast, WOFF2/OFL, 13 IA order, EAD/Aesora/Creds framing, exclusions, terminal, overflow, no-JS, screenshots, Lighthouse/A11y) | `P3-T06`–`P3-T07`, `P4-T01`–`P4-T07`, `P5-T01`–`P5-T06`, `P6-T04`–`P6-T05`, `P8-T03`–`P8-T04` |
+| **`ARCHITECTURE.md`** | Section 27.1–27.3 (Spec approval, foundation, `src/data/` validation, terminal island, sanitized assets, CI/CD, live release checks) | `P1-T05`, `P2-T01`–`P2-T07`, `P3-T05`–`P3-T08`, `P6-T01`–`P6-T05`, `P9-T01`–`P9-T04`, `P10-T01`–`P10-T03` |
+| **`SECURITY.md`** | `SAC-SPEC-01`–`08`, `SAC-IMPL-01`–`10`, `SAC-REL-01`–`10` (Terminal allowlist, `sessionStorage`, XSS, `npm audit`, `dist/` privacy, 11-pt resume, screenshots, CSP/`_headers`, Wrangler provenance, live headers/HTTPS) | `P1-T06`, `P2-T06`, `P3-T06`, `P3-T08`, `P6-T02`–`P6-T05`, `P7-T01`–`P7-T05`, `P8-T02`–`P8-T05`, `P9-T01`–`P9-T04`, `P10-T01`–`P10-T02` |
+
+---
+
+## 6. Mandatory Release-Blocker Register
+
+### Pre-Deployment Gates (Must Pass Before `P9-T04` Production Upload)
+
+| Blocker | Owner / Task | Gate Requirement |
+|---|---|---|
+| Sanitized public resume PDF | Owner / `P3-T08` | Updated `Tanmay_Bhatnagar_Resume.pdf` with personal phone number removed |
+| Resume 11-point privacy & approval | Owner + Agent / `P3-T08`, `P7-T02` | Text extraction, metadata, integrity, `lastUpdated` date, and owner approval |
+| Screenshot sanitization & approval | Owner + Agent / `P3-T06`, `P7-T02` | Selected copies sanitized (local paths removed, metadata stripped), originals untouched, owner approved |
+| Font license verification | Agent / `P3-T07` | `Geist Sans` and `IBM Plex Mono` `WOFF2` + verified `OFL-1.1` `OFL.txt` |
+| Clean dependency audit | Agent / `P2-T06`, `P7-T03`, `P8-T05` | `npm audit --audit-level=high` reports zero unresolved high/critical vulnerabilities |
+| Restrictive CSP compatibility | Agent / `P7-T04` | CSP tested against built `dist/` with zero console/hydration errors |
+| Security headers configuration | Agent / `P7-T04` | `public/_headers` configured (`CSP`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`) |
+| EAD live demo workflow | Owner + Agent / `P8-T05` | Full browser workflow verified if live demo URL is published |
+| Mandatory accessibility checks | Agent / `P8-T04` | Manual WCAG 2.2 AA keyboard, focus, non-trapping, and screen-reader checks pass |
+| Required performance targets | Agent / `P8-T04` | Built production preview meets Lighthouse `>= 90` Perf, `>= 95` A11y/BP/SEO, `CLS <= 0.1` |
+| Verified hostname & metadata | Owner + Agent / `P9-T03` | Final Cloudflare Pages domain confirmed; canonical URLs & sitemap rebuilt and re-verified |
+| Passing CI checks & provenance | Agent / `P9-T01`, `P9-T02` | `ci.yml` passes on target `main` SHA; `deploy.yml` validates exact artifact provenance |
+| Production deploy authorization | Owner / `P9-T04` | Explicit owner approval and `workflow_dispatch` trigger on `main` |
+
+### Post-Deployment Verification Gates (Required Before Final Release Acceptance & `P10-T04` Closure)
+
+- Live production routes (`/`, 4 `/projects/<slug>`, `/404`), HTTPS, enforced CSP, security headers, and preview `noindex` (`P10-T01`).
+- Live terminal, conventional nav, JS-disabled fallback, resume view/download, external links, artifact identity, and privacy spot-check (`P10-T02`).
+- Live production Lighthouse and accessibility verification (`P10-T03`).
+
+---
+
+## 7. Schedule, Critical Path, and Risks
+
+> **Schedule Policy:** December 6, 2026 is a **planning target**, not a guarantee. Security, privacy, and mandatory quality gates take precedence over the launch date.
+
+| Target Date | Planned Milestone | Target Scope |
+|---|---|---|
+| **Dec 4, 2026** | Planning & Git Setup | Complete `P1-T08` (`TASKS.md` review) and `P1-T09` (doc review, `ARCHITECTURE.md` fix, initial commit/remote push) |
+| **Dec 5, 2026** | Core Build & Features | Complete Phase 2 (Foundation), Phase 3 (Content & Asset copies), Phase 4 (Core Site), Phase 5 (Case Studies), Phase 6 (Terminal) |
+| **Dec 6, 2026** | Verification & Launch | Complete Phase 7 (Security/SEO), Phase 8 (QA/Audit), Phase 9 (CI/CD & Deploy), Phase 10 (Live Verification & Closure) |
+
+- **Critical Path:** `P1-T08` (Complete) -> `P1-T09` -> `P2-T01`–`P2-T07` -> `P3-T01`–`P3-T05` -> Phases 4/5/6 (initial `astro build`) -> iterative Phase 7 (`P7-T01`–`P7-T05`) & Phase 8 (`P8-T01`–`P8-T05`) -> `P9-T01`–`P9-T04` -> `P10-T01`–`P10-T04`.
+- **Owner-Dependent Risks:** Delay in supplying sanitized `Tanmay_Bhatnagar_Resume.pdf` (`P3-T08`), reviewing sanitized screenshots (`P3-T06`), authorizing dependency installs (`P2-T02`), or authorizing Git/Cloudflare operations (`P1-T09`, `P9-T04`).
+
+---
+
+## 8. Optional and Deferred Items (Post-`v1.0.0`)
+
+The following items are explicitly **non-blocking** or **deferred** from `v1.0.0` (do not add analytics, blogs, contact forms, authentication, or unapproved features):
+
+- **Person JSON-LD structured data:** Deferred (`ARCHITECTURE.md` Section 18).
+- **Optional `1200x630` Open Graph social preview image:** Non-blocking optional enhancement (`CONTENT.md` Section 15.1, `ARCHITECTURE.md` Section 18).
+- **Bundle size guidelines (`~50 KB` JS, `~15 KB` CSS):** Non-blocking optimization targets (`ARCHITECTURE.md` Section 19).
+- **Post-`v1.0.0` PRD enhancements (`OPT-001`–`OPT-004`):** Additional case studies, light mode, custom domain (if outside `$0` constraint), or additional allowlisted terminal commands (`PRD.md` Section 6.3).

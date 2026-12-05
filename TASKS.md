@@ -9,8 +9,8 @@
 | Status | `Approved — Active Implementation Roadmap` |
 | Portfolio Owner | Tanmay Bhatnagar |
 | Target Launch Date | December 6, 2026 |
-| Current Phase | Phase 2 — Project Foundation (Next task: `P2-T05` — Configure Lockfile, Vitest, and Playwright) |
-| Phase 2 Progress | `4 of 7` mandatory tasks completed (`57.14%`; Phase 2 In progress; Completed phases: `1 / 10`; Overall: `13 / 60` mandatory tasks, `21.67%`, `47` remaining) |
+| Current Phase | Phase 3 — Content and Asset Preparation (Next task: `P3-T01` — Create Shared TypeScript Content Types) |
+| Phase 2 Progress | `7 of 7` mandatory tasks completed (`100%`; Phase 2 Complete; Completed phases: `2 / 10`; Overall: `16 / 60` mandatory tasks, `26.67%`, `44` remaining) |
 | Authoritative Specs | `PRD.md`, `CONTENT.md`, `DESIGN.md`, `ARCHITECTURE.md`, `SECURITY.md`, `AGENTS.md` |
 
 ### Current Repository & Environment State
@@ -42,7 +42,7 @@
 | Phase | Name | Mandatory Complete / Total | Status |
 |---|---|---|---|
 | Phase 1 | Planning and Documentation | 9 / 9 (100%) | Complete |
-| Phase 2 | Project Foundation | 4 / 7 (57.14%) | In progress |
+| Phase 2 | Project Foundation | 7 / 7 (100%) | Complete |
 | Phase 3 | Content and Asset Preparation | 0 / 8 | Pending |
 | Phase 4 | Core Website Implementation | 0 / 7 | Pending |
 | Phase 5 | Project Case Studies | 0 / 6 | Pending |
@@ -51,7 +51,7 @@
 | Phase 8 | Testing and Quality Assurance | 0 / 5 | Pending |
 | Phase 9 | CI/CD and Deployment | 0 / 4 | Pending |
 | Phase 10 | Production Verification and Closure | 0 / 4 | Pending |
-| **Total** | **All Phases (`v1.0.0`)** | **13 / 60 (21.67%; 47 remaining; 1 / 10 phases complete)** | **In progress** |
+| **Total** | **All Phases (`v1.0.0`)** | **16 / 60 (26.67%; 44 remaining; 2 / 10 phases complete)** | **In progress** |
 
 ---
 
@@ -136,22 +136,40 @@
     - **Limitations:** `test:unit`, `test:integration`, and `test:e2e` are declarations only and have not been functionally executed because Vitest and Playwright are not installed yet (`P2-T05`); empty `public/` is not Git-persistent until real public assets are added (`P3-T07`/`P3-T08`); comprehensive foundation verification remains assigned to `P2-T07`; non-blocking PowerShell profile and Git LF warnings observed. Zero blockers for `P2-T04` closure.
 
 - **`P2-T05`: Configure Lockfile, Vitest, and Playwright** `[Mandatory]`
-  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P2-T04`
+  - **Status:** `Complete` | **Priority:** High | **Dependencies:** `P2-T04`
   - **Scope:** Commit `package-lock.json` (`npm ci` reproducible); configure Vitest (`tests/unit`, `tests/integration`) and Playwright (`tests/e2e` targeting `astro preview`) (`ARCHITECTURE.md` Section 20).
   - **Acceptance Criteria:** `npm ci` works deterministically; Vitest and Playwright execute baseline sanity checks.
   - **Verification:** `npm ci`, proposed `npm run test:unit`, `npx playwright --version`.
+  - **Evidence / Blockers:** Closed from previously executed and owner-reviewed checkpoints (`2.5.1`–`2.5.5-A` and local foundation commit on December 5, 2026):
+    - **Dependency Resolution & Reproducibility:** Added exact-pinned dev dependencies `vitest@5.1.2` and `@playwright/test@1.65.2` to `package.json` (`14` direct deps: `4` app + `10` dev; `12` existing pins preserved); `package-lock.json` (lockfile v3) resolved `397` non-root entries (`+15` vs `P2-T04`, `0` existing version changes; `391` with `https://registry.npmjs.org/` + SHA-512 integrity, `6` pre-existing bundled optional WASM entries); preliminary `npm audit --package-lock-only` returned `0` vulnerabilities (does not replace `P2-T06`); `npm ci --ignore-scripts --strict-peer-deps --engine-strict --include=dev` exited `0` (`added 307 packages in 50s`, `313` installed entries reconciled, `84` optional omissions accounted for, `0` mismatches/conflicts, `0` lifecycle hooks executed); `vitest.cmd --version` (`5.1.2`) and `playwright.cmd --version` (`1.65.2`) exited `0`.
+    - **Browser Provisioning:** Provisioned Chromium `1255` (`Chrome for Testing 159.0.8154.6`), headless shell `1255`, `ffmpeg-1013`, and `winldd-1007` (~`742.73 MB` cache outside repo in `%LOCALAPPDATA%\ms-playwright`); headless launch smoke check passed (`EXIT_CODE=0`); Firefox and WebKit deferred.
+    - **Testing Configuration & Security Correction:** Created `vitest.config.ts` (Node environment, isolated `tests/unit` & `tests/integration` discovery, excludes `tests/e2e`), `playwright.config.ts` (`tests/e2e`, loopback-only `127.0.0.1:4321` Astro preview, `reuseExistingServer: false`, `3` Chromium viewport projects: `1280x720`, emulated `390x844`, emulated `360x800`), `tests/unit/config.test.ts`, `tests/integration/scaffold.test.ts`, and `tests/e2e/smoke.spec.ts` (updated in `2.5.5-A` to replace prefix checks with exact `new URL()` origin equality, safe malformed-URL rejection, `serviceWorkers: 'block'`, and positive/negative origin regression assertions); generated testing artifacts remain ignored.
+    - **Automated Verification (Historical):** Step `2.5.4` `npm --ignore-scripts run test:unit` (`3` passed) and `test:integration` (`2` passed); Step `2.5.5-A` `npm --ignore-scripts run check` (`EXIT_CODE=0`, `8` files, `0` errors/warnings/hints), `npm --ignore-scripts run build` (`EXIT_CODE=0`, `1` page in `779 ms`), and `npm --ignore-scripts run test:e2e` (`BypassSandbox: true`, `EXIT_CODE=0`, `6` passed across `3` Chromium projects in `5.8 s`, `0` unexpected external requests, `0` console/page errors, port `4321` released) — combined `11` latest suite test executions passed.
+    - **Git Commitment:** Owner-authorized local commit `e9f205f9f95bf403c3a23bf6c726d9665f8b5a4f` (`feat: establish portfolio foundation and automated testing infrastructure`) committed all `22` approved files (`31` total files in `HEAD`); committed `package-lock.json` (`B7DAD3C36D81BAAAE91147B86A68D272D1F8CD8033B68E102088B5F170D6925B`), `package.json`, and `tests/e2e/smoke.spec.ts` verified byte-for-byte via `git cat-file blob`; local `main` ahead of `origin/main` by `1` commit; `0` pushes or deployments performed. Lockfile commitment requirement satisfied.
+    - **Limitations:** Baseline tests cover foundation config and temporary scaffold only (not completed portfolio, React hydration, terminal interaction, or comprehensive accessibility); scaffold tests must evolve with feature implementation; Chromium mobile emulation does not establish physical mobile or cross-browser compatibility; browser request filtering is not an OS-level network boundary; effective Chromium OS sandbox behavior was not independently established; initial sandboxed E2E runs hung during server teardown while `BypassSandbox: true` with direct `astro.mjs` CLI succeeded; CI compatibility (`Phase 9`), mandatory `P2-T06` audit, `P2-T07` foundation verification, and production dependency licensing review remain pending. Zero blockers for `P2-T05` closure.
 
 - **`P2-T06`: Run Initial Dependency Audit** `[Mandatory]` `[Release Blocker]`
-  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P2-T05`
+  - **Status:** `Complete` | **Priority:** High | **Dependencies:** `P2-T05`
   - **Scope:** Inspect install scripts and run `npm audit --audit-level=high` (`PRD.md` `SEC-007`, `SECURITY.md` Section 16). Never run `npm audit fix --force` automatically.
   - **Acceptance Criteria:** Zero unresolved high or critical advisories.
   - **Verification:** `npm audit --audit-level=high`.
+  - **Evidence / Blockers:** Closed from previously executed and owner-reviewed Step `2.6.1` (`2026-12-05T16:36:25.5180322+05:30`) and consolidated Step `2.6.2` review:
+    - **Mandatory Dependency Audit:** Executed under Node.js `v24.22.3`, `npm` `11.19.1`, `https://registry.npmjs.org/`, `strict-ssl=true`, `force=false`, `legacy-peer-deps=false`, `--ignore-scripts`: human-readable complete audit (`EXIT_CODE=0`, `found 0 vulnerabilities`, `1420 ms`), structured complete audit (`--json`, `EXIT_CODE=0`, `auditReportVersion: 2`, `1178 ms`), and production-only structured audit (`--omit=dev --json`, `EXIT_CODE=0`, `auditReportVersion: 2`, `1106 ms`). Both structured reports returned `critical: 0`, `high: 0`, `moderate: 0`, `low: 0`, `info: 0`, `total: 0`.
+    - **Dependency Integrity:** All `14` direct dependencies (`4` app + `10` dev) installed at exact pins; `397` non-root lockfile entries (`313` installed entries reconciled, `79` platform-specific + `5` optional WASM omissions, `6` bundled entries); `0` version mismatches, `0` missing required dependencies, `0` `npm ls` problems; `391` entries with `https://registry.npmjs.org/` URLs and SHA-512 integrity, `0` unexpected sources, `0` deprecated entries; committed `package-lock.json` unchanged.
+    - **Lifecycle-Script Inspection & Findings Review:** Root `package.json` has `0` lifecycle hooks; `0` of `313` installed package manifests declare `preinstall`/`install`/`postinstall` hooks; only lockfile `hasInstallScript` indicator is optional macOS-only `fsevents@2.3.3` (absent on Windows x64); previous `npm ci` ran with `--ignore-scripts`; `0` lifecycle scripts executed; no `npm audit fix` or dependency upgrades required (`2.6.2` completed without corrective implementation).
+    - **Limitations:** `npm audit` checks known advisory data only (not malware or source-code analysis) and does not prove dependencies are vulnerability-free; lockfile integrity and version matching do not independently verify every installed file; the `--omit=dev` response reports the `397`-entry lockfile metadata inventory rather than production bundle size; Node.js, Chromium binaries, and OS components are not audited by `npm audit`; `P7-T03` and `P8-T05` audits remain mandatory; future dependency additions require separate review; production licensing review and `P2-T07` remain pending; PowerShell profile and Git LF/CRLF warnings remain non-blocking. Zero blockers for `P2-T06` closure.
 
 - **`P2-T07`: Verify Local Dev Server, Type Checking, and Initial Build** `[Mandatory]`
-  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P2-T05`
+  - **Status:** `Complete` | **Priority:** High | **Dependencies:** `P2-T05`
   - **Scope:** Confirm `astro dev`, `astro check && tsc --noEmit`, and `astro build` produce clean `dist/` output.
   - **Acceptance Criteria:** Zero type errors; clean static `dist/` build; local dev server serves without errors.
   - **Verification:** Proposed `npm run check`, `npm run build`, `npm run dev` smoke check.
+  - **Evidence / Blockers:** Closed from previously executed and owner-reviewed Step `2.7.1` on December 5, 2026 (Phase 2 — Project Foundation complete):
+    - **Runtime & Dependency Baseline:** Node.js `v24.22.3`, `npm` `11.19.1`, all `14` direct dependencies (`4` app + `10` dev) installed at exact pins; committed `package-lock.json` and all `31` non-generated project files unchanged.
+    - **Development Server Verification:** Executed direct local Astro CLI (`node ./node_modules/astro/bin/astro.mjs dev --host 127.0.0.1 --port 4321`, `ASTRO_TELEMETRY_DISABLED=1`): Astro `v7.4.14` ready in `450 ms` on loopback `http://127.0.0.1:4321/`, returned HTTP `200` (`text/html`), expected `<html lang="en">`, `viewport`, title, heading, and semantic classes with `0` server compilation errors; supplementary Chromium dev check confirmed heading visible, computed `rgb(11, 15, 20)` background / `rgb(230, 237, 243)` foreground, `0` console/page errors; dev server terminated and port `4321` released.
+    - **Type Checking & Build:** `npm --ignore-scripts run check` exited `0` (`8` files checked, `0` errors/warnings/hints, `7,994 ms`); `npm --ignore-scripts run build` exited `0` (`static` mode, `1` page in `721 ms`, no SSR runtime required): `dist/index.html` (`371` bytes, `0` `<script>` tags, `0` external URLs, `0` verification fixtures/private refs), `dist/_astro/index.BYXKdgDz.css` (`8,427` bytes; `8,798` bytes referenced homepage HTML+CSS uncompressed), and unreferenced `dist/_astro/client.2n-DNJQV.js` (`220,230` bytes) totaling `229,028` bytes.
+    - **Automated Tests (Combined `11` Passed, `0` Failed, `0` Skipped):** `npm --ignore-scripts run test:unit` (`EXIT_CODE=0`, `1` file, `3` passed, `216 ms`); `npm --ignore-scripts run test:integration` (`EXIT_CODE=0`, `1` file, `2` passed, `211 ms`); `npm --ignore-scripts run test:e2e` (`BypassSandbox: true`, `EXIT_CODE=0`, `6` passed across `3` Chromium projects — desktop `1280x720`, mobile emulation `390x844`, small mobile emulation `360x800` — in `4.8 s`, `0` unexpected external HTTP(S) requests, `0` console/page errors, `0` horizontal overflow, `serviceWorkers: 'block'`, port `4321` released). All `31` file hashes unchanged; `0` staging, commits, pushes, or deployments.
+    - **Limitations:** Verification covers the temporary static scaffold rather than completed portfolio features, React hydration, terminal interaction, or production content; Chromium viewport emulation does not establish physical mobile or cross-browser compatibility; unreferenced React client runtime footprint will be reassessed after feature implementation; `npm run dev` wrapper was not separately executed; port release and E2E termination confirmed without a full independent OS browser-process inventory; E2E ran outside agent sandbox to avoid Windows teardown hang; process-scoped runtime/telemetry settings restored; mandatory later production security (`P7-T03`, `P8-T05`), production licensing, accessibility, and CI/CD (`Phase 9`) reviews remain pending; PowerShell profile and Git LF/CRLF warnings remain non-blocking. Zero blockers for `P2-T07` and Phase 2 closure.
 
 ---
 

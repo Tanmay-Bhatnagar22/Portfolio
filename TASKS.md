@@ -9,8 +9,8 @@
 | Status | `Approved — Active Implementation Roadmap` |
 | Portfolio Owner | Tanmay Bhatnagar |
 | Target Launch Date | December 6, 2026 |
-| Current Phase | Phase 2 — Project Foundation (Next task: `P2-T01`) |
-| Phase 1 Progress | `9 of 9` steps completed (`100%`; Phase 1 Complete; Completed phases: `1 / 10`; Overall: `9 / 60` mandatory tasks, `15%`, `51` remaining) |
+| Current Phase | Phase 2 — Project Foundation (Next task: `P2-T05` — Configure Lockfile, Vitest, and Playwright) |
+| Phase 2 Progress | `4 of 7` mandatory tasks completed (`57.14%`; Phase 2 In progress; Completed phases: `1 / 10`; Overall: `13 / 60` mandatory tasks, `21.67%`, `47` remaining) |
 | Authoritative Specs | `PRD.md`, `CONTENT.md`, `DESIGN.md`, `ARCHITECTURE.md`, `SECURITY.md`, `AGENTS.md` |
 
 ### Current Repository & Environment State
@@ -42,7 +42,7 @@
 | Phase | Name | Mandatory Complete / Total | Status |
 |---|---|---|---|
 | Phase 1 | Planning and Documentation | 9 / 9 (100%) | Complete |
-| Phase 2 | Project Foundation | 0 / 7 | Pending |
+| Phase 2 | Project Foundation | 4 / 7 (57.14%) | In progress |
 | Phase 3 | Content and Asset Preparation | 0 / 8 | Pending |
 | Phase 4 | Core Website Implementation | 0 / 7 | Pending |
 | Phase 5 | Project Case Studies | 0 / 6 | Pending |
@@ -51,7 +51,7 @@
 | Phase 8 | Testing and Quality Assurance | 0 / 5 | Pending |
 | Phase 9 | CI/CD and Deployment | 0 / 4 | Pending |
 | Phase 10 | Production Verification and Closure | 0 / 4 | Pending |
-| **Total** | **All Phases (`v1.0.0`)** | **9 / 60 (15%; 51 remaining; 1 / 10 phases complete)** | **In progress** |
+| **Total** | **All Phases (`v1.0.0`)** | **13 / 60 (21.67%; 47 remaining; 1 / 10 phases complete)** | **In progress** |
 
 ---
 
@@ -88,29 +88,52 @@
 ### Phase 2 — Project Foundation
 
 - **`P2-T01`: Verify Runtime and Dependency Compatibility** `[Mandatory]`
-  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P1-T09`
+  - **Status:** `Complete` | **Priority:** Critical | **Dependencies:** `P1-T09`
   - **Scope:** Verify Node.js LTS (e.g., `22.x`) and `npm` availability; verify Astro, React, `@astrojs/react`, `@astrojs/sitemap`, Tailwind CSS, TypeScript, Vitest, and Playwright compatibility and licenses (`ARCHITECTURE.md` Section 3.2, `SECURITY.md` Section 16).
   - **Acceptance Criteria:** Compatible LTS Node/npm and package versions confirmed with no unapproved frameworks.
   - **Verification:** `node -v`, `npm -v`, registry metadata inspection.
+  - **Evidence / Blockers:** Closed from owner-provided terminal verification output reviewed on December 5, 2026 (not independently executed by the coding agent):
+    - **Verified Environment:** Node.js `v24.22.3` LTS (Krypton, via `fnm`), `npm` `11.19.1`, Git `2.52.0.windows.1`, Windows x64; `npm` engine compatibility satisfied; official npm registry (`https://registry.npmjs.org/`) `PONG` (`1004 ms`); Git status clean (`main` tracking `origin/main`).
+    - **Selected Dependency Baseline:** App: `astro@7.4.14`, `react@19.3.1`, `react-dom@19.3.1`, `@astrojs/react@7.1.9`, `@astrojs/sitemap@3.7.7`. Dev: `typescript@6.0.3`, `tailwindcss@4.3.5`, `@tailwindcss/vite@4.3.5`, `vite@8.4.1`, `@astrojs/check@0.9.12`, `@types/react@19.3.3`, `@types/react-dom@19.3.0`, `@types/node@24.19.4`, `vitest@5.1.2`, `@playwright/test@1.65.2`. Deferred deployment tooling: `wrangler@4.171.0` (subject to re-verification in Phase 9).
+    - **Compatibility Decisions:** Retain Node.js 24 LTS and `npm` 11; select TypeScript `6.0.3` (`@astrojs/check@0.9.12` supports TS 5 and 6, not TS 7); select Vite `8.4.1` (satisfies Astro, Tailwind, and Vitest declared ranges); omit explicit `oxc-transform-react` optional peer (`0.158.0` outside range; `0.156.0` candidate only if later required); omit optional Markdown Remark and unnecessary Vite peer dependencies; use supported Tailwind Vite integration; preserve static-first architecture without additional frameworks.
+    - **Preliminary Security & Metadata Evidence:** OSV screening queried `17/17` exact npm package versions (including `npm`) with `0` known matching advisories and `0` packages requiring advisory review; SHA-512 distribution integrity metadata and expected upstream repository URLs present for all 16 candidate project/deployment packages; `0` direct `preinstall`/`install`/`postinstall` scripts and `0` deprecation notices for those 16 packages; declared licenses `13` MIT, `2` Apache-2.0, `1` MIT OR Apache-2.0 (preliminary metadata/advisory checks only, not proof of package authenticity or complete dependency security).
+    - **Remaining Verification Requirements:** Actual dependency installation and peer resolution, transitive dependency licenses/lifecycle scripts/integrity checks, mandatory `npm audit --audit-level=high` (`P2-T06`), runtime/type-checking/test/build verification (`P2-T05`, `P2-T07`), and Node.js security patch baseline reassessment before production release remain pending. Zero blockers for `P2-T01` closure.
 
 - **`P2-T02`: Scaffold Astro Project** `[Mandatory]` `[Owner-Dependent]`
-  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P2-T01`
+  - **Status:** `Complete` | **Priority:** Critical | **Dependencies:** `P2-T01`
   - **Scope:** Initialize Astro within `Portfolio/` without overwriting `PRD.md`, `CONTENT.md`, `DESIGN.md`, `ARCHITECTURE.md`, `SECURITY.md`, `AGENTS.md`, `TASKS.md`, or `README.md`. Obtain explicit owner authorization before installing dependencies.
   - **Acceptance Criteria:** Astro project initialized cleanly; all Phase 1 docs preserved intact.
   - **Verification:** `git status`, `git diff` on documentation files.
-  - **Blockers:** Requires explicit owner authorization for dependency installation (`AGENTS.md` Section 4).
+  - **Evidence / Blockers:** Closed from previously executed and owner-reviewed checkpoints (`2.2.1`–`2.2.4` on December 5, 2026):
+    - **Scaffold Implementation:** Created `package.json` (private npm project, `astro@7.4.14` as sole direct dependency, `engines` `node: 24.22.3` / `npm: 11.19.1`), `.nvmrc` (`24.22.3`), `astro.config.mjs` (`output: 'static'`, `trailingSlash: 'never'`, `build.format: 'directory'`), `src/pages/index.astro` (temporary development-only HTML page), and `package-lock.json` (`DD445EF32CA633E5ECE93EA2F77C6FD76556FD78BDF58458E867F5E00BB02895`). Node.js `v24.22.3` LTS, `npm` `11.19.1`, Astro `7.4.14`, resolved Vite `8.4.1`; no additional frameworks or future-phase dependencies installed.
+    - **Dependency Resolution & Security Evidence:** Lockfile v3 (`264` non-root entries, `258` unique names, `88` optional); `264/264` SHA-512 integrity, `264/264` `https://registry.npmjs.org/` sources (`0` unexpected, `0` deprecated), `264/264` declared license metadata; preliminary `npm audit --package-lock-only` returned `0` vulnerabilities across all severities; `fsevents@2.3.3` reviewed as optional `darwin`-only package with install-script indicator (absent on Windows x64); future production distribution license obligations remain subject to reassessment.
+    - **Controlled Installation:** `npm ci --ignore-scripts --strict-peer-deps --engine-strict` exited `0` (`added 185 packages in 32s`, `0` lifecycle scripts executed, `0` version mismatches, `0` missing required/invalid/extraneous/peer issues, `79` optional omissions accounted for); Windows x64 native metadata verified; `astro.cmd --version` reported `v7.4.14` (exit `0`).
+    - **Initial Scaffold Build:** `npm --ignore-scripts run build` (with process-scoped `ASTRO_TELEMETRY_DISABLED=1` restored afterward) exited `0` in `525 ms` (`output: "static"`, `1` route `dist/index.html`, `283` bytes, `0` JS/CSS/native/sourcemap/SSR artifacts, verified HTML structure with zero external resources or private references); `node_modules/`, `dist/`, and `.astro/` ignored by `.gitignore`; all 10 Phase 1 docs and 15 pre-existing files remained byte-for-byte unchanged.
+    - **Limitations:** Preliminary audit does not replace mandatory `P2-T06` audit; type-checking, unit/integration/browser tests, dev-server, and production checks remain pending; temporary scaffold is not the production website; non-blocking PowerShell sandbox/Git LF warnings observed; no commits, pushes, or deployments occurred. Zero blockers for `P2-T02` closure.
 
 - **`P2-T03`: Configure React, Strict TypeScript, and Tailwind CSS** `[Mandatory]`
-  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P2-T02`
+  - **Status:** `Complete` | **Priority:** Critical | **Dependencies:** `P2-T02`
   - **Scope:** Configure `@astrojs/react`, strict `tsconfig.json` (`strict: true`), and supported Tailwind CSS integration (`astro.config.mjs`) (`PRD.md` `FR-008`, `ARCHITECTURE.md` Section 3.1).
   - **Acceptance Criteria:** React island hydration supported; strict TS enforced; Tailwind compiles with custom CSS tokens.
   - **Verification:** Inspect `astro.config.mjs` and `tsconfig.json`; run proposed `npm run check`.
+  - **Evidence / Blockers:** Closed from previously executed and owner-reviewed checkpoints (`2.3.1`–`2.3.5` on December 5, 2026):
+    - **Dependency Configuration:** Exact pins in `package.json` (`C4483537BB9CC39640356FA4E8B6A97D0FF1530044130E85EBE35019568187D6`): app `astro@7.4.14`, `@astrojs/react@7.1.9`, `react@19.3.1`, `react-dom@19.3.1`; dev `@astrojs/check@0.9.12`, `@tailwindcss/vite@4.3.5`, `@types/node@24.19.4`, `@types/react@19.3.3`, `@types/react-dom@19.3.0`, `tailwindcss@4.3.5`, `typescript@6.0.3`, `vite@8.4.1`.
+    - **Dependency Security & Installation:** `package-lock.json` (`471B22087F93E3E2A4AD8A585DC85C8D918739E8CDA05AA1E5836E756D7A195F`) resolved `382` non-root entries (`+118` vs `P2-T02`, `0` existing version changes); `376` entries with individual SHA-512 integrity and `https://registry.npmjs.org/` sources plus `6` bundled optional WASM entries covered by parent integrity metadata; `0` unexpected sources, `0` deprecated entries, `382/382` license metadata (`0` new license expressions); preliminary `npm audit --package-lock-only` returned `0` vulnerabilities across all severities; `npm ci --ignore-scripts --strict-peer-deps --engine-strict --include=dev` exited `0` (`added 292 packages in 43s`, `298` installed entries reconciled including `6` bundled deps, `84` optional omissions accounted for, `0` mismatches/unresolved issues, Windows x64 native bindings verified, `0` lifecycle scripts executed).
+    - **Framework Configuration:** Updated `astro.config.mjs` (`output: 'static'`, `trailingSlash: 'never'`, `build.format: 'directory'`, `integrations: [react()]`, `vite.plugins: [tailwindcss()]`), `package.json` (added `"check": "astro check && tsc --noEmit"` to retain in `P2-T04`), and `src/pages/index.astro` (imports `global.css`, uses `bg-canvas text-primary`); created `tsconfig.json` (extends `astro/tsconfigs/strict`, explicit `strict: true`, `jsx: "react-jsx"`, `jsxImportSource: "react"`), `src/styles/tokens.css` (`11` semantic CSS properties from the `8` approved `Midnight Terminal` hex values), and `src/styles/global.css` (`@import "tailwindcss"`, `@import "./tokens.css"`, `@theme inline` mappings).
+    - **Functional Integration Verification:** `tsc.cmd --showConfig` confirmed effective strict settings (`EXIT_CODE=0`); initial `npm --ignore-scripts run check` exited `0` (`3` files, `0` errors/warnings/hints); strict negative test rejected `null` assignment to `string` (`TS2322`, `EXIT_CODE=2`); Tailwind compiled `bg-canvas` (`#0b0f14`) and `text-primary` (`#e6edf3`); temporary React fixture (`ReactProbe.tsx` + `p2-t03-verify.astro`, replacing underscore-ignored `__p2_t03_verify.astro`) verified static SSR rendering and `client:idle` `<astro-island>` compilation + JS chunk generation (`2` routes built, `EXIT_CODE=0`), then removed cleanly; final clean `npm --ignore-scripts run check` (`EXIT_CODE=0`, `3` files) and `npm --ignore-scripts run build` (`EXIT_CODE=0`, `1` route in `700 ms`) confirmed `18` pre-existing files unchanged and no verification-only routes/chunks remaining.
+    - **Final Distribution Baseline:** `dist/index.html` (`371` bytes, `0` `<script>` tags), compiled CSS (`8,427` bytes), unreferenced React client runtime (`220,230` bytes), total `229,028` bytes, no SSR server runtime required.
+    - **Deferred Observations:** Browser-side hydration/click interaction remains pending for browser testing (`P2-T05`/`P8-T03`); only `bg-canvas` and `text-primary` were verified in compiled CSS; React island verification emitted inline `<style>`/`<script>` bootstrap blocks requiring CSP assessment in `P7-T04`; unreferenced React client runtime footprint will be reassessed after terminal implementation (`P6-T04`/`P8-T04`); production license obligations remain subject to final distribution review; mandatory `P2-T06` audit and `P2-T07` foundation verification remain pending; no commits, pushes, or deployments occurred. Zero blockers for `P2-T03` closure.
 
 - **`P2-T04`: Establish Directory Structure and `package.json` Scripts** `[Mandatory]`
-  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P2-T03`
+  - **Status:** `Complete` | **Priority:** High | **Dependencies:** `P2-T03`
   - **Scope:** Create `src/` (`assets/`, `components/`, `data/`, `layouts/`, `lib/`, `pages/`, `styles/`), `public/`, and `tests/` (`unit/`, `integration/`, `e2e/`); configure `dev`, `check`, `test:unit`, `test:integration`, `test:e2e`, `build`, and `preview` scripts (`ARCHITECTURE.md` Sections 5, 21.1).
   - **Acceptance Criteria:** Directory layout matches `ARCHITECTURE.md` Section 5; all scripts defined and confirmed.
   - **Verification:** Directory listing and `package.json` inspection.
+  - **Evidence / Blockers:** Closed from previously executed and owner-reviewed checkpoints (`2.4.1`–`2.4.2` on December 5, 2026):
+    - **Directory Structure:** Created `10` required missing directories (`src/assets/`, `src/components/`, `src/data/`, `src/layouts/`, `src/lib/`, `public/`, `tests/`, `tests/unit/`, `tests/integration/`, `tests/e2e/`); `13` required foundation directories present including existing `src/`, `src/pages/`, `src/styles/`; created `8` zero-byte `.gitkeep` files (`E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855`) in non-`public/` leaf directories (all visible to Git, no redundant parent placeholders); `public/` intentionally left empty so no placeholder leaks into `dist/`; specialized subdirectories deferred to their designated tasks; total non-generated project file count increased from `18` to `26`.
+    - **Package Scripts:** Configured all `7` documented scripts in `package.json` (`9ACBAAD0DEC93BE051EED7DD464063DE3C56D89EFF99C5E95ED7696BEFEF6AB5`) matching `ARCHITECTURE.md` Section 21.1 (`dev`, `check`, `test:unit`, `test:integration`, `test:e2e`, `build`, `preview`); preserved all non-script manifest properties and exact `12` direct dependency pins; `0` additional dependencies installed, `0` lifecycle hooks added, `package-lock.json` unchanged.
+    - **Integrity Verification:** `package.json` was the sole previously existing file modified during `2.4.2`; all `17` other existing files remained byte-for-byte unchanged; `git diff --check` passed; `node_modules/`, `dist/`, and `.astro/` remain ignored; no staging, commits, pushes, or deployments occurred.
+    - **Limitations:** `test:unit`, `test:integration`, and `test:e2e` are declarations only and have not been functionally executed because Vitest and Playwright are not installed yet (`P2-T05`); empty `public/` is not Git-persistent until real public assets are added (`P3-T07`/`P3-T08`); comprehensive foundation verification remains assigned to `P2-T07`; non-blocking PowerShell profile and Git LF warnings observed. Zero blockers for `P2-T04` closure.
 
 - **`P2-T05`: Configure Lockfile, Vitest, and Playwright** `[Mandatory]`
   - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P2-T04`

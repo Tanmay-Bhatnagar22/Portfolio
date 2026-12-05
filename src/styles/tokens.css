@@ -1,0 +1,13 @@
+:root {
+  --color-bg-page: #0B0F14;
+  --color-bg-surface: #121821;
+  --color-border-subtle: #1F2A37;
+  --color-border-interactive: #8B98A9;
+  --color-border-focus: #7AA2F7;
+  --color-text-primary: #E6EDF3;
+  --color-text-secondary: #8B98A9;
+  --color-text-inverse: #0B0F14;
+  --color-accent-interactive: #7AA2F7;
+  --color-accent-terminal: #4ADE80;
+  --color-accent-security: #F7768E;
+}

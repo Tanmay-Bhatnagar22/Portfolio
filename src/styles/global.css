@@ -1,0 +1,16 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@theme inline {
+  --color-canvas: var(--color-bg-page);
+  --color-surface: var(--color-bg-surface);
+  --color-subtle: var(--color-border-subtle);
+  --color-interactive-border: var(--color-border-interactive);
+  --color-focus: var(--color-border-focus);
+  --color-primary: var(--color-text-primary);
+  --color-secondary: var(--color-text-secondary);
+  --color-inverse: var(--color-text-inverse);
+  --color-interactive: var(--color-accent-interactive);
+  --color-terminal: var(--color-accent-terminal);
+  --color-security: var(--color-accent-security);
+}

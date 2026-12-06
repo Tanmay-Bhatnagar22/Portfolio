@@ -23,6 +23,10 @@ The portfolio is designed to present verifiable engineering work, technical case
 
 The implementation baseline uses Astro, React (where client-side interactivity is justified), strict TypeScript, Tailwind CSS, GitHub Actions for automated quality checks, and Cloudflare Pages for zero-cost static hosting. Detailed system architecture, visual specifications, verified content, and security controls are maintained in `ARCHITECTURE.md`, `DESIGN.md`, `CONTENT.md`, and `SECURITY.md`, respectively.
 
+> **Owner Revision (Batch 4.4):** Top-level navigation and section depth use a hybrid multi-page static architecture (`/`, `/about`, `/projects`, `/skills`, `/experience`, `/credentials`, `/contact`, `/404`), with the macOS-inspired interactive React terminal delivered in Phase 4 (`InteractiveTerminal.tsx`, `client:idle`) and individual `/projects/<slug>` case study pages remaining in Phase 5.
+>
+> **Owner Revision (Batch 4.4.3):** `/credentials` renders a `3 × 3` visual certificate gallery for the 9 owner-approved sanitized previews (`View Certificate` native `<dialog>` + `<noscript>` fallback alongside the 5 `Verify` external links), and all actionable navigation uses the shared Midnight Terminal button system.
+
 ---
 
 ## 3. Product Vision

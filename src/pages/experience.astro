@@ -1,0 +1,76 @@
+---
+import { EDUCATION, EXPERIENCES } from '../data/background';
+import { PROFILE } from '../data/profile';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title={`Experience — ${PROFILE.name}`}
+  description="Virtual internship, training, and academic background of Tanmay Bhatnagar."
+  currentPath="/experience"
+>
+  <section aria-labelledby="experience-page-heading" class="container-editorial section-spacing">
+    <p class="font-mono text-[13px] text-secondary mb-3">
+      Training &amp; Academic Background
+    </p>
+    <h1
+      id="experience-page-heading"
+      class="text-[32px] md:text-[42px] font-semibold leading-[1.18] tracking-[-0.025em] text-primary m-0"
+    >
+      Experience
+    </h1>
+
+    <div class="mt-8 space-y-8">
+      {
+        EXPERIENCES.map((exp) => (
+          <article class="bg-surface border border-subtle rounded-[8px] p-6 space-y-4">
+            <div>
+              <h2 class="text-[21px] font-semibold text-primary m-0">{exp.role}</h2>
+              <p class="mt-1 text-base text-secondary m-0">{exp.organization}</p>
+              <p class="mt-1 font-mono text-[13px] text-secondary m-0">
+                {exp.classification} · {exp.dateRange}
+              </p>
+            </div>
+            <ul class="space-y-2 list-disc pl-5 text-base text-secondary prose-editorial m-0">
+              {exp.responsibilities.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+            <div class="pt-1">
+              <a
+                href="/credentials#servicenow-virtual-internship"
+                class="btn-secondary"
+              >
+                View Internship Certificate
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section aria-labelledby="experience-education-heading" class="container-editorial section-spacing border-t border-subtle">
+    <h2
+      id="experience-education-heading"
+      class="text-[24px] md:text-[28px] font-semibold text-primary m-0 mb-6"
+    >
+      Education
+    </h2>
+    <div class="space-y-4">
+      {
+        EDUCATION.map((edu) => (
+          <div class="bg-surface border border-subtle rounded-[8px] p-5 space-y-1.5">
+            <h3 class="text-[18px] font-semibold text-primary m-0">
+              {edu.degree} — {edu.specialization}
+            </h3>
+            <p class="text-[15px] text-secondary m-0">{edu.institution}</p>
+            <p class="font-mono text-xs text-secondary m-0">
+              {edu.startDate} – {edu.expectedEndDate}
+            </p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

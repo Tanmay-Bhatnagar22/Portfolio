@@ -1,16 +1,40 @@
 ---
-import '../styles/global.css';
+import About from '../components/sections/About.astro';
+import Contact from '../components/sections/Contact.astro';
+import Credentials from '../components/sections/Credentials.astro';
+import Education from '../components/sections/Education.astro';
+import Experience from '../components/sections/Experience.astro';
+import Hero from '../components/sections/Hero.astro';
+import Resume from '../components/sections/Resume.astro';
+import SelectedProjects from '../components/sections/SelectedProjects.astro';
+import Skills from '../components/sections/Skills.astro';
+import { PROFILE } from '../data/profile';
+import { assertValidPortfolioContent } from '../data/validate';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+assertValidPortfolioContent({ mode: 'development' });
 ---
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Portfolio — Foundation Initialization</title>
-  </head>
-  <body class="bg-canvas text-primary">
-    <main>
-      <h1>Portfolio — Local Astro Foundation Initialization</h1>
-    </main>
-  </body>
-</html>
+
+<BaseLayout
+  title={`${PROFILE.name} — Portfolio`}
+  description={PROFILE.heroSupportingCopy}
+  currentPath="/"
+>
+  <Hero />
+  <About />
+  <SelectedProjects />
+  <Skills />
+  <Experience />
+  <Education />
+  <Credentials />
+  <div class="container-editorial section-spacing border-t border-subtle">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      <div class="lg:col-span-6">
+        <Resume />
+      </div>
+      <div class="lg:col-span-6">
+        <Contact />
+      </div>
+    </div>
+  </div>
+</BaseLayout>

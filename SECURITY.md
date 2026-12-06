@@ -411,7 +411,7 @@ Per `CONTENT.md` Section 15, the external staging directory outside the reposito
 ## 15. Credential and Personal Information Privacy
 
 - **9 Approved Credentials Only:** Preserve the exact 9 entries from `CONTENT.md` Section 11 (including ServiceNow Virtual Internship as a non-employment training program; excluding Vityarthi and MATLAB).
-- **Strict Exclusions:** Never publish original certificate PDFs, certificate image previews, raw credential IDs, NPTEL roll numbers, NPTEL passport photos, personal phone numbers, or residential addresses.
+- **Strict Exclusions:** Never publish original certificate PDFs, unapproved or unredacted certificate images, raw credential IDs, NPTEL roll numbers, NPTEL passport photos, sensitive QR/barcodes, personal phone numbers, or residential addresses. Owner-approved, individually sanitized certificate previews (`src/assets/credentials/*.png`, Batch 4.4.3) are permitted on `/credentials` and in `<dialog>` previews without implying independent issuer authentication.
 - **Verification Scope Honesty:** Distinguish document inspection (9 PDFs inspected locally) and verification URL reachability (5 URLs returned HTTP `200`) from independent cryptographic/issuer authentication.
 - **Contact & Tracking:** Expose only approved professional contact channels (`tanmaybhatnagar760@gmail.com`, GitHub, LinkedIn). Collect zero analytics, fingerprinting, or visitor tracking without explicit owner approval.
 

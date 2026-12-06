@@ -1,0 +1,51 @@
+---
+import ProjectCard from '../components/projects/ProjectCard.astro';
+import TraceLensShowcase from '../components/projects/TraceLensShowcase.astro';
+import { PROFILE } from '../data/profile';
+import { PROJECTS } from '../data/projects';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const primaryShowcase = PROJECTS.find((p) => p.isPrimaryShowcase);
+const secondaryProjects = PROJECTS.filter((p) => !p.isPrimaryShowcase);
+---
+
+<BaseLayout
+  title={`Projects — ${PROFILE.name}`}
+  description="Approved security, digital forensics, cryptography, and explainable AI software engineering projects."
+  currentPath="/projects"
+>
+  <section aria-labelledby="projects-page-heading" class="container-editorial section-spacing">
+    <p class="font-mono text-[13px] text-secondary mb-3">
+      4 Approved Projects · Source-Audited
+    </p>
+    <h1
+      id="projects-page-heading"
+      class="text-[32px] md:text-[42px] font-semibold leading-[1.18] tracking-[-0.025em] text-primary m-0"
+    >
+      Projects
+    </h1>
+    <p class="mt-4 text-base md:text-[17px] leading-[1.6] text-secondary prose-editorial">
+      Practical tools built across digital forensics, host integrity monitoring, applied cryptography,
+      and fail-closed research prototypes. Each entry documents its real implementation scope,
+      historical testing evidence, and known limitations.
+    </p>
+
+    {
+      primaryShowcase && (
+        <div id={primaryShowcase.slug} class="mt-10 scroll-mt-20">
+          <TraceLensShowcase project={primaryShowcase} />
+        </div>
+      )
+    }
+
+    <div class="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+      {
+        secondaryProjects.map((project) => (
+          <div id={project.slug} class="scroll-mt-20 flex">
+            <ProjectCard project={project} />
+          </div>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

@@ -35,7 +35,7 @@ The following content decisions are finalized (`OWNER-CONFIRMED`) and must not b
 | Resume Delivery | Static PDF (`Tanmay_Bhatnagar_Resume.pdf`) supporting both viewing and downloading | OWNER-CONFIRMED |
 | Contact Channels | Professional email, GitHub, and LinkedIn | OWNER-CONFIRMED |
 | Contact Form | Excluded (no contact form or backend submission) | EXCLUDED |
-| Certifications Presentation | Credential details with verification links where available (no certificate image previews required) | OWNER-CONFIRMED |
+| Certifications Presentation | Compact text overview on `/` with dedicated `/credentials` visual gallery (9 owner-approved sanitized previews + 5 verification links) | OWNER-CONFIRMED (Batch 4.4.3) |
 | Project Imagery | Actual application screenshots and existing original project logos | OWNER-CONFIRMED |
 | Testimonials | Excluded | EXCLUDED |
 | GitHub Activity Graphs | Excluded | EXCLUDED |
@@ -242,18 +242,18 @@ Rules:
 
 | Category | Demonstrated Personal Skill | Supporting Evidence | Verification Status |
 |---|---|---|---|
-| Programming Languages | Python | TraceLens (`personal-details.md`, resume), Explainable Autism Detection (`personal-details.md`) | OWNER-CONFIRMED / SOURCE-VERIFIED |
-| Programming Languages | C++ (C++17) | Aesora (`personal-details.md`, resume, `CMakeLists.txt`) | OWNER-CONFIRMED / SOURCE-VERIFIED |
-| Programming Languages | Java | Nexis (`personal-details.md`, resume, `pom.xml`) | OWNER-CONFIRMED / SOURCE-VERIFIED |
-| Programming Languages | SQL | Resume (`TECHNICAL SKILLS`), Oracle AI Database SQL Certified Associate | OWNER-CONFIRMED / SOURCE-VERIFIED |
+| Programming Languages | Python, C++, Java, SQL, TypeScript | TraceLens, Aesora, Nexis, Explainable Autism Detection, Portfolio | OWNER-CONFIRMED / SOURCE-VERIFIED |
 | Cybersecurity & Forensics | Digital Forensics & Metadata Analysis | TraceLens (`personal-details.md`, resume), B.Tech CSE specialization | OWNER-CONFIRMED / SOURCE-VERIFIED |
-| Cybersecurity & Forensics | File Integrity Monitoring & Host Tamper Detection | Nexis (`personal-details.md`, resume, `README.md`) | OWNER-CONFIRMED / SOURCE-VERIFIED |
-| Cybersecurity & Forensics | Applied Cryptography (AES-256-GCM, PBKDF2-HMAC-SHA256) | Aesora (`personal-details.md`, resume, `README.md`) | OWNER-CONFIRMED / SOURCE-VERIFIED |
-| Cybersecurity & Forensics | Threat Modeling (STRIDE) & Security Documentation | TraceLens, Nexis, Aesora (`personal-details.md`, `README.md`) | OWNER-CONFIRMED / SOURCE-VERIFIED |
-| Libraries & Frameworks | Tkinter, SQLite, ReportLab, Pandas, NumPy, OpenSSL, FastAPI, React, Vite | Resume (`TECHNICAL SKILLS`) + `personal-details.md` project contributions | OWNER-CONFIRMED / SOURCE-VERIFIED |
-| Tools & Packaging | Git, GitHub, CMake, Maven, Docker, Linux, Inno Setup | Resume (`TECHNICAL SKILLS`) + `personal-details.md` | OWNER-CONFIRMED / SOURCE-VERIFIED |
-| Web Development (Portfolio) | Astro, TypeScript, Tailwind CSS | Portfolio implementation baseline (`PRD.md`); personal skill attribution remains pending until supported by actual implementation evidence (omission is not a production release blocker) | PENDING |
-| Testing & QA | `pytest`, JUnit 5, CTest | TraceLens, Nexis, Aesora, Explainable Autism Detection (`personal-details.md`, documented test suites) | OWNER-CONFIRMED / SOURCE-VERIFIED |
+| Cybersecurity & Forensics | File Integrity Monitoring | Nexis (`personal-details.md`, resume, `README.md`) | OWNER-CONFIRMED / SOURCE-VERIFIED |
+| Cybersecurity & Forensics | Applied Cryptography | Aesora (`personal-details.md`, resume, `README.md`) | OWNER-CONFIRMED / SOURCE-VERIFIED |
+| Cybersecurity & Forensics | Threat Modeling (STRIDE) | TraceLens, Nexis, Aesora, Portfolio (`SECURITY.md`) | OWNER-CONFIRMED / SOURCE-VERIFIED |
+| Cybersecurity & Forensics | Vulnerability Assessment & Penetration Testing (VAPT) | Consolidated owner-approved umbrella term | OWNER-CONFIRMED |
+| Cybersecurity & Forensics | Offensive Security | Consolidated owner-approved umbrella term | OWNER-CONFIRMED |
+| Cybersecurity & Forensics | Network Security | Consolidated owner-approved umbrella term | OWNER-CONFIRMED |
+| Cybersecurity & Forensics | Application & Software Security | Consolidated owner-approved umbrella term | OWNER-CONFIRMED |
+| Libraries & Frameworks | Tkinter, Pillow, OpenSSL, Pandas & NumPy, OpenCV, FastAPI, React, Astro & Tailwind CSS | TraceLens, Aesora, Explainable Autism Detection, Portfolio (`PyExifTool` omitted; TraceLens uses `piexif`) | OWNER-CONFIRMED / SOURCE-VERIFIED |
+| Tools & Packaging | Git & GitHub, Docker, Linux, CMake, Maven | TraceLens, Nexis, Aesora, Explainable Autism Detection, Portfolio | OWNER-CONFIRMED / SOURCE-VERIFIED |
+| Testing & QA | `pytest`, JUnit, CTest, Vitest, Playwright | TraceLens, Nexis, Aesora, Explainable Autism Detection, Portfolio | OWNER-CONFIRMED / SOURCE-VERIFIED |
 
 ---
 
@@ -282,7 +282,7 @@ Professional Experience is a **mandatory** section under `PRD.md` (`FR-001`). Pe
 
 ## 11. Certifications
 
-Certifications is a **mandatory** section under `PRD.md` (`FR-001`). Exclusions: **Vityarthi** and **MATLAB** certifications are explicitly `EXCLUDED` (none are present in the staged credentials). Original certificate PDFs must **not** be published or copied into the website (`EXCLUDED` as public assets). Per owner decision, raw credential IDs and NPTEL roll numbers are not displayed publicly; official public verification URLs are preserved where available.
+Certifications is a **mandatory** section under `PRD.md` (`FR-001`). Exclusions: **Vityarthi** and **MATLAB** certifications are explicitly `EXCLUDED` (none are present in the staged credentials). Original certificate PDFs must **not** be published or copied into the website (`EXCLUDED` as public assets). Per owner decision (Batch 4.4.3), the 9 individually sanitized, metadata-stripped certificate previews in `src/assets/credentials/*.png` (redacting raw credential IDs, NPTEL roll numbers, passport photos, and verification QR codes) are approved for the `/credentials` visual gallery and native `<dialog>` viewer, while official public verification URLs are preserved for the 5 issuer-verifiable credentials.
 
 ### Verified Credential Inventory (`credentials.md` + 9 Inspected PDFs)
 
@@ -310,8 +310,8 @@ Certifications is a **mandatory** section under `PRD.md` (`FR-001`). Exclusions:
 | Proposed Public Filename | `Tanmay_Bhatnagar_Resume.pdf` | OWNER-CONFIRMED |
 | Staged Source PDF | `../Portfolio-Assets/resume/Tanmay_Bhatnagar_Resume.pdf` (`162,482` bytes, 1 page, readable with selectable text) | SOURCE-VERIFIED (integrity & readability) |
 | PDF Metadata Inspection | `Creator: LaTeX with hyperref`, `Producer: pdfTeX-1.40.29`, `CreationDate: D:20261011060900Z`, empty `Author`/`Title`/`Subject` (no local paths in PDF info dictionary) | SOURCE-VERIFIED (clean metadata) |
-| PII & Sanitization Requirement | An updated public resume PDF will be supplied by the owner with the personal phone number removed. Keep final PDF delivery and integrity verification as production release requirements. | REQUIRES SANITIZATION (owner-confirmed replacement pending) |
-| Version and Last-Updated Date | Pending delivery of the final approved public resume PDF | PENDING |
+| PII & Sanitization Requirement | Sanitized `../Portfolio-Assets/public-resume/Tanmay_Bhatnagar_Resume.pdf` (`142,846` bytes, `1` page, SHA-256 `7e2a95f6f443b8d697630acac9d601ac1e799f9ada646a70ff7da0bac90c1f39`) passed `PyPDF2` privacy/metadata/link/action checks (`0` phone numbers, `0` Windows paths, `0` JS/embedded files, benign `/GoTo` `/OpenAction`) and was copied to `public/Tanmay_Bhatnagar_Resume.pdf`; visually reviewed and approved for public use by owner (2026-12-05). | OWNER-CONFIRMED / SANITIZED & APPROVED |
+| Version and Last-Updated Date | `December 5, 2026` (confirmed by owner and matching PDF `CreationDate`/`ModDate` `D:20261205060221Z`) | OWNER-CONFIRMED |
 | Accessible View & Download Links | Required from conventional navigation (`FR-001`) and terminal (`resume`) | OWNER-CONFIRMED (requirement) |
 
 ---
@@ -379,9 +379,9 @@ No original staged assets may be moved, deleted, renamed, redacted, or modified.
 
 | Project / Section | Relative Source Path (in `Portfolio-Assets`) | Filename | Format | Dimensions / Size | Visible Content / Purpose | Intended Placement | Privacy Classification | Optimization Requirements | Ownership / Licensing |
 |---|---|---|---|---|---|---|---|---|---|
-| TraceLens | `projects/TraceLens/Screenshots/Metadata.png` | `Metadata.png` | PNG | `256x251` (`79.4 KB`) | Magnifying glass over network graph logo (repo: `assets/Metadata.png`) | Selected Projects card & TraceLens header | APPROVED FOR USE | Serve as optimized WebP/PNG with explicit width/height | Owner (`Tanmay Bhatnagar`, MIT) |
-| Nexis | `projects/Nexis/Screenshots/Nexis.png` | `Nexis.png` | PNG | `1250x1343` (`1952.2 KB`) | Stylized "N" shield/icon logo (repo: `Nexis.png`) | Selected Projects card & Nexis header | APPROVED FOR USE | Resize (e.g. `256x275`) & convert to WebP/PNG | Owner (`Tanmay Bhatnagar`, MIT) |
-| Aesora | `projects/Aesora/Aesora.png` | `Aesora.png` | PNG | `512x512` (`17.7 KB`) | Gradient stylized "A" application icon | Selected Projects card & Aesora header | APPROVED FOR USE | Resize & convert to WebP/PNG | Owner (`Tanmay Bhatnagar`, MIT) |
+| TraceLens | `projects/TraceLens/Screenshots/Metadata.png` | `Metadata.png` | PNG | `256x251` (`79.4 KB`) | Magnifying glass over network graph logo (repo: `assets/Metadata.png`) | Selected Projects card & TraceLens header (`src/assets/logos/tracelens.png`) | APPROVED FOR USE (Owner-approved 2026-12-05) | Serve as optimized WebP/PNG with explicit width/height | Owner (`Tanmay Bhatnagar`, MIT) |
+| Nexis | `projects/Nexis/Screenshots/Nexis.png` | `Nexis.png` | PNG | `1250x1343` (`1952.2 KB`) | Stylized "N" shield/icon logo (repo: `Nexis.png`) | Selected Projects card & Nexis header (`src/assets/logos/nexis.png`) | APPROVED FOR USE (Owner-approved 2026-12-05) | Resize (`256x275`) & convert to WebP/PNG | Owner (`Tanmay Bhatnagar`, MIT) |
+| Aesora | `projects/Aesora/Aesora.png` | `Aesora.png` | PNG | `512x512` (`17.7 KB`) | Gradient stylized "A" application icon | Selected Projects card & Aesora header (`src/assets/logos/aesora.png`) | APPROVED FOR USE (Owner-approved 2026-12-05) | Convert to WebP/PNG | Owner (`Tanmay Bhatnagar`, MIT) |
 | Explainable Autism Detection | Repo: `frontend/src/assets/synthetic-facial-sample.svg` | `synthetic-facial-sample.svg` | SVG | `224x224` | Synthetic geometric face asset (not a project logo; no logo required) | Not used as logo | APPROVED FOR USE (synthetic) | None | Apache-2.0 (`EAD Contributors`) |
 | Resume | `resume/Tanmay_Bhatnagar_Resume.pdf` | `Tanmay_Bhatnagar_Resume.pdf` | PDF | 1 page (`158.7 KB`) | Owner resume; **contains personal phone number on page 1** | Public resume view & download | REQUIRES SANITIZATION | Redact phone number; keep selectable text | Owner |
 | Certifications (9 PDFs) | `certifications/*.pdf` | 9 PDFs | PDF | `68.8 KB – 3.1 MB` | Original certificates (NPTEL PDFs include photo & Roll No) | Internal verification only | EXCLUDED (do not publish PDFs) | Not applicable | Issuers / Owner |
@@ -393,11 +393,11 @@ No original staged assets may be moved, deleted, renamed, redacted, or modified.
 
 | Relative Source Path (in `Portfolio-Assets`) | Filename | Format | Dimensions | Visible Functionality (Verified by Inspection) | Recommended Placement | Duplicate? | Privacy Classification | Optimization Requirements |
 |---|---|---|---|---|---|---|---|---|
-| `projects/TraceLens/Screenshots/gui_risk_analyzer_tab.png` | `gui_risk_analyzer_tab.png` | PNG | `1348x822` | Privacy Risk Gauge (`53%` MEDIUM), Forensic Timeline, triggered risk bullets; no local paths | **Primary showcase preview** & case study | No | APPROVED FOR USE | WebP/AVIF, explicit width/height, `alt` text |
+| `projects/TraceLens/Screenshots/gui_risk_analyzer_tab.png` | `gui_risk_analyzer_tab.png` | PNG | `1348x822` | Privacy Risk Gauge (`53%` MEDIUM), Forensic Timeline, triggered risk bullets; no local paths | **Featured GUI Preview (order 2, after `home-screen.png`)** | No | APPROVED FOR USE | WebP/AVIF, explicit width/height, `alt` text |
 | `projects/TraceLens/Screenshots/gui_extractor_tab.png` | `gui_extractor_tab.png` | PNG | `1345x821` | Parsed PDF metadata (`Author: Tanmay`, dates, pages, size); no local paths | **Recommended case study** (Extraction) | No | APPROVED FOR USE | WebP/AVIF, explicit width/height, `alt` text |
 | `projects/TraceLens/Screenshots/gui_editor_tab.png` | `gui_editor_tab.png` | PNG | `1349x828` | Editable metadata fields and Save/Add/Report controls; no local paths | **Recommended case study** (Editing) | No | APPROVED FOR USE | WebP/AVIF, explicit width/height, `alt` text |
 | `projects/TraceLens/Screenshots/gui_analytics_dashboard_chart.png` | `gui_analytics_dashboard_chart.png` | PNG | `1539x915` | Matplotlib format distribution, storage volume, temporal trends, risk charts | **Recommended case study** (Analytics) | Complements KPI view | APPROVED FOR USE | WebP/AVIF, explicit width/height, `alt` text |
-| `projects/TraceLens/Screenshots/image.png` | `image.png` | PNG | `1345x820` | Main Tkinter workspace with Getting Started panel | Optional overview | Overlaps tab views | APPROVED FOR USE | WebP/AVIF |
+| `projects/TraceLens/Screenshots/home-screen.png` *(documented earlier as `image.png`)* | `home-screen.png` | PNG | `1345x820` | Main Tkinter workspace with Getting Started panel | **Primary showcase preview & opening gallery image (`Application Overview`)** | No | APPROVED FOR USE (metadata stripped) | WebP/AVIF, explicit width/height, `alt` text |
 | `projects/TraceLens/Screenshots/gui_history_tab.png` | `gui_history_tab.png` | PNG | `1348x817` | SQLite history table; **exposes local Windows Temp and Google Drive paths** | Omit or sanitize | No | REQUIRES SANITIZATION | Redact/crop path column or retake |
 | `projects/TraceLens/Screenshots/gui_analytics_dashboard_kpi.png`, `gui_batch_processing.png`, `gui_preview_reports_tab.png` | 3 GUI PNGs | PNG | `1539x913`, `1158x872`, `1919x1079` | KPI cards, batch folder dialog, PDF report preview (not visually inspected in full) | Optional secondary | Complements above | REQUIRES OWNER REVIEW | Inspect for local paths before use |
 | `projects/TraceLens/Screenshots/cli_help_overview.png` | `cli_help_overview.png` | PNG | `1264x753` | Rich CLI command table; **exposes local Windows path in PowerShell prompt** | **Recommended CLI** (after crop) | No | REQUIRES SANITIZATION | Crop top prompt line; WebP/AVIF |
@@ -475,8 +475,8 @@ All owner content decisions (website copy, ServiceNow placement under both Exper
 - [x] Owner decisions finalized for Hero/About/project summary copy, ServiceNow placement (Experience & Certifications), and exclusion of raw credential IDs and NPTEL roll numbers.
 - [x] Certification verification URLs checked (`5/5` external URLs returned HTTP `200`).
 - [x] Explainable Autism Detection `/api/models/status` endpoint verified (`HTTP 200`, `mode: "mock"`) and 5 staged UI screenshots privacy-cleared.
-- [ ] Updated `Tanmay_Bhatnagar_Resume.pdf` (phone number removed) supplied, integrity-verified, and last-updated date recorded.
-- [ ] Copies of selected `TraceLens`, `Nexis`, and `Aesora` screenshots sanitized during asset preparation/implementation (originals preserved unchanged).
+- [x] Updated `Tanmay_Bhatnagar_Resume.pdf` (phone number removed) supplied, integrity-verified (`142,846` bytes, `1` page, SHA-256 `7e2a95f6f443b8d697630acac9d601ac1e799f9ada646a70ff7da0bac90c1f39`), visually reviewed by owner, and `lastUpdated` (`December 5, 2026`) recorded (2026-12-05).
+- [x] Copies of selected `TraceLens`, `Nexis`, and `Aesora` screenshots sanitized during asset preparation/implementation (originals preserved unchanged); all `17` sanitized screenshots and `3` logos owner-approved for public portfolio use (2026-12-05).
 - [ ] Full browser workflow verified for `https://explainable-autism-detection.onrender.com` (if linked live).
 - [ ] Zero `PENDING` markers, `TODO`s, or placeholders remain in production-bound content files.
 

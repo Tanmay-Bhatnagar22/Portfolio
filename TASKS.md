@@ -9,8 +9,8 @@
 | Status | `Approved — Active Implementation Roadmap` |
 | Portfolio Owner | Tanmay Bhatnagar |
 | Target Launch Date | December 6, 2026 |
-| Current Phase | Phase 3 — Content and Asset Preparation (Next task: `P3-T01` — Create Shared TypeScript Content Types) |
-| Phase 2 Progress | `7 of 7` mandatory tasks completed (`100%`; Phase 2 Complete; Completed phases: `2 / 10`; Overall: `16 / 60` mandatory tasks, `26.67%`, `44` remaining) |
+| Current Phase | Phase 5 — Project Case Studies (Next task: `P5-T01` — Shared Static Project Route Generation and Case Study Layout) |
+| Phase 4 Progress | `7 of 7` mandatory tasks completed (`100%`; Phase 4 Complete; Completed phases: `4 / 10`; Overall: `31 / 60` mandatory tasks, `51.67%`, `29` remaining) |
 | Authoritative Specs | `PRD.md`, `CONTENT.md`, `DESIGN.md`, `ARCHITECTURE.md`, `SECURITY.md`, `AGENTS.md` |
 
 ### Current Repository & Environment State
@@ -43,15 +43,15 @@
 |---|---|---|---|
 | Phase 1 | Planning and Documentation | 9 / 9 (100%) | Complete |
 | Phase 2 | Project Foundation | 7 / 7 (100%) | Complete |
-| Phase 3 | Content and Asset Preparation | 0 / 8 | Pending |
-| Phase 4 | Core Website Implementation | 0 / 7 | Pending |
+| Phase 3 | Content and Asset Preparation | 8 / 8 (100%) | Complete |
+| Phase 4 | Core Website Implementation | 7 / 7 (100%) | Complete |
 | Phase 5 | Project Case Studies | 0 / 6 | Pending |
 | Phase 6 | Interactive Terminal | 0 / 5 | Pending |
 | Phase 7 | Security, Privacy and SEO | 0 / 5 | Pending |
 | Phase 8 | Testing and Quality Assurance | 0 / 5 | Pending |
 | Phase 9 | CI/CD and Deployment | 0 / 4 | Pending |
 | Phase 10 | Production Verification and Closure | 0 / 4 | Pending |
-| **Total** | **All Phases (`v1.0.0`)** | **16 / 60 (26.67%; 44 remaining; 2 / 10 phases complete)** | **In progress** |
+| **Total** | **All Phases (`v1.0.0`)** | **31 / 60 (51.67%; 29 remaining; 4 / 10 phases complete)** | **In progress** |
 
 ---
 
@@ -178,99 +178,134 @@
 > **Phase 3 Dependency Note:** Development of project layouts, content modules, and case study routes (Phases 4–6) may proceed independently while awaiting sanitized screenshots (`P3-T06`) or the owner-supplied public resume (`P3-T08`), without introducing generated replacement screenshots. Integration of approved sanitized screenshots (`P3-T06`), final visual acceptance (`P8-T04`), and production release approval (`P9-T04`) remain mandatory release gates alongside the resume gate (`P3-T08`).
 
 - **`P3-T01`: Create Shared TypeScript Content Types** `[Mandatory]`
-  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P2-T03`
+  - **Status:** `Complete` | **Priority:** Critical | **Dependencies:** `P2-T03`
   - **Scope:** Implement `src/data/types.ts` defining `ProjectSlug`, `CredentialType`, `PersonalProfile`, `ProjectRecord` (including `_verification`), `SkillGroup`, `ExperienceEntry`, `EducationEntry`, `CredentialEntry`, and `ResumeMetadata` (`ARCHITECTURE.md` Section 8.2).
   - **Acceptance Criteria:** Strict types cover all 12 case study fields, 4 slugs, 9 credentials, and non-public `_verification` separation.
-  - **Verification:** Proposed `npm run check`.
+  - **Verification:** `npm run check` (`astro check && tsc --noEmit`, `0` errors across `15` files) and `npm run test:unit` (`toPublicProjectRecord` strips `_verification`).
+  - **Evidence / Blockers:** Created `src/data/types.ts` with `readonly` collections and exact `ProjectSlug` / `CredentialType` / `SkillCategory` unions; zero blockers.
 
 - **`P3-T02`: Populate Profile, Contact, Skills, Experience, and Education** `[Mandatory]`
-  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P3-T01`
+  - **Status:** `Complete` | **Priority:** High | **Dependencies:** `P3-T01`
   - **Scope:** Populate `src/data/profile.ts` and `src/data/background.ts` from `CONTENT.md` Sections 6, 8–10, 13 (ServiceNow labeled `Virtual Internship / Training Program`; no skill percentages; Astro/TS omitted unless verified).
   - **Acceptance Criteria:** Exact owner-confirmed copy; zero emojis, phone numbers, or excluded claims.
-  - **Verification:** File inspection + unit validation (`P3-T05`).
+  - **Verification:** File inspection, `npm run check`, and `npm run test:unit` (`content-validation.test.ts`).
+  - **Evidence / Blockers:** Created `src/data/profile.ts` (`PROFILE`, `RESUME_METADATA` with `sanitizedVerified: false`, `lastUpdated: ''`) and `src/data/background.ts` (`5` `SKILL_GROUPS`, `ServiceNow Virtual Intern` with `Virtual Internship / Training Program` classification, `EDUCATION`). Resume verification remains blocked on `P3-T08`.
 
 - **`P3-T03`: Populate Four Approved Projects and Verify External URLs** `[Mandatory]`
-  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P3-T01`
+  - **Status:** `Complete` | **Priority:** Critical | **Dependencies:** `P3-T01`
   - **Scope:** Populate `src/data/projects.ts` with `tracelens`, `nexis`, `aesora`, and `explainable-autism-detection` (`CONTENT.md` Section 7), preserving historical test qualifications, known limitations, Aesora non-audit framing, and EAD mock-inference disclosure; verify approved external URLs.
   - **Acceptance Criteria:** Exactly 4 projects with all 12 case study fields; zero `GitHub Resume Automation` references; external URLs verified (`https:`/`mailto:` only).
-  - **Verification:** Unit validation (`P3-T05`) + link check.
+  - **Verification:** `npm run test:unit` (`content-validation.test.ts`) + bounded `curl.exe` reachability check (`15` URLs: `13` returned HTTP `200`, LinkedIn returned HTTP `999` bot-protection, EAD `/api/models/status` timed out at `12s` with `000` / Render cold-start).
+  - **Evidence / Blockers:** Created `src/data/projects.ts` with all 4 projects in canonical order (`screenshots: []` pending `P3-T06`); EAD full browser workflow check and `P3-T06` sanitized screenshots remain pending as release gates.
 
 - **`P3-T04`: Populate Nine Approved Credentials** `[Mandatory]`
-  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P3-T01`
+  - **Status:** `Complete` | **Priority:** High | **Dependencies:** `P3-T01`
   - **Scope:** Populate `src/data/credentials.ts` with the exact 9 entries and 5 public verification URLs (`CONTENT.md` Section 11), excluding Vityarthi, MATLAB, raw credential IDs, NPTEL roll numbers, and certificate PDFs.
   - **Acceptance Criteria:** `CREDENTIALS.length === 9`; zero excluded issuers or raw IDs.
-  - **Verification:** Unit validation (`P3-T05`).
+  - **Verification:** `npm run test:unit` (`content-validation.test.ts`) + `curl.exe` reachability check (`5/5` verification URLs returned HTTP `200`).
+  - **Evidence / Blockers:** Created `src/data/credentials.ts` with `9` entries using safe kebab-case internal IDs and `5` public verification URLs; zero blockers.
 
 - **`P3-T05`: Implement Build-Time Content Validation** `[Mandatory]`
-  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P3-T02`–`P3-T04`
+  - **Status:** `Complete` | **Priority:** Critical | **Dependencies:** `P3-T02`–`P3-T04`
   - **Scope:** Implement `src/data/validate.ts` asserting exact counts (4 projects, 9 credentials), unique slugs, non-empty required fields, zero `TODO`/`PENDING`, excluded-term guards (`Vityarthi`, `MATLAB`, `GitHub Resume Automation`, emojis), URL scheme checks, and asset/resume gates (`ARCHITECTURE.md` Section 8.3).
   - **Acceptance Criteria:** Validation fails fast on any inventory, privacy, or URL violation.
-  - **Verification:** Proposed `npm run test:unit`.
+  - **Verification:** `npm run check` (`0` errors), `npm run test:unit` (`2` files, `11` passed), `npm run build` (runs `assertValidPortfolioContent({ mode: 'development' })` in `src/pages/index.astro`, `1` page built in `972 ms`), and `npm run test:integration` (`1` file, `2` passed).
+  - **Evidence / Blockers:** Created `src/data/validate.ts` (distinguishing `development` vs strict `release` mode) and `tests/unit/content-validation.test.ts` (`8` positive/negative regression tests); connected build-time check in `src/pages/index.astro`. Missing screenshots (`P3-T06`) and unverified/missing sanitized resume (`P3-T08`) remain explicit `releaseBlockers`.
 
 - **`P3-T06`: Select, Sanitize Copies, Optimize Images, and Author Alt/Captions** `[Mandatory]` `[Release Blocker]` `[Owner-Dependent]`
-  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P2-T04`, `P3-T03`
-  - **Scope:** Copy only selected screenshots and 3 logos (`Metadata.png`, `Nexis.png`, `Aesora.png`) from `../Portfolio-Assets/` into `src/assets/` (leaving all 38 screenshots, 3 logos, 9 cert PDFs, raw resume, and private docs untouched in `../Portfolio-Assets/`); crop/redact local Windows paths on `TraceLens`, `Nexis`, and `Aesora` copies (omit/redact `gui_history_tab.png`); strip EXIF/`tEXt`/`iTXt` metadata; optimize (`AVIF`/`WebP` + PNG fallback, downscale EAD `3840px` and `Nexis.png` `256x275`); author descriptive `alt` and `<figcaption>` text (`DESIGN.md` Section 11, `ARCHITECTURE.md` Section 15.2).
+  - **Status:** `Complete` | **Priority:** Critical | **Dependencies:** `P2-T04`, `P3-T03`
+  - **Scope:** Copy only selected `17` screenshots and `3` logos (`Metadata.png` -> `tracelens.png`, `Nexis.png` -> `nexis.png`, `Aesora.png` -> `aesora.png`) from `../Portfolio-Assets/` into `src/assets/` (leaving all `38` screenshots, `3` logos, `9` cert PDFs, raw resume, and private docs untouched in `../Portfolio-Assets/`); crop/redact local Windows paths on `TraceLens` CLI, `Nexis`, and `Aesora` copies (omit `gui_history_tab.png` and unselected captures); strip EXIF/`tEXt`/`iTXt` metadata; optimize (`AVIF`/`WebP` via Astro `Image`, downscale EAD `3840px` -> `1600px` and `Nexis.png` `1250x1343` -> `256x275`); author descriptive `alt`, `<figcaption>`, gallery groups, ordering, and primary previews (`home-screen.png` for TraceLens) (`DESIGN.md` Section 11, `ARCHITECTURE.md` Section 15.2).
   - **Acceptance Criteria:** Sanitized copies crisp and path-free; originals unmodified; owner approves public asset set.
-  - **Verification:** Visual inspection, metadata check, `astro build` image processing.
+  - **Verification:** Visual inspection of all `20` sanitized copies, SHA-256 verification of all `20` originals (`0` mismatches), PNG metadata check (`[]` ancillary chunks), temporary Astro `Image` optimization check, `npm run check`, `npm run test:unit`, `npm run build`, and `npm run test:integration`.
+  - **Evidence / Blockers:** `20` sanitized/optimized assets copied to `src/assets/` (`5,704,904` -> `2,368,377` bytes, `58.49%` reduction); `src/data/types.ts`, `src/data/projects.ts`, `src/data/asset-registry.ts`, `src/data/validate.ts`, and `tests/unit/content-validation.test.ts` updated; `CONTENT.md`, `DESIGN.md`, and `ARCHITECTURE.md` updated. **Owner Approval Recorded (2026-12-05):** Owner visually reviewed and approved all `17` sanitized screenshots and `3` logos for public portfolio use; `_verification.screenshotsApproved: true` set on all `4` projects in `src/data/projects.ts`. Zero blockers.
 
 - **`P3-T07`: Verify and Prepare Self-Hosted WOFF2 Fonts and Licenses** `[Mandatory]` `[Release Blocker]`
-  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P2-T04`
+  - **Status:** `Complete` | **Priority:** High | **Dependencies:** `P2-T04`
   - **Scope:** Download official `Geist Sans` (`400`, `500`, `600`) and `IBM Plex Mono` (`400`, `500`, `600`) `WOFF2` files to `public/fonts/`; verify and retain `OFL-1.1` `OFL.txt` license files (`DESIGN.md` Section 4.5, `PRD.md` `DES-003`).
   - **Acceptance Criteria:** Self-hosted `WOFF2` and `OFL.txt` present in `public/fonts/`; zero external font CDNs.
-  - **Verification:** File inspection of `public/fonts/` and `OFL.txt`.
+  - **Verification:** `wOF2` header & length verification, `OFL-1.1` license inspection, `npm run check`, `npm run test:unit` (`tests/unit/fonts.test.ts`), `npm run build` (copied into `dist/fonts/`), and `npm run test:integration`.
+  - **Evidence / Blockers:** Extracted `Geist Sans` (`400`, `500`, `600` + `OFL.txt`) from official `vercel/geist-font` `v1.9.2` (`geist-font-v1.9.2.zip`, SHA-256 `15f066d58dcb99fb10014a49913009fdaf41e464cfb8851a44b44e593c95d3d8`) and `IBM Plex Mono` (`400`, `500`, `600` + `OFL.txt`) from official `IBM/plex` `@ibm/plex-mono@2.5.0` (`ibm-plex-mono.zip`, SHA-256 `6d23f01257663d8cc49a0d64c22ced630b79e0e2a0ac08a0da86e9a38bbc481c`) into `public/fonts/geist-sans/` and `public/fonts/ibm-plex-mono/`. All `6` `WOFF2` headers (`wOF2`, `0x00010000`, exact lengths) and both `OFL-1.1` files verified; zero blockers.
 
 - **`P3-T08`: Validate Owner-Supplied Public Resume PDF** `[Mandatory]` `[Release Blocker]` `[Owner-Dependent]`
-  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P2-T04`, `P3-T02`
+  - **Status:** `Complete` | **Priority:** Critical | **Dependencies:** `P2-T04`, `P3-T02`
   - **Scope:** Receive sanitized `Tanmay_Bhatnagar_Resume.pdf` (personal phone number removed) from owner into `public/`; run 11-point resume privacy checklist (`SECURITY.md` Section 14.1); record `lastUpdated` and set `sanitizedVerified: true` in `src/data/profile.ts`; obtain owner approval for public distribution.
   - **Acceptance Criteria:** Phone number absent in visual and `pdftotext` extraction; clean PDF metadata; selectable text intact; owner approved.
-  - **Verification:** Visual review, `pdftotext`, PDF metadata inspection, `validate.ts`.
-  - **Blockers:** Owner delivery of sanitized `Tanmay_Bhatnagar_Resume.pdf`.
+  - **Verification:** `PyPDF2` text/metadata/annotation/action/link extraction (`/OpenAction` verified benign `/GoTo` `/Fit`), SHA-256 source/public/dist parity (`7e2a95f6f443b8d697630acac9d601ac1e799f9ada646a70ff7da0bac90c1f39`), loopback HTTP `200` (`application/pdf`, `142,846` bytes), `npm run test:unit`, and `npm run test:e2e`.
+  - **Evidence / Blockers:** Owner visually reviewed `public/Tanmay_Bhatnagar_Resume.pdf` (`1` page, `142,846` bytes), confirmed `December 5, 2026` as `lastUpdated`, and approved it for public portfolio use (`2026-12-05`); `sanitizedVerified: true` and `publicationApproved: true` set in `src/data/profile.ts`, `CONTENT.md` updated, and `Header.astro`/`MobileNav.astro`/`Hero.astro` resume links activated. Final homepage `Resume.astro` View/Download controls and terminal `resume` command checks remain tracked in `P4-T06`, Phase 6, and Phase 8. Zero blockers.
 
 ---
 
 ### Phase 4 — Core Website Implementation
 
 - **`P4-T01`: Global Styling, Design Tokens, Typography, and Layout Foundations** `[Mandatory]`
-  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P2-T04`, `P3-T07`
+  - **Status:** `Complete` | **Priority:** Critical | **Dependencies:** `P2-T04`, `P3-T07`
   - **Scope:** Implement `src/styles/tokens.css` (exact 8 `Midnight Terminal` hex tokens) and `src/styles/global.css` (`@font-face` `font-display: swap`, `Geist Sans` + `IBM Plex Mono`, `:focus-visible` `2px solid #7AA2F7`, `prefers-reduced-motion`, `scroll-margin-top`, `68ch` prose measure) (`DESIGN.md` Sections 3–5).
   - **Acceptance Criteria:** Only approved 8 tokens used; `#1F2A37` decorative-only; `#7AA2F7` buttons use `#0B0F14` text; zero emojis/gradients/glows.
-  - **Verification:** CSS inspection + contrast audit (`DAC-01`, `DAC-02`).
+  - **Verification:** CSS inspection, `npm run check`, `npm run build`, `npm run test:integration`, and Playwright computed-style + `document.fonts.ready` verification.
+  - **Evidence / Blockers:** Updated `src/styles/tokens.css` and `src/styles/global.css` with exact `8` hex tokens, `6` self-hosted `@font-face` rules (`font-display: swap`), `.skip-link`, `.container-editorial` (`1200px`), `.prose-editorial` (`68ch`), `.btn-primary`/`.btn-secondary`, `:focus-visible`, `scroll-margin-top`, and `prefers-reduced-motion`. Full-site accessibility and CLS remain pending Phase 8.
 
 - **`P4-T02`: Base Layout, Header, Accessible Mobile Navigation, and Footer** `[Mandatory]`
-  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P3-T02`, `P4-T01`
+  - **Status:** `Complete` | **Priority:** Critical | **Dependencies:** `P3-T02`, `P4-T01`
   - **Scope:** Implement `BaseLayout.astro` (landmarks, skip link, font preloads), `Header.astro`, `MobileNav.astro` (`44x44px` trigger, `aria-expanded`, `Escape` close & focus return), and `Footer.astro` (`DESIGN.md` Sections 6.2, 7).
   - **Acceptance Criteria:** Conventional navigation works without terminal JS; keyboard and mobile drawer accessible.
-  - **Verification:** Proposed `npm run check`, `npm run build`, Playwright nav tests.
+  - **Verification:** `npm run check` (`23` files, `0` errors), `npm run test:unit` (`4` files, `16` passed), `npm run build` (`1` page in `1.53 s`), `npm run test:integration` (`1` file, `2` passed), and `npm run test:e2e` (`16` passed across `1280x720`, `768x1024`, `390x844`, `360x800`, including `javaScriptEnabled: false` `<noscript>` fallback, `prefers-reduced-motion: reduce`, `Geist Sans` `400`/`600` + `IBM Plex Mono` `400` `document.fonts` decoding, and loopback PDF HTTP `200`).
+  - **Evidence / Blockers:** Created `src/lib/links.ts`, `src/layouts/BaseLayout.astro`, `src/components/layout/Header.astro`, `src/components/layout/MobileNav.astro`, and `src/components/layout/Footer.astro`; integrated into `src/pages/index.astro`. Desktop nav uses `lg:` (`1024px`) breakpoint so `768px` tablet avoids horizontal overflow. Direct Resume PDF links remain gated on `RESUME_METADATA.sanitizedVerified && RESUME_METADATA.publicationApproved` (`Resume (Pending)` badge shown while `publicationApproved: false`).
 
 - **`P4-T03`: Hero Section and Initial Static Terminal Presentation** `[Mandatory]`
-  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P3-T02`, `P4-T02`
+  - **Status:** `Complete` | **Priority:** Critical | **Dependencies:** `P3-T02`, `P4-T02`
   - **Scope:** Implement `Hero.astro` (Option A: intro left, terminal mount right on desktop; stacked on tablet/mobile) with approved copy, `Explore Projects` / `View Resume` CTAs, and SSR-rendered initial terminal preview (`whoami`, `ls projects/`) (`DESIGN.md` Section 8).
   - **Acceptance Criteria:** Essential hero content and initial terminal output paint in static HTML without JS.
-  - **Verification:** Inspect `dist/index.html` and Playwright SSR check.
+  - **Verification:** `npm run check`, `npm run build`, `npm run test:integration` (`dist/index.html` contains `whoami`, `ls projects/`, `tracelens/`), and Playwright `javaScriptEnabled: false` check across all `4` viewports.
+  - **Evidence / Blockers:** Implemented `src/components/sections/Hero.astro` with Option A `6:6` desktop grid, approved copy, `Explore Projects` (`/#projects`), `View Resume` (`/Tanmay_Bhatnagar_Resume.pdf`), `GitHub`/`LinkedIn` links, and non-interactive static terminal preview. Zero blockers.
 
 - **`P4-T04`: About and Selected Projects Sections** `[Mandatory]`
-  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P3-T02`, `P3-T03`, `P4-T02` (screenshot integration & visual acceptance gated by `P3-T06`)
-  - **Scope:** Implement `About.astro` (`4:8` split) and `SelectedProjects.astro` (`TraceLensShowcase.astro` full-width `5:7` prominence without repeated "flagship" labels + 3-column `ProjectCard.astro` for Nexis, Aesora, EAD with `Research Prototype · Mock Inference Only` badge) (`DESIGN.md` Sections 6.2, 9).
+  - **Status:** `Complete` | **Priority:** Critical | **Dependencies:** `P3-T02`, `P3-T03`, `P4-T02` (`P3-T06` Complete)
+  - **Scope:** Implement `About.astro` (`4:8` split) and `SelectedProjects.astro` (`TraceLensShowcase.astro` full-width `5:7` prominence with `home-screen.png` without repeated "flagship" labels + 3-column `ProjectCard.astro` for Nexis, Aesora, EAD with `Research Prototype · Mock Inference Only` badge) (`DESIGN.md` Sections 6.2, 9).
   - **Acceptance Criteria:** Exact homepage sequence (`About` before `Selected Projects`); discrete accessible links (no card-wrapping `<a>`).
-  - **Verification:** DOM/visual inspection + `npm run test:integration`.
+  - **Verification:** `npm run test:integration` (`dist/index.html` section & project order, AVIF/WebP `<Picture />` assets) and Playwright E2E visual/DOM checks (`home-screen.png` preview, EAD badge, zero overflow).
+  - **Evidence / Blockers:** Implemented `src/components/sections/About.astro`, `src/components/sections/SelectedProjects.astro`, `src/components/projects/TraceLensShowcase.astro`, and `src/components/projects/ProjectCard.astro` with `Case study (Phase 5)` non-link badges until Phase 5 routes exist. Zero blockers.
 
 - **`P4-T05`: Technical Skills, Professional Experience, and Education Sections** `[Mandatory]`
-  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P3-T02`, `P4-T02`
-  - **Scope:** Implement `Skills.astro` (5 categories, no percentages), `Experience.astro` (`ServiceNow Virtual Intern` with `Virtual Internship / Training Program` label), and `Education.astro` (VIT Bhopal B.Tech CSE Cybersecurity & Digital Forensics) (`DESIGN.md` Section 12).
+  - **Status:** `Complete` | **Priority:** High | **Dependencies:** `P3-T02`, `P4-T02`
+  - **Scope:** Implement `Skills.astro` (5 categories including owner-consolidated Cybersecurity & Forensics umbrella terms, no percentages), `Experience.astro` (`ServiceNow Virtual Intern` with `Virtual Internship / Training Program` label), and `Education.astro` (VIT Bhopal B.Tech CSE Cybersecurity & Digital Forensics) (`DESIGN.md` Section 12).
   - **Acceptance Criteria:** Accurate factual records; clean `4:8` editorial rows and semantic `<ul>` lists.
-  - **Verification:** Content inspection + `npm run test:integration`.
+  - **Verification:** `npm run test:unit` (`16` passed, including consolidated VAPT/Offensive/Network/Application & Software Security checks), `npm run test:integration`, and Playwright E2E checks (`16` passed across `4` viewports).
+  - **Evidence / Blockers:** Updated `src/data/background.ts` and `CONTENT.md` with the `4` owner-approved Cybersecurity & Forensics umbrella terms; implemented `src/components/sections/Skills.astro`, `src/components/sections/Experience.astro`, and `src/components/sections/Education.astro`, and integrated all Batch 4.2 sections into `src/pages/index.astro`. Zero blockers.
 
 - **`P4-T06`: Certifications & Credentials, Resume, and Contact Sections** `[Mandatory]`
-  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P3-T02`, `P3-T04`, `P3-T08`, `P4-T02`
+  - **Status:** `Complete` | **Priority:** High | **Dependencies:** `P3-T02`, `P3-T04`, `P3-T08`, `P4-T02`
   - **Scope:** Implement `Credentials.astro` (9 entries, 5 `Verify` links, no raw IDs/roll numbers/PDFs), `Resume.astro` (`<section id="resume">`, View + Download PDF), and `Contact.astro` (`<section id="contact">`, `mailto:`, GitHub, LinkedIn; no contact form or phone) (`DESIGN.md` Sections 12.3, 13).
   - **Acceptance Criteria:** Distinct `#resume` and `#contact` landmarks; `44x44px` touch targets; `rel="noopener noreferrer"` on external links.
-  - **Verification:** DOM/accessibility inspection + link attribute check.
+  - **Verification:** `npm run check` (`35` files, `0` errors), `npm run test:unit` (`4` files, `16` passed), `npm run build` (`2` pages in `2.16 s`), `npm run test:integration` (`1` file, `3` passed), and `npm run test:e2e` (`35` passed across `7` viewports, including `Download Resume (PDF)` event + SHA-256 `7e2a95f6f443b8d697630acac9d601ac1e799f9ada646a70ff7da0bac90c1f39` match).
+  - **Evidence / Blockers:** Implemented `src/components/sections/Credentials.astro` (`9` entries, `5` `Verify` links), `src/components/sections/Resume.astro` (`sanitizedVerified && publicationApproved` gated, `December 5, 2026`), and `src/components/sections/Contact.astro` (`mailto:`, GitHub, LinkedIn), integrated into `src/pages/index.astro`. Zero blockers.
 
 - **`P4-T07`: Custom 404 Page and Responsive/Accessibility Refinement** `[Mandatory]`
-  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P4-T02`–`P4-T06`
+  - **Status:** `Complete` | **Priority:** High | **Dependencies:** `P4-T02`–`P4-T06`
   - **Scope:** Implement `src/pages/404.astro` (`noindex`, recovery links to `/` and `/#projects`) and refine responsive spacing/reflow across `320px`, `360px`, `390px`, `768px`, `1280px+`.
   - **Acceptance Criteria:** All 11 homepage sections + 404 match `DESIGN.md` with zero horizontal overflow.
-  - **Verification:** Proposed `npm run build`, Playwright viewport checks.
+  - **Verification:** `npm run build` (`dist/404.html`), `npm run test:integration` (`noindex, nofollow`, recovery links), and `npm run test:e2e` (`35` passed across `1440x900`, `1280x720`, `1024x768`, `768x1024`, `390x844`, `360x800`, and `320x568` including JS-disabled `<noscript>` check).
+  - **Evidence / Blockers:** Implemented `src/pages/404.astro` and applied Batch 4.2 refinements (`loading="lazy"` on below-the-fold `TraceLensShowcase`, removed `Case study (Phase 5)` and `Phase 6` dev labels, moved `<noscript>` mobile nav below the `56px` header bar for `320px` zero-overflow). Live Cloudflare Pages HTTP `404` status and full WCAG 2.2 AA / Lighthouse / CLS audits remain tracked in Phase 8 and Phase 10. Zero blockers.
+
+- **Owner Revision — Batch 4.4 (`Hybrid Multi-Page Architecture, Functional Terminal, Audited Skills & Certificate Previews`)**
+  - **Status:** `Implemented — Pending Owner Review`
+  - **Scope:** Implemented macOS-inspired interactive React terminal (`InteractiveTerminal.tsx` + `src/lib/terminal/*`, `client:idle`, 15 mandatory + safe shell commands, SSR initial `whoami` & `ls projects/`, `sessionStorage` bounded history, `Tab` non-trap), dedicated static routes (`/about`, `/projects`, `/skills`, `/experience`, `/credentials`, `/contact`) with `aria-current="page"`, expanded About (`ABOUT_CONTENT`), audited skills (`src/data/background.ts`), Experience `View Internship Certificate` link, and out-of-repo sanitized certificate previews (`scratch/p4-4-cert-review.html`).
+  - **Blockers:** Sanitized certificate image previews await explicit owner approval before copying into `src/assets/credentials/`. Individual `/projects/<slug>` case study routes remain Phase 5.
+
+- **Owner Revision — Batch 4.4.1 (`Curated Skills & Equal-Sized Project Cards`)**
+  - **Status:** `Implemented — Pending Owner Review`
+  - **Scope:** Curated `SKILL_GROUPS` across all 5 categories (removing routine supporting dependencies from general Skills while preserving them in project records; omitted `PyExifTool` due to lack of project evidence since TraceLens uses `piexif`), replaced `Full Skill Matrix` with `View Technical Skills`, aligned homepage/Skills page/terminal `skills` command, standardized `ProjectCard.astro` with full-height flex-column layout, bottom-aligned action bar (`mt-auto`), `16:10` `object-contain` screenshot container, and restored `loading="lazy"` on below-the-fold project previews with reliable Playwright decode verification.
+  - **Blockers:** Same as Batch 4.4 (certificate previews awaiting owner approval; `/projects/<slug>` case studies in Phase 5).
+
+- **Owner Revision — Batch 4.4.2 (`Technical Skills Card Alignment`)**
+  - **Status:** `Implemented — Pending Owner Review`
+  - **Scope:** Replaced `items-start` on `#skills` ([Skills.astro](file:///c:/Users/HP/.vscode/Tanmay/Portfolio/src/components/sections/Skills.astro)) and `/skills` ([skills.astro](file:///c:/Users/HP/.vscode/Tanmay/Portfolio/src/pages/skills.astro)) with a 6-column desktop (`3+2`: `lg:col-span-2` on row 1, `lg:col-span-3` on row 2), 2-column tablet (`2+2+1`: `md:col-span-1` on cards 1–4, `md:col-span-2` on card 5), and single-column mobile grid using `items-stretch` and `h-full` with zero hardcoded heights or content changes.
+  - **Blockers:** Same as Batch 4.4 (certificate previews awaiting owner approval; `/projects/<slug>` case studies in Phase 5).
+
+- **Owner Revision — Batch 4.4.3 (`Approved Certificate Gallery Integration & Global Action Button System`)**
+  - **Status:** `Complete`
+  - **Scope:** Imported all 9 owner-approved sanitized certificate previews (`src/assets/credentials/*.png`, SHA-256 verified against `scratch/certs_sanitized/`), registered `CREDENTIAL_ASSETS` in [asset-registry.ts](file:///c:/Users/HP/.vscode/Tanmay/Portfolio/src/data/asset-registry.ts), populated `certificatePreview` metadata in [credentials.ts](file:///c:/Users/HP/.vscode/Tanmay/Portfolio/src/data/credentials.ts), built the `3 × 3` visual gallery on `/credentials` ([credentials.astro](file:///c:/Users/HP/.vscode/Tanmay/Portfolio/src/pages/credentials.astro)) with accessible native `<dialog>` viewer ([CertificateDialog.astro](file:///c:/Users/HP/.vscode/Tanmay/Portfolio/src/components/credentials/CertificateDialog.astro)) and `<noscript>` fallback, preserved concise `/` overview and Experience `View Internship Certificate` anchor, and implemented the Global Action Button Design System (`btn-primary`, `btn-secondary`, `btn-external`, `btn-verify`, `btn-compact`, `btn-terminal`, [ActionLink.astro](file:///c:/Users/HP/.vscode/Tanmay/Portfolio/src/components/ui/ActionLink.astro)).
+  - **Verification:** `npm run check` (`51 files: 0 errors`), `npm run test:unit` (`21 passed`), `npm run build` (`8 pages`, `48` optimized images), `npm run test:integration` (`4 passed`), `npm run test:e2e` (`56 passed` across all `7` viewports), `dist/` privacy check clean.
+  - **Tracker Note:** Original mandatory baseline remains `31/60` (`51.67%`); `/projects/<slug>` case studies remain Phase 5.
 
 ---
 

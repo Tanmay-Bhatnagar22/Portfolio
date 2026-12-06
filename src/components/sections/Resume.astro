@@ -1,0 +1,67 @@
+---
+import { RESUME_METADATA } from '../../data/profile';
+import { assertSafeHref } from '../../lib/links';
+
+const resumeAvailable =
+  RESUME_METADATA.sanitizedVerified && RESUME_METADATA.publicationApproved;
+const resumeHref = resumeAvailable
+  ? assertSafeHref(RESUME_METADATA.publicPath, 'Resume.pdf')
+  : null;
+---
+
+<section
+  id="resume"
+  aria-labelledby="resume-heading"
+  class="bg-surface border border-subtle rounded-[8px] p-6 md:p-7 flex flex-col justify-between gap-6 h-full"
+>
+  <div class="space-y-3">
+    <h2
+      id="resume-heading"
+      class="text-[24px] md:text-[28px] font-semibold leading-[1.25] tracking-[-0.015em] text-primary m-0"
+    >
+      Resume
+    </h2>
+    <p class="text-base text-secondary prose-editorial m-0">
+      Review or download the single-page PDF resume covering education, technical skills,
+      security tooling projects, and credentials.
+    </p>
+    <div class="pt-1 space-y-1">
+      <p class="font-mono text-[13px] text-primary m-0 break-all">
+        {RESUME_METADATA.filename}
+      </p>
+      {
+        RESUME_METADATA.lastUpdated && (
+          <p class="font-mono text-xs text-secondary m-0">
+            Last updated: {RESUME_METADATA.lastUpdated}
+          </p>
+        )
+      }
+    </div>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-3">
+    {
+      resumeAvailable && resumeHref ? (
+        <>
+          <a href={resumeHref} class="btn-primary">
+            View Resume (PDF)
+          </a>
+          <a
+            href={resumeHref}
+            download={RESUME_METADATA.filename}
+            class="btn-secondary"
+          >
+            Download Resume (PDF)
+          </a>
+        </>
+      ) : (
+        <span
+          aria-disabled="true"
+          class="inline-flex items-center min-h-[44px] px-3.5 rounded-[6px] border border-subtle font-mono text-xs text-secondary"
+        >
+          Resume PDF unavailable pending verification
+        </span>
+      )
+    }
+  </div>
+</section>

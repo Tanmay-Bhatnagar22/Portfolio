@@ -103,6 +103,10 @@ All pairings were calculated against WCAG 2.2 relative luminance thresholds (`>=
 
 No additional colors are required; all WCAG 2.2 AA text, boundary, and focus requirements are met using the eight approved tokens.
 
+> **Owner Revision (Batch 4.4):** The macOS-inspired terminal title bar in `InteractiveTerminal.tsx` uses three strictly decorative, non-interactive window-control circles (`#FF5F56`, `#FFBD2E`, `#27C93F`) marked `aria-hidden="true"` and excluded from the accessibility tree. All semantic UI, text, borders, and focus indicators remain bound to the eight Midnight Terminal tokens.
+>
+> **Owner Revision (Batch 4.4.3):** All actionable links and interactive triggers use the shared Global Action Button Design System (`btn-primary`, `btn-secondary`, `btn-external`, `btn-verify`, `btn-compact`, `btn-terminal`, and `ActionLink.astro`) bound to the Midnight Terminal palette with `44px` minimum interactive touch targets (except compact inline `btn-terminal` links inside shell output). The `/credentials` page presents a `3 × 3` desktop gallery (`2`-col tablet, `1`-col mobile) with `aspect-[4/3]` `object-contain` sanitized previews and an accessible native `<dialog>` viewer (`CertificateDialog.astro`) with `<noscript>` direct-image fallback.
+
 ---
 
 ## 4. Typography
@@ -143,12 +147,14 @@ Values below are **implementation defaults** (pending owner review) designed for
 
 ### 4.5 Self-Hosted WOFF2 Strategy and Licensing (`PRD.md` `DES-003`, `NFR-002`, `NFR-003`)
 
-- **No External Font CDNs:** Bundle only required weights locally under `/fonts/` in `WOFF2` format (`Geist Sans`: `400`, `500`, `600`; `IBM Plex Mono`: `400`, `500`, `600`).
+- **No External Font CDNs:** Bundle only required weights locally under `/fonts/` in `WOFF2` format:
+  - `/fonts/geist-sans/geist-sans-{400,500,600}.woff2` + `/fonts/geist-sans/OFL.txt` (from official `vercel/geist-font` `v1.9.2`)
+  - `/fonts/ibm-plex-mono/ibm-plex-mono-{400,500,600}.woff2` + `/fonts/ibm-plex-mono/OFL.txt` (from official `IBM/plex` `@ibm/plex-mono@2.5.0`)
 - **CLS Prevention:** Use `font-display: swap` with CSS size-adjust fallback metrics where supported, and `<link rel="preload" as="font" type="font/woff2" crossorigin>` only for `Geist Sans 400/600` and `IBM Plex Mono 400` used above the fold.
 - **Licensing and Attribution (`PRD.md` Section 18.5):**
-  - `Geist Sans` is distributed under the **SIL Open Font License 1.1 (OFL-1.1)** by Vercel.
-  - `IBM Plex Mono` is distributed under the **SIL Open Font License 1.1 (OFL-1.1)** by IBM.
-  - **Pre-Implementation Gate:** Verify the exact `OFL-1.1` license files from the official upstream font releases during repository setup and retain `OFL.txt` / attribution notices in the repository. Do not download font files during this documentation task.
+  - `Geist Sans` is distributed under the **SIL Open Font License 1.1 (OFL-1.1)** by Vercel (`Copyright 2026 The Geist Project Authors`).
+  - `IBM Plex Mono` is distributed under the **SIL Open Font License 1.1 (OFL-1.1)** by IBM (`Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"`).
+  - Both `OFL.txt` license files are retained in `public/fonts/geist-sans/` and `public/fonts/ibm-plex-mono/` (`P3-T07` verified).
 
 ---
 
@@ -389,7 +395,7 @@ Include **only** the four verified projects:
 
 - **TraceLens Showcase (`#121821` surface, `1px solid #1F2A37` border, `8px` radius):**
   - **Left (`5` cols):** `Metadata.png` logo (`40x40px`) + `TraceLens` (`h3`, `24px`) + status tag (`v2.0.0 · Python / Tkinter & CLI`, `IBM Plex Mono`). Approved summary (`CONTENT.md` `7.1`), 4–5 key technology labels (`Python`, `Tkinter`, `Rich`, `SQLite`, `PyYAML`, `pytest`), and action row (`Read Case Study` primary link, `GitHub` repo link, `Release v2.0.0-cli` link).
-  - **Right (`7` cols):** Clean preview of `gui_risk_analyzer_tab.png` (`1348x822`, `16:10`-ish natural ratio preserved) with subtle `1px solid #1F2A37` frame and caption.
+  - **Right (`7` cols):** Clean preview of `home-screen.png` (`1345x820`, natural aspect ratio preserved) with subtle `1px solid #1F2A37` frame and caption.
 - **Nexis, Aesora, and Explainable Autism Detection (`3`-column desktop grid):**
   - **Header:** Original project logo (`Nexis.png` resized to `36x39px`; `Aesora.png` at `36x36px`; **no logo or placeholder icon** for Explainable Autism Detection) + Project Title (`h3`, `20px`) + Status tag (`v1.0.0` / `v0.1.0 Research Prototype`).
   - **Body:** Concise 2–3 line description from `CONTENT.md`.
@@ -419,12 +425,12 @@ Every case study route renders the following structured sections (allowing Trace
 1. **Overview & Purpose:** Project overview, problem statement, purpose/motivation, and owner contribution/role.
 2. **Technical Architecture:** System components, module boundaries, data flow, and architectural diagram/summary where applicable.
 3. **Core Functionality:** Concrete implemented features (avoiding full `README.md` duplication).
-4. **Application Screenshots:** Curated figure gallery from `CONTENT.md` `Section 15.2` with descriptive captions and full-size inspection option.
+4. **Application Screenshots:** Curated technical documentation-style gallery from the approved 17-screenshot inventory (`2`-column desktop/tablet, `1`-column mobile; odd-count final rows preserve natural aspect ratio without empty filler cards), grouped under headings (`Application Overview` full-width `home-screen.png`, `Featured GUI Preview` `2x2` grid starting with `risk-analyzer.png`, `Featured CLI Preview`, `Featured Application Preview`) with `<figure>`/`<figcaption>` captions and native `<dialog>` full-size inspection.
 5. **Technology Stack:** Verified languages, libraries, packaging, and build tools.
 6. **Security & Privacy Considerations:** Threat boundaries, data handling, and explicit disclosures (e.g., Aesora not independently audited; TraceLens local unencrypted SQLite; Nexis unsigned JSON baselines; EAD `MODEL_MODE=mock` & hosted upload blocking).
 7. **Testing & Validation Evidence:** Documented test suites and counts, **explicitly labeled as historical counts reported in repository `README.md` files rather than newly executed CI runs** (e.g., TraceLens `225 passed`, Nexis `186 @Test methods`, Aesora `8 test functions / 13 assertions`, EAD `126 pytest + 7 node --test`).
 8. **Known Limitations & Project Status:** Transparent bulleted list of current limitations (`CONTENT.md` field 13) and release status.
-9. **Links & Navigation:** Repository URL, Release/Download URL or Live Demo URL (where applicable), and bottom `Back to Selected Projects` + `Next Project` navigation.
+9. **Explore the Project Further & Links:** Final `Explore the Project Further` section with `View GitHub Repository` CTA (`rel="noopener noreferrer"`), plus bottom `Back to Selected Projects` + `Next Project` navigation.
 
 ---
 
@@ -434,7 +440,7 @@ Every case study route renders the following structured sections (allowing Trace
 
 - Original assets live outside the Git repo in `../Portfolio-Assets/` and must never be modified, moved, or committed raw if they contain sensitive paths.
 - **Sanitization Scope (Implementation Phase):** Copy only selected screenshots into the site's asset pipeline and sanitize local Windows user paths in:
-  - TraceLens: `cli_help_overview.png`, `cli_analyze.png`, `cli_sanitize.png` (crop top PowerShell prompt line); omit or redact `gui_history_tab.png`.
+  - TraceLens: `cli_help_overview.png` (`cli-help.png`), `cli_analyze.png` (`cli-analyze.png`) (crop top PowerShell prompt line); `home-screen.png` (metadata stripped); omit `gui_history_tab.png` and unselected CLI captures.
   - Nexis: `Integrity Violations.png`, `Watch Mode.png`, `Security Report.png`, `Baseline Creation.png` (crop/redact local Windows user paths).
   - Aesora: `Encryption.png`, `Decryption.png`, `Incorrect.png` (redact local Windows user paths; `Main menu.png` is already clean).
   - Explainable Autism Detection: All 5 screenshots (`homepage.png`, `facial analysis.png`, `behaviourial analysis.png`, `research.png`, `about.png`) are already privacy-cleared.

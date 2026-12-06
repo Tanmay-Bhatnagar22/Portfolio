@@ -1,0 +1,41 @@
+---
+import { PROFILE } from '../data/profile';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title={`404 — Page Not Found | ${PROFILE.name}`}
+  description="The requested page could not be found on this portfolio."
+  currentPath="/404"
+  noindex={true}
+>
+  <section
+    aria-labelledby="not-found-heading"
+    class="container-editorial section-spacing"
+  >
+    <div class="prose-editorial mx-auto py-8 md:py-16">
+      <p class="font-mono text-sm text-security m-0 mb-3">
+        404 · Not Found
+      </p>
+      <h1
+        id="not-found-heading"
+        class="text-[32px] md:text-[40px] font-semibold leading-[1.18] tracking-[-0.02em] text-primary m-0"
+      >
+        Page not found
+      </h1>
+      <p class="mt-4 text-base md:text-[17px] leading-[1.65] text-secondary m-0">
+        The requested URL does not match an available route on this portfolio. Use the links below
+        to return to the homepage or browse selected projects.
+      </p>
+
+      <div class="mt-7 flex flex-wrap items-center gap-3">
+        <a href="/" class="btn-primary">
+          Return to Homepage
+        </a>
+        <a href="/#projects" class="btn-secondary">
+          Explore Projects
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

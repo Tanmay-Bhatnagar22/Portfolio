@@ -1,0 +1,56 @@
+---
+import { PROFILE } from '../../data/profile';
+import { assertSafeHref } from '../../lib/links';
+
+const emailHref = assertSafeHref(`mailto:${PROFILE.contact.email}`, 'Contact.email');
+const githubHref = assertSafeHref(PROFILE.contact.githubUrl, 'Contact.github');
+const linkedinHref = assertSafeHref(PROFILE.contact.linkedinUrl, 'Contact.linkedin');
+---
+
+<section
+  id="contact"
+  aria-labelledby="contact-heading"
+  class="bg-surface border border-subtle rounded-[8px] p-6 md:p-7 flex flex-col justify-between gap-6 h-full"
+>
+  <div class="space-y-3">
+    <h2
+      id="contact-heading"
+      class="text-[24px] md:text-[28px] font-semibold leading-[1.25] tracking-[-0.015em] text-primary m-0"
+    >
+      Contact
+    </h2>
+    <p class="text-base text-secondary prose-editorial m-0">
+      For security research, software engineering opportunities, or technical inquiries, reach out
+      directly via email or connect on GitHub and LinkedIn.
+    </p>
+  </div>
+
+  <ul class="space-y-3 list-none p-0 m-0">
+    <li>
+      <a
+        href={emailHref}
+        class="btn-secondary font-mono text-sm break-all"
+      >
+        {PROFILE.contact.email}
+      </a>
+    </li>
+    <li class="flex flex-wrap items-center gap-3">
+      <a
+        href={githubHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn-external"
+      >
+        GitHub<span class="sr-only"> profile (opens in new tab)</span>
+      </a>
+      <a
+        href={linkedinHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn-external"
+      >
+        LinkedIn<span class="sr-only"> profile (opens in new tab)</span>
+      </a>
+    </li>
+  </ul>
+</section>

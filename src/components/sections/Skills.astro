@@ -1,0 +1,55 @@
+---
+import { SKILL_GROUPS } from '../../data/background';
+---
+
+<section
+  id="skills"
+  aria-labelledby="skills-heading"
+  class="container-editorial section-spacing border-t border-subtle"
+>
+  <div class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <h2
+        id="skills-heading"
+        class="text-[24px] md:text-[30px] font-semibold leading-[1.25] tracking-[-0.015em] text-primary m-0"
+      >
+        Technical Skills
+      </h2>
+      <p class="mt-2 text-base text-secondary prose-editorial m-0">
+        Core languages, security domains, frameworks, tooling, and testing capabilities.
+      </p>
+    </div>
+    <a
+      href="/skills"
+      class="btn-secondary shrink-0"
+    >
+      View Technical Skills &rarr;
+    </a>
+  </div>
+
+  <div
+    class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-5 items-stretch"
+    data-testid="skills-grid"
+  >
+    {
+      SKILL_GROUPS.map((group, index) => (
+        <div
+          class:list={[
+            'h-full bg-surface border border-subtle rounded-[8px] p-5 flex flex-col',
+            index < 3 ? 'lg:col-span-2' : 'lg:col-span-3',
+            index === 4 ? 'md:col-span-2' : 'md:col-span-1',
+          ]}
+        >
+          <h3 class="text-[17px] font-semibold text-primary m-0 mb-3">
+            {group.category}
+          </h3>
+          <ul class="space-y-1.5 list-disc pl-5 text-[15px] leading-[1.55] text-secondary m-0 break-words">
+            {group.items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+</section>

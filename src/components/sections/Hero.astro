@@ -1,0 +1,77 @@
+---
+import { PROFILE, RESUME_METADATA } from '../../data/profile';
+import { assertSafeHref } from '../../lib/links';
+import { buildTerminalPayload } from '../../lib/terminal/payload';
+import InteractiveTerminal from '../terminal/InteractiveTerminal';
+
+const resumeAvailable =
+  RESUME_METADATA.sanitizedVerified && RESUME_METADATA.publicationApproved;
+const resumeHref = resumeAvailable
+  ? assertSafeHref(RESUME_METADATA.publicPath, 'Hero.resume')
+  : null;
+const githubHref = assertSafeHref(PROFILE.contact.githubUrl, 'Hero.github');
+const linkedinHref = assertSafeHref(PROFILE.contact.linkedinUrl, 'Hero.linkedin');
+const terminalPayload = buildTerminalPayload();
+---
+
+<section aria-labelledby="hero-heading" class="container-editorial section-spacing">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+    <div class="lg:col-span-6 flex flex-col items-start">
+      <p class="font-mono text-[13px] text-secondary mb-3">
+        {PROFILE.eyebrow}
+      </p>
+      <h1
+        id="hero-heading"
+        class="text-[32px] md:text-[44px] font-semibold leading-[1.15] tracking-[-0.025em] text-primary"
+      >
+        {PROFILE.heroHeadline}
+      </h1>
+      <p class="mt-4 text-[17px] md:text-[19px] leading-[1.55] text-secondary prose-editorial">
+        {PROFILE.heroSupportingCopy}
+      </p>
+
+      <div class="mt-7 flex flex-wrap items-center gap-3">
+        <a href="/projects" class="btn-primary">
+          Explore Projects
+        </a>
+        {
+          resumeAvailable && resumeHref ? (
+            <a href={resumeHref} class="btn-secondary">
+              View Resume
+            </a>
+          ) : (
+            <span
+              aria-disabled="true"
+              class="inline-flex items-center min-h-[44px] px-4 rounded-[6px] border border-subtle font-mono text-[13px] text-secondary"
+            >
+              Resume (Pending)
+            </span>
+          )
+        }
+      </div>
+
+      <div class="mt-4 flex flex-wrap items-center gap-3 text-sm">
+        <a
+          href={githubHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-external"
+        >
+          GitHub<span class="sr-only"> (opens in new tab)</span>
+        </a>
+        <a
+          href={linkedinHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-external"
+        >
+          LinkedIn<span class="sr-only"> (opens in new tab)</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="lg:col-span-6 w-full">
+      <InteractiveTerminal payload={terminalPayload} client:idle />
+    </div>
+  </div>
+</section>

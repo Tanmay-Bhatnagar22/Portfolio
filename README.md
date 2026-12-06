@@ -4,23 +4,21 @@ This repository contains the development of a professional developer portfolio f
 
 ## Development Status
 
-- **Current Stage:** Planning and initial documentation (`v1.0.0` pre-implementation).
-- **Specifications:** Product, content, design, architecture, security, agent operating rules, and roadmap specifications are prepared.
-- **Implementation:** Application code has not yet been written, and no application dependencies are installed.
+- **Current Stage:** Active implementation (`v1.0.0` — Phases 1–4 implemented, Batch 4.4 revision in verification).
+- **Specifications:** Product, content, design, architecture, security, agent operating rules, and roadmap specifications are maintained in the repository.
+- **Implementation:** Hybrid multi-page static Astro site (`/`, `/about`, `/projects`, `/skills`, `/experience`, `/credentials`, `/contact`, `/404`) with a hydrated macOS-inspired React interactive terminal (`InteractiveTerminal.tsx`, `client:idle`). Phase 5 (`/projects/<slug>` individual case study pages) is next.
 - **Deployment:** Production deployment has not occurred.
 - **Target Initial Launch:** December 6, 2026, subject to mandatory verification and release gates.
 
-## Planned Features
+## Implemented & Planned Features
 
-The following capabilities are planned for `v1.0.0` and are not yet implemented:
-
-- Responsive static-first homepage using the `Midnight Terminal` visual identity and `Technical Editorial` layout.
-- Optional client-side interactive terminal supporting 15 allowlisted commands.
-- Conventional navigation that operates independently of the interactive terminal.
-- Four individual project case study pages.
-- Technical skills, experience, and education sections.
-- Certifications and credentials with public verification links where available.
-- Static resume viewing and downloading.
+- Responsive static-first homepage and dedicated routes (`/about`, `/projects`, `/skills`, `/experience`, `/credentials`, `/contact`) using the `Midnight Terminal` visual identity and `Technical Editorial` layout.
+- Client-side macOS-inspired interactive terminal (`client:idle`) supporting 15 mandatory allowlisted commands plus safe shell-style navigation (`about`, `ls`, `cd`, `pwd`, `projects`).
+- Conventional navigation that operates independently of JavaScript and the interactive terminal.
+- Four individual project case study pages (`/projects/<slug>`, planned in Phase 5).
+- Audited technical skills, experience (with internship certificate link), and education sections.
+- Certifications and credentials with sanitized certificate previews (`View Certificate`) and public verification links (`Verify`) where available.
+- Static resume viewing and downloading (`/Tanmay_Bhatnagar_Resume.pdf`).
 - Direct professional contact links (email, GitHub, and LinkedIn).
 - Accessibility (`WCAG 2.2 AA`), security, and privacy-focused implementation.
 
@@ -35,7 +33,7 @@ The initial release features four approved projects:
 
 ## Approved Technology Stack
 
-The table below lists the approved planned stack. No application packages have been installed yet.
+The table below lists the approved stack installed via `npm` and locked in `package-lock.json`.
 
 | Technology | Purpose |
 |---|---|
@@ -92,7 +90,7 @@ See [TASKS.md](TASKS.md) for the authoritative task breakdown and progress track
 
 ## Security and Privacy
 
-The following controls are planned for `v1.0.0` and have not yet been implemented or verified:
+The following controls are implemented or planned for `v1.0.0` (with production CSP headers, full WCAG 2.2 AA audit, and deployment verification pending Phases 7–10):
 
 - Allowlisted client-side terminal functionality with plain-text rendering.
 - Safe content rendering and validated navigation links.
@@ -105,7 +103,14 @@ See [SECURITY.md](SECURITY.md) for the threat model, trust boundaries, and verif
 
 ## Development Setup
 
-Installation, local development, and build commands will be added after Phase 2 establishes the application foundation and verifies the package scripts.
+```powershell
+npm ci
+npm run check
+npm run test:unit
+npm run build
+npm run test:integration
+npm run test:e2e
+```
 
 ## Deployment
 

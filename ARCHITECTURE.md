@@ -21,6 +21,10 @@ This document defines the technical structure, component boundaries, content pip
 - `DESIGN.md`: `Midnight Terminal` visual tokens, typography, `Technical Editorial` layout, and WCAG 2.2 AA interaction rules.
 - `SECURITY.md` *(subsequent phase)*: Detailed threat modeling, exact CSP directives, and security verification procedures.
 
+> **Owner Revision (Batch 4.4):** Static route output includes dedicated pages `/about`, `/projects`, `/skills`, `/experience`, `/credentials`, and `/contact` alongside `/` and `/404` (8 static HTML pages in Batch 4.4; 4 `/projects/<slug>` case study pages remain Phase 5). Sanitized certificate image previews are prepared outside the repository pending explicit owner approval before copying into `src/assets/credentials/`.
+>
+> **Owner Revision (Batch 4.4.3):** All 9 owner-approved sanitized certificate previews are statically imported via `CREDENTIAL_ASSETS` in `src/data/asset-registry.ts` (`src/assets/credentials/*.png`) and rendered on `/credentials` with `CertificateDialog.astro` (native `<dialog>` + `<noscript>` fallback). Shared button styling is centralized in `src/styles/global.css` and `src/components/ui/ActionLink.astro`.
+
 Throughout this specification, items are explicitly labeled as:
 - **Approved Requirement:** Mandated by `PRD.md`, `CONTENT.md`, or `DESIGN.md`.
 - **Recommended Implementation Default:** Practical engineering choice proposed for `v1.0.0`, subject to implementation-time verification.
@@ -252,7 +256,7 @@ Static Astro components (`.astro`) are used everywhere except the interactive te
 | `InteractiveTerminal.tsx` | React Island (SSR + `client:idle`) | Single server-rendered initial output + hydrated simulated shell UI, input handling, history, completion chips, live status | Minimal serialized `TerminalPayload` | No auto-focus; input non-executable until hydrated; `Shift+Tab`/`Escape` exit; bounded `Tab`; `aria-live="polite"`; mobile compact/expand toggle |
 | `About.astro` | Astro (Static) | `4:8` editorial bio section | `profile.aboutParagraphs` | `<section id="about">`, `max-width: 68ch` prose |
 | `SelectedProjects.astro` | Astro (Static) | Renders `TraceLensShowcase` + 3-column secondary `ProjectCard` grid | `projects` (all 4) | `<section id="projects">`, preserves TraceLens prominence without repetitive "flagship" labels |
-| `TraceLensShowcase.astro` | Astro (Static) | Full-width `5:7` horizontal showcase with `Metadata.png` and `gui_risk_analyzer_tab.png` | `tracelens` project record | Eager-loaded primary preview (`width`/`height` set), discrete accessible links |
+| `TraceLensShowcase.astro` | Astro (Static) | Full-width `5:7` horizontal showcase with `tracelens.png` (`Metadata.png`) and `home-screen.png` | `tracelens` project record | Eager-loaded primary preview (`width`/`height` set), discrete accessible links |
 | `ProjectCard.astro` | Astro (Static) | Balanced card for Nexis, Aesora, and Explainable Autism Detection | `project` record | Explicit `Research Prototype · Mock Inference Only` `#F7768E` badge on EAD; no card-wrapping `<a>` |
 | `CaseStudyMeta.astro` | Astro (Static) | Sticky/static `4`-col metadata sidebar (status, license, role, stack, quick-jump links) | `project` record | Moves above narrative on mobile (`< 768px`) |
 | `ScreenshotGallery.astro` | Astro + minimal `<dialog>` JS | Renders curated `<figure>` gallery with `View full size` native `<dialog>` lightbox | `project.screenshots` | `AVIF`/`WebP` + `width`/`height` + `loading="lazy"`; `Escape` closes `<dialog>` |
@@ -311,6 +315,12 @@ export interface ContactLinks {
   linkedinUrl: string;
 }
 
+export type GalleryGroup =
+  | 'Application Overview'
+  | 'Featured GUI Preview'
+  | 'Featured CLI Preview'
+  | 'Featured Application Preview';
+
 export interface ProjectScreenshot {
   id: string;
   assetKey: string; // Maps to statically imported Astro ImageMetadata
@@ -318,6 +328,9 @@ export interface ProjectScreenshot {
   caption: string;
   width: number;
   height: number;
+  galleryGroup: GalleryGroup;
+  order: number;
+  isPrimaryPreview: boolean;
   loading?: 'eager' | 'lazy';
 }
 
@@ -357,6 +370,7 @@ export interface ProjectRecord {
   _verification: {
     sourceRef: string;
     commitSha?: string;
+    screenshotsApproved: boolean;
   };
 }
 

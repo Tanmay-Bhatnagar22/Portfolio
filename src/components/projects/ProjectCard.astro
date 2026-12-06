@@ -1,0 +1,137 @@
+---
+import { Picture } from 'astro:assets';
+import { PROJECT_ASSETS } from '../../data/asset-registry';
+import type { ProjectRecord } from '../../data/types';
+import { assertSafeHref } from '../../lib/links';
+
+interface Props {
+  readonly project: ProjectRecord;
+}
+
+const { project } = Astro.props;
+const logoAsset = project.logoAssetKey ? PROJECT_ASSETS[project.logoAssetKey] : undefined;
+const primaryShot =
+  project.screenshots.find((shot) => shot.isPrimaryPreview) ?? project.screenshots[0];
+const previewAsset = primaryShot ? PROJECT_ASSETS[primaryShot.assetKey] : undefined;
+
+const repoHref = assertSafeHref(project.repositoryUrl, `ProjectCard.${project.slug}.repo`);
+const releaseHref = project.releaseOrDownloadUrl
+  ? assertSafeHref(project.releaseOrDownloadUrl, `ProjectCard.${project.slug}.release`)
+  : null;
+const demoHref = project.liveDemoUrl
+  ? assertSafeHref(project.liveDemoUrl, `ProjectCard.${project.slug}.demo`)
+  : null;
+const featuredTech = project.technologies.slice(0, 5);
+const headingId = `project-${project.slug}-heading`;
+---
+
+<article
+  aria-labelledby={headingId}
+  class="h-full w-full bg-surface border border-subtle hover:border-interactive-border transition-colors rounded-[8px] p-6 flex flex-col gap-4"
+>
+  <div class="flex flex-col flex-1 gap-4">
+    <div class="flex items-start gap-3">
+      {
+        logoAsset && (
+          <Picture
+            src={logoAsset}
+            alt={`${project.name} logo`}
+            width={36}
+            height={project.slug === 'nexis' ? 39 : 36}
+            loading="lazy"
+            formats={['avif', 'webp']}
+            fallbackFormat="png"
+            class="w-9 h-auto shrink-0 rounded-[4px]"
+          />
+        )
+      }
+      <div class="min-w-0">
+        <h3
+          id={headingId}
+          class="text-[20px] font-semibold leading-[1.35] text-primary m-0"
+        >
+          {project.name}
+        </h3>
+        <p class="font-mono text-xs text-secondary m-0 mt-0.5">
+          {project.statusLabel}
+        </p>
+      </div>
+    </div>
+
+    {
+      project.prototypeDisclosure && (
+        <p class="m-0 w-fit font-mono text-xs px-2.5 py-1 rounded-[6px] border border-security/50 bg-canvas text-security">
+          {project.prototypeDisclosure.badgeText}
+        </p>
+      )
+    }
+
+    {
+      primaryShot && previewAsset && (
+        <figure class="m-0">
+          <div class="aspect-[16/10] w-full overflow-hidden rounded-[6px] border border-subtle bg-canvas flex items-center justify-center p-1">
+            <Picture
+              src={previewAsset}
+              alt={primaryShot.alt}
+              width={primaryShot.width}
+              height={primaryShot.height}
+              loading="lazy"
+              formats={['avif', 'webp']}
+              fallbackFormat="png"
+              class="w-full h-full object-contain"
+            />
+          </div>
+        </figure>
+      )
+    }
+
+    <p class="text-[15px] leading-[1.6] text-secondary m-0">
+      {project.shortSummary}
+    </p>
+
+    <ul aria-label={`${project.name} technologies`} class="mt-auto pt-1 flex flex-wrap gap-1.5 list-none p-0 m-0">
+      {
+        featuredTech.map((tech) => (
+          <li class="font-mono text-[12px] px-2 py-0.5 rounded-[6px] border border-subtle bg-canvas text-secondary">
+            {tech}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <div class="mt-auto pt-3 border-t border-subtle flex flex-wrap items-center gap-2.5">
+    <a
+      href={repoHref}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="btn-external"
+    >
+      GitHub<span class="sr-only"> — {project.name} repository (opens in new tab)</span>
+    </a>
+    {
+      releaseHref && (
+        <a
+          href={releaseHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-external"
+        >
+          Release<span class="sr-only"> — {project.name} (opens in new tab)</span>
+        </a>
+      )
+    }
+    {
+      demoHref && (
+        <a
+          href={demoHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-external"
+        >
+          Live Demo (Mock)<span class="sr-only"> — {project.name} (opens in new tab)</span>
+        </a>
+      )
+    }
+  </div>
+</article>

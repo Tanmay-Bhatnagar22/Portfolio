@@ -1,0 +1,41 @@
+---
+import { EDUCATION } from '../../data/background';
+---
+
+<section
+  id="education"
+  aria-labelledby="education-heading"
+  class="container-editorial section-spacing border-t border-subtle"
+>
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+    <div class="lg:col-span-4">
+      <h2
+        id="education-heading"
+        class="text-[24px] md:text-[30px] font-semibold leading-[1.25] tracking-[-0.015em] text-primary m-0"
+      >
+        Education
+      </h2>
+    </div>
+
+    <div class="lg:col-span-8 space-y-6">
+      {
+        EDUCATION.map((edu) => (
+          <article class="space-y-1.5">
+            <h3 class="text-[19px] font-semibold text-primary m-0">
+              {edu.degree}
+            </h3>
+            <p class="text-base text-primary m-0">
+              Specialization: {edu.specialization}
+            </p>
+            <p class="text-[15px] text-secondary m-0">
+              {edu.institution}
+            </p>
+            <p class="font-mono text-[13px] text-secondary m-0 pt-0.5">
+              {edu.startDate} – {edu.expectedEndDate} (Expected)
+            </p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

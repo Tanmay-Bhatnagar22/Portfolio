@@ -1,0 +1,51 @@
+---
+import { assertSafeHref } from '../../lib/links';
+
+export type ActionButtonVariant =
+  | 'primary'
+  | 'secondary'
+  | 'external'
+  | 'verify'
+  | 'compact';
+
+interface Props {
+  readonly href: string;
+  readonly variant?: ActionButtonVariant;
+  readonly external?: boolean;
+  readonly download?: string;
+  readonly ariaCurrent?: 'page';
+  readonly class?: string;
+  readonly context?: string;
+}
+
+const {
+  href,
+  variant = 'secondary',
+  external = false,
+  download,
+  ariaCurrent,
+  class: extraClass = '',
+  context = 'ActionLink',
+} = Astro.props;
+
+const safeHref = assertSafeHref(href, context);
+const variantClassMap: Record<ActionButtonVariant, string> = {
+  primary: 'btn-primary',
+  secondary: 'btn-secondary',
+  external: 'btn-external',
+  verify: 'btn-verify',
+  compact: 'btn-compact',
+};
+---
+
+<a
+  href={safeHref}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener noreferrer' : undefined}
+  download={download}
+  aria-current={ariaCurrent}
+  class:list={[variantClassMap[variant], extraClass]}
+>
+  <slot />
+  {external && <span class="sr-only"> (opens in new tab)</span>}
+</a>

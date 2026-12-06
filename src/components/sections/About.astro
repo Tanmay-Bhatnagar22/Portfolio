@@ -1,0 +1,52 @@
+---
+import { ABOUT_CONTENT, PROFILE } from '../../data/profile';
+---
+
+<section
+  id="about"
+  aria-labelledby="about-heading"
+  class="container-editorial section-spacing border-t border-subtle"
+>
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+    <div class="lg:col-span-4 space-y-3">
+      <h2
+        id="about-heading"
+        class="text-[24px] md:text-[30px] font-semibold leading-[1.25] tracking-[-0.015em] text-primary m-0"
+      >
+        About
+      </h2>
+      <p class="text-sm text-secondary m-0">
+        {ABOUT_CONTENT.headline}
+      </p>
+      <a
+        href="/about"
+        class="btn-secondary"
+      >
+        Full About &amp; Education &rarr;
+      </a>
+    </div>
+
+    <div class="lg:col-span-8 space-y-6">
+      <div class="prose-editorial space-y-4 text-base md:text-[17px] leading-[1.65] text-secondary">
+        {PROFILE.aboutParagraphs.map((paragraph) => <p class="m-0">{paragraph}</p>)}
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {
+          ABOUT_CONTENT.interestGroups.map((group) => (
+            <div class="bg-surface border border-subtle rounded-[8px] p-4">
+              <h3 class="text-[15px] font-semibold text-primary m-0 mb-2">
+                {group.title}
+              </h3>
+              <ul class="space-y-1 list-disc pl-4 text-sm text-secondary m-0">
+                {group.items.slice(0, 4).map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>

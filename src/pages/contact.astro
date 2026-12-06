@@ -1,0 +1,36 @@
+---
+import Contact from '../components/sections/Contact.astro';
+import Resume from '../components/sections/Resume.astro';
+import { PROFILE } from '../data/profile';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title={`Contact & Resume — ${PROFILE.name}`}
+  description="Direct contact links and sanitized public resume for Tanmay Bhatnagar."
+  currentPath="/contact"
+>
+  <section aria-labelledby="contact-page-heading" class="container-editorial section-spacing">
+    <p class="font-mono text-[13px] text-secondary mb-3">
+      Direct Channels · Static Portfolio
+    </p>
+    <h1
+      id="contact-page-heading"
+      class="text-[32px] md:text-[42px] font-semibold leading-[1.18] tracking-[-0.025em] text-primary m-0"
+    >
+      Contact &amp; Resume
+    </h1>
+    <p class="mt-4 text-base text-secondary prose-editorial">
+      Reach out directly via email, GitHub, or LinkedIn, or view the sanitized public resume PDF.
+    </p>
+
+    <div class="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      <div class="lg:col-span-6">
+        <Resume />
+      </div>
+      <div class="lg:col-span-6">
+        <Contact />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

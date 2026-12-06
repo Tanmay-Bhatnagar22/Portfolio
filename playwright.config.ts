@@ -14,10 +14,31 @@ export default defineConfig({
   },
   projects: [
     {
+      name: 'Large Desktop Chromium',
+      use: {
+        browserName: 'chromium',
+        viewport: { width: 1440, height: 900 },
+      },
+    },
+    {
       name: 'Desktop Chromium',
       use: {
         browserName: 'chromium',
         viewport: { width: 1280, height: 720 },
+      },
+    },
+    {
+      name: 'Small Desktop Chromium',
+      use: {
+        browserName: 'chromium',
+        viewport: { width: 1024, height: 768 },
+      },
+    },
+    {
+      name: 'Tablet Chromium',
+      use: {
+        browserName: 'chromium',
+        viewport: { width: 768, height: 1024 },
       },
     },
     {
@@ -36,6 +57,16 @@ export default defineConfig({
       use: {
         browserName: 'chromium',
         viewport: { width: 360, height: 800 },
+        hasTouch: true,
+        isMobile: true,
+      },
+    },
+    {
+      // Emulated 320px narrow mobile viewport on desktop Chromium
+      name: 'Tiny Mobile Chromium',
+      use: {
+        browserName: 'chromium',
+        viewport: { width: 320, height: 568 },
         hasTouch: true,
         isMobile: true,
       },

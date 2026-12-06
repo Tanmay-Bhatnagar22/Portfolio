@@ -1,0 +1,31 @@
+---
+import { PROJECTS } from '../../data/projects';
+import ProjectCard from '../projects/ProjectCard.astro';
+import TraceLensShowcase from '../projects/TraceLensShowcase.astro';
+
+const [primaryProject, ...secondaryProjects] = PROJECTS;
+---
+
+<section
+  id="projects"
+  aria-labelledby="projects-heading"
+  class="container-editorial section-spacing border-t border-subtle"
+>
+  <div class="mb-8">
+    <h2
+      id="projects-heading"
+      class="text-[24px] md:text-[30px] font-semibold leading-[1.25] tracking-[-0.015em] text-primary m-0"
+    >
+      Selected Projects
+    </h2>
+    <p class="mt-2 text-base text-secondary prose-editorial m-0">
+      Security tooling, file integrity monitoring, applied cryptography, and research engineering.
+    </p>
+  </div>
+
+  {primaryProject && <TraceLensShowcase project={primaryProject} />}
+
+  <div class="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+    {secondaryProjects.map((project) => <ProjectCard project={project} />)}
+  </div>
+</section>

@@ -1,4 +1,5 @@
 :root {
+  /* Midnight Terminal — 8 approved base hex tokens */
   --color-bg-page: #0B0F14;
   --color-bg-surface: #121821;
   --color-border-subtle: #1F2A37;
@@ -10,4 +11,16 @@
   --color-accent-interactive: #7AA2F7;
   --color-accent-terminal: #4ADE80;
   --color-accent-security: #F7768E;
+
+  /* Typography stacks (DESIGN.md Section 4.2) */
+  --font-sans: 'Geist Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    'Liberation Mono', 'Courier New', monospace;
+
+  /* Layout & radius tokens (DESIGN.md Section 5) */
+  --container-max: 1200px;
+  --prose-max: 68ch;
+  --radius-card: 8px;
+  --radius-control: 6px;
 }

@@ -1,0 +1,129 @@
+---
+import { RESUME_METADATA } from '../../data/profile';
+import { assertSafeHref } from '../../lib/links';
+
+export interface NavItem {
+  readonly label: string;
+  readonly href: string;
+  readonly isActive?: boolean;
+}
+
+interface Props {
+  readonly navItems: readonly NavItem[];
+}
+
+const { navItems } = Astro.props;
+const resumeAvailable =
+  RESUME_METADATA.sanitizedVerified && RESUME_METADATA.publicationApproved;
+const resumeHref = resumeAvailable
+  ? assertSafeHref(RESUME_METADATA.publicPath, 'MobileNav.resume')
+  : null;
+---
+
+<div class="lg:hidden">
+  <button
+    id="mobile-nav-trigger"
+    type="button"
+    aria-expanded="false"
+    aria-controls="mobile-nav-drawer"
+    aria-label="Open navigation menu"
+    class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-[6px] border border-interactive-border text-primary hover:border-primary"
+  >
+    <svg
+      aria-hidden="true"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+    >
+      <line x1="4" y1="7" x2="20" y2="7" />
+      <line x1="4" y1="12" x2="20" y2="12" />
+      <line x1="4" y1="17" x2="20" y2="17" />
+    </svg>
+  </button>
+</div>
+
+<nav
+  id="mobile-nav-drawer"
+  aria-label="Mobile primary navigation"
+  hidden
+  class="lg:hidden absolute left-0 right-0 top-14 md:top-16 bg-surface border-b border-subtle z-50"
+>
+  <div class="container-editorial py-3 flex flex-col gap-2">
+    {
+      navItems.map((item) => (
+        <a
+          href={assertSafeHref(item.href, `MobileNav.${item.label}`)}
+          aria-current={item.isActive ? 'page' : undefined}
+          class="btn-compact w-full justify-start"
+        >
+          {item.label}
+        </a>
+      ))
+    }
+    <div class="pt-2 mt-1 border-t border-subtle">
+      {
+        resumeAvailable && resumeHref ? (
+          <a href={resumeHref} class="btn-secondary w-full text-[15px]">
+            Resume (PDF)
+          </a>
+        ) : (
+          <span
+            aria-disabled="true"
+            title="Public resume PDF pending P3-T08 verification"
+            class="inline-flex items-center justify-center w-full min-h-[44px] px-3 rounded-[6px] border border-subtle font-mono text-[13px] text-secondary"
+          >
+            Resume (Pending Verification)
+          </span>
+        )
+      }
+    </div>
+  </div>
+</nav>
+
+<script>
+  const trigger = document.getElementById('mobile-nav-trigger');
+  const drawer = document.getElementById('mobile-nav-drawer');
+
+  if (trigger instanceof HTMLButtonElement && drawer instanceof HTMLElement) {
+    const closeDrawer = (restoreFocus: boolean) => {
+      drawer.hidden = true;
+      trigger.setAttribute('aria-expanded', 'false');
+      trigger.setAttribute('aria-label', 'Open navigation menu');
+      if (restoreFocus) {
+        trigger.focus();
+      }
+    };
+
+    const openDrawer = () => {
+      drawer.hidden = false;
+      trigger.setAttribute('aria-expanded', 'true');
+      trigger.setAttribute('aria-label', 'Close navigation menu');
+    };
+
+    trigger.addEventListener('click', () => {
+      const isExpanded = trigger.getAttribute('aria-expanded') === 'true';
+      if (isExpanded) {
+        closeDrawer(false);
+      } else {
+        openDrawer();
+      }
+    });
+
+    drawer.addEventListener('click', (event) => {
+      const target = event.target;
+      if (target instanceof HTMLElement && target.closest('a')) {
+        closeDrawer(false);
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && trigger.getAttribute('aria-expanded') === 'true') {
+        closeDrawer(true);
+      }
+    });
+  }
+</script>

@@ -9,8 +9,8 @@
 | Status | `Approved — Active Implementation Roadmap` |
 | Portfolio Owner | Tanmay Bhatnagar |
 | Target Launch Date | December 6, 2026 |
-| Current Phase | Phase 5 — Project Case Studies (Next task: `P5-T01` — Shared Static Project Route Generation and Case Study Layout) |
-| Phase 4 Progress | `7 of 7` mandatory tasks completed (`100%`; Phase 4 Complete; Completed phases: `4 / 10`; Overall: `31 / 60` mandatory tasks, `51.67%`, `29` remaining) |
+| Current Phase | Phase 5 Complete (Next: Phase 6 Formal Closure / Phase 7 — Security, Privacy and SEO) |
+| Phase 5 Progress | `6 of 6` mandatory tasks completed (`100%`; Phase 5 Complete; Completed phases: `5 / 10`; Overall: `37 / 60` mandatory tasks, `61.67%`, `23` remaining) |
 | Authoritative Specs | `PRD.md`, `CONTENT.md`, `DESIGN.md`, `ARCHITECTURE.md`, `SECURITY.md`, `AGENTS.md` |
 
 ### Current Repository & Environment State
@@ -45,13 +45,13 @@
 | Phase 2 | Project Foundation | 7 / 7 (100%) | Complete |
 | Phase 3 | Content and Asset Preparation | 8 / 8 (100%) | Complete |
 | Phase 4 | Core Website Implementation | 7 / 7 (100%) | Complete |
-| Phase 5 | Project Case Studies | 0 / 6 | Pending |
+| Phase 5 | Project Case Studies | 6 / 6 (100%) | Complete |
 | Phase 6 | Interactive Terminal | 0 / 5 | Pending |
 | Phase 7 | Security, Privacy and SEO | 0 / 5 | Pending |
 | Phase 8 | Testing and Quality Assurance | 0 / 5 | Pending |
 | Phase 9 | CI/CD and Deployment | 0 / 4 | Pending |
 | Phase 10 | Production Verification and Closure | 0 / 4 | Pending |
-| **Total** | **All Phases (`v1.0.0`)** | **31 / 60 (51.67%; 29 remaining; 4 / 10 phases complete)** | **In progress** |
+| **Total** | **All Phases (`v1.0.0`)** | **37 / 60 (61.67%; 23 remaining; 5 / 10 phases complete)** | **In progress** |
 
 ---
 
@@ -298,12 +298,12 @@
 
 - **Owner Revision — Batch 4.4.2 (`Technical Skills Card Alignment`)**
   - **Status:** `Implemented — Pending Owner Review`
-  - **Scope:** Replaced `items-start` on `#skills` ([Skills.astro](file:///c:/Users/HP/.vscode/Tanmay/Portfolio/src/components/sections/Skills.astro)) and `/skills` ([skills.astro](file:///c:/Users/HP/.vscode/Tanmay/Portfolio/src/pages/skills.astro)) with a 6-column desktop (`3+2`: `lg:col-span-2` on row 1, `lg:col-span-3` on row 2), 2-column tablet (`2+2+1`: `md:col-span-1` on cards 1–4, `md:col-span-2` on card 5), and single-column mobile grid using `items-stretch` and `h-full` with zero hardcoded heights or content changes.
+  - **Scope:** Replaced `items-start` on `#skills` ([Skills.astro](src/components/sections/Skills.astro)) and `/skills` ([skills.astro](src/pages/skills.astro)) with a 6-column desktop (`3+2`: `lg:col-span-2` on row 1, `lg:col-span-3` on row 2), 2-column tablet (`2+2+1`: `md:col-span-1` on cards 1–4, `md:col-span-2` on card 5), and single-column mobile grid using `items-stretch` and `h-full` with zero hardcoded heights or content changes.
   - **Blockers:** Same as Batch 4.4 (certificate previews awaiting owner approval; `/projects/<slug>` case studies in Phase 5).
 
 - **Owner Revision — Batch 4.4.3 (`Approved Certificate Gallery Integration & Global Action Button System`)**
   - **Status:** `Complete`
-  - **Scope:** Imported all 9 owner-approved sanitized certificate previews (`src/assets/credentials/*.png`, SHA-256 verified against `scratch/certs_sanitized/`), registered `CREDENTIAL_ASSETS` in [asset-registry.ts](file:///c:/Users/HP/.vscode/Tanmay/Portfolio/src/data/asset-registry.ts), populated `certificatePreview` metadata in [credentials.ts](file:///c:/Users/HP/.vscode/Tanmay/Portfolio/src/data/credentials.ts), built the `3 × 3` visual gallery on `/credentials` ([credentials.astro](file:///c:/Users/HP/.vscode/Tanmay/Portfolio/src/pages/credentials.astro)) with accessible native `<dialog>` viewer ([CertificateDialog.astro](file:///c:/Users/HP/.vscode/Tanmay/Portfolio/src/components/credentials/CertificateDialog.astro)) and `<noscript>` fallback, preserved concise `/` overview and Experience `View Internship Certificate` anchor, and implemented the Global Action Button Design System (`btn-primary`, `btn-secondary`, `btn-external`, `btn-verify`, `btn-compact`, `btn-terminal`, [ActionLink.astro](file:///c:/Users/HP/.vscode/Tanmay/Portfolio/src/components/ui/ActionLink.astro)).
+  - **Scope:** Imported all 9 owner-approved sanitized certificate previews (`src/assets/credentials/*.png`, SHA-256 verified against `scratch/certs_sanitized/`), registered `CREDENTIAL_ASSETS` in [asset-registry.ts](src/data/asset-registry.ts), populated `certificatePreview` metadata in [credentials.ts](src/data/credentials.ts), built the `3 × 3` visual gallery on `/credentials` ([credentials.astro](src/pages/credentials.astro)) with accessible native `<dialog>` viewer ([CertificateDialog.astro](src/components/credentials/CertificateDialog.astro)) and `<noscript>` fallback, preserved concise `/` overview and Experience `View Internship Certificate` anchor, and implemented the Global Action Button Design System (`btn-primary`, `btn-secondary`, `btn-external`, `btn-verify`, `btn-compact`, `btn-terminal`, [ActionLink.astro](src/components/ui/ActionLink.astro)).
   - **Verification:** `npm run check` (`51 files: 0 errors`), `npm run test:unit` (`21 passed`), `npm run build` (`8 pages`, `48` optimized images), `npm run test:integration` (`4 passed`), `npm run test:e2e` (`56 passed` across all `7` viewports), `dist/` privacy check clean.
   - **Tracker Note:** Original mandatory baseline remains `31/60` (`51.67%`); `/projects/<slug>` case studies remain Phase 5.
 
@@ -312,40 +312,83 @@
 ### Phase 5 — Project Case Studies
 
 - **`P5-T01`: Shared Static Project Route Generation and Case Study Layout** `[Mandatory]`
-  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P3-T03`, `P4-T02` (screenshot integration & visual acceptance gated by `P3-T06`)
+  - **Status:** `Complete` | **Priority:** Critical | **Dependencies:** `P3-T03`, `P4-T02` (screenshot integration & visual acceptance gated by `P3-T06`)
   - **Scope:** Implement `src/pages/projects/[slug].astro` (`getStaticPaths()` restricted to 4 approved slugs), `CaseStudyMeta.astro`, and `ScreenshotGallery.astro` (responsive figures, captions, native `<dialog>` full-size lightbox with `Escape` close) (`ARCHITECTURE.md` Sections 6–7, `DESIGN.md` Section 10).
   - **Acceptance Criteria:** Generates exactly 4 static case study routes; all 12 `FR-005` fields rendered cleanly on desktop and mobile.
-  - **Verification:** Proposed `npm run check`, `npm run build`.
+  - **Verification:** `npm run check` (`59 files: 0 errors`), `npm run build` (`12` static HTML pages, `96` optimized images), `npm run test:integration` (`5 passed`), and `npm run test:e2e` (`65 passed`, `12` intentionally skipped).
+  - **Evidence / Blockers:** Created `src/pages/projects/[slug].astro`, `CaseStudyHeader.astro`, `CaseStudyMeta.astro`, `ArchitectureDiagram.astro`, `ScreenshotGallery.astro`, `ScreenshotDialog.astro`, and `ProjectNavigation.astro`; zero blockers.
 
 - **`P5-T02`: TraceLens Case Study (`/projects/tracelens`)** `[Mandatory]`
-  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P5-T01`
+  - **Status:** `Complete` | **Priority:** High | **Dependencies:** `P5-T01`
   - **Scope:** Render TraceLens case study with deeper technical detail, sanitized GUI/CLI screenshots, `225 passed` historical test qualification, local SQLite/write-back limitations, and MIT/repo/release (`v2.0.0-cli`) links (`CONTENT.md` 7.1).
   - **Acceptance Criteria:** All 12 fields accurate; zero local Windows paths in screenshots; no repeated "flagship" labels.
-  - **Verification:** Route build check + visual/content review.
+  - **Verification:** `npm run test:integration` and Playwright E2E + visual review of `p5-desktop-tracelens.png`, GUI/CLI galleries, and `p5-mobile-tracelens.png`.
+  - **Evidence / Blockers:** Renders 4-layer `ServiceContainer` architecture, 7 approved screenshots (`Application Overview` + 2x2 `Featured GUI Preview` + 2-col `Featured CLI Preview`), historical `225 passed` qualification, and local SQLite/write-back/`TraceAi` stub disclosures; zero blockers.
 
 - **`P5-T03`: Nexis Case Study (`/projects/nexis`)** `[Mandatory]`
-  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P5-T01`
+  - **Status:** `Complete` | **Priority:** High | **Dependencies:** `P5-T01`
   - **Scope:** Render Nexis case study with sanitized CLI screenshots, `186 @Test methods` historical qualification, unsigned JSON/WatchService limitations, and repo/release (`v1.0.0`) links (`CONTENT.md` 7.2).
   - **Acceptance Criteria:** All 12 fields accurate; sanitized screenshots; historical test note explicit.
-  - **Verification:** Route build check + visual/content review.
+  - **Verification:** `npm run test:integration` and Playwright E2E + visual review of `p5-desktop-nexis.png`.
+  - **Evidence / Blockers:** Renders 3-layer `com.nexis` architecture distinguishing recursive baseline scanning from top-level `WatchService` monitoring, 4 approved CLI screenshots (`integrity-violations.png` primary), historical `186 @Test methods` qualification, and unsigned JSON/symlink/overflow limitations; zero blockers.
 
 - **`P5-T04`: Aesora Case Study (`/projects/aesora`)** `[Mandatory]`
-  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P5-T01`
+  - **Status:** `Complete` | **Priority:** High | **Dependencies:** `P5-T01`
   - **Scope:** Render Aesora case study with sanitized CLI screenshots, `8 test functions / 13 assertions` historical qualification, explicit non-audited cryptographic disclosure, known limitations, and repo/release (`Aesora-v1-0-0`) links (`CONTENT.md` 7.3).
   - **Acceptance Criteria:** Never claims independent audit or production-ready crypto; all 12 fields accurate.
-  - **Verification:** Route build check + visual/content review.
+  - **Verification:** `npm run test:integration` and Playwright E2E + visual review of `p5-desktop-aesora.png` and `p5-320px-aesora.png`.
+  - **Evidence / Blockers:** Renders 4-layer C++17/OpenSSL `EVP` architecture, exact recorded cryptographic parameters, prominent `#F7768E` disclosure (`Aesora has not undergone an independent professional cryptographic security audit.`), 3 approved CLI screenshots, historical `8 test functions (13 assertions)` qualification, and `0 bytes` plaintext size bug disclosure; zero blockers.
 
 - **`P5-T05`: Explainable Autism Detection Case Study (`/projects/explainable-autism-detection`)** `[Mandatory]`
-  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P5-T01`
-  - **Scope:** Render EAD case study with 5 privacy-cleared UI screenshots, `126 pytest + 7 node --test` historical qualification, explicit **research prototype**, **mock inference (`MODEL_MODE=mock`)**, and **non-clinical** disclosures (`PRD.md` `FR-006`, `CONTENT.md` 7.4).
+  - **Status:** `Complete` | **Priority:** High | **Dependencies:** `P5-T01`
+  - **Scope:** Render EAD case study with `3` owner-approved (`P3-T06`) privacy-cleared UI screenshots, `126 pytest + 7 node --test` historical qualification, explicit **research prototype**, **mock inference (`MODEL_MODE=mock`)**, and **non-clinical** disclosures (`PRD.md` `FR-006`, `CONTENT.md` 7.4).
   - **Acceptance Criteria:** Zero clinical/diagnostic efficacy claims; live demo link included only if workflow verified (`P8-T05`).
-  - **Verification:** Route build check + editorial/copy review.
+  - **Verification:** `npm run test:integration` and Playwright E2E + visual review of `p5-desktop-explainable-autism-detection.png`.
+  - **Evidence / Blockers:** Renders `#F7768E` `Research Prototype · Mock Inference Only` disclosure, 4-layer React/FastAPI/Docker architecture, implemented vs. research scope distinction, 3 approved screenshots, and historical `126 pytest + 7 node --test` qualification; full live Render browser workflow verification remains an explicit pending `P8-T05` release gate.
 
 - **`P5-T06`: Case Study Links, Internal Navigation, and Direct-Access Verification** `[Mandatory]`
-  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P5-T02`–`P5-T05`
-  - **Scope:** Verify `Back to Selected Projects`, `Next Project` cycling, external repo/release/demo links (`rel="noopener noreferrer"`), and direct URL access / browser refresh across all 4 routes (`ARCHITECTURE.md` Section 6.2).
+  - **Status:** `Complete` | **Priority:** High | **Dependencies:** `P5-T02`–`P5-T05`
+  - **Scope:** Verify `Back to Projects` (`/projects`), `Previous Project` / `Next Project` cycling, `View Case Study` links on `/` and `/projects`, terminal `/projects/<slug>` routing, external repo/release/demo links (`rel="noopener noreferrer"`), and direct URL access / browser refresh across all 4 routes (`ARCHITECTURE.md` Section 6.2).
   - **Acceptance Criteria:** All 4 routes return HTTP 200 on direct access/refresh; zero broken internal links.
-  - **Verification:** Proposed `npm run test:integration` and Playwright route tests.
+  - **Verification:** `npm run test:unit` (`21 passed`), `npm run test:integration` (`5 passed`), and `npm run test:e2e` (`65 passed`, `12` skipped across `7` viewports, including direct access, reload, `404` invalid slug, no-JS fallback, and terminal `open tracelens`).
+  - **Evidence / Blockers:** Updated `TraceLensShowcase.astro`, `ProjectCard.astro`, and `src/lib/terminal/handlers.ts` to link to `/projects/<slug>`; zero blockers.
+
+- **Owner Revision — Batch 5.2 (`UI, Iconography, Credential Scope & Interaction Refinements`)**
+  - **Status:** `Complete`
+  - **Scope:** Reduced public credentials from `9` to `6` (removing the 3 NPTEL records and `src/assets/credentials/nptel-*.png` implementation copies while retaining 5 verification URLs and all 9 private PDFs in `../Portfolio-Assets/`); fixed homepage `About` spacing and removed `Engineering Philosophy` (`src/pages/about.astro`, `src/data/profile.ts`, `src/data/types.ts`, `src/data/validate.ts`); repaired `Back to top` by moving `#top` from sticky `<header>` to document root in `BaseLayout.astro`; removed `Midnight Terminal · Technical Editorial` from `Footer.astro`; aligned mobile `TraceLensShowcase.astro` to image-first order; removed visible screenshot dimension labels in `ScreenshotGallery.astro`; made certificate preview images clickable `<button>` triggers with body scroll lock and double-click guard in `CertificateDialog.astro` and `ScreenshotDialog.astro`; updated `Verify` intro text to `#7AA2F7`; redesigned `Contact.astro` (`Get in touch` structured rows + `Copy Email` via Clipboard API, zero forms/Formspree) and `/contact`; added `src/components/ui/Icons.astro` inline SVG iconography and CSS motion tokens + `@view-transition` + `prefers-reduced-motion: reduce` support; reconciled `PRD.md`, `CONTENT.md`, `DESIGN.md`, `ARCHITECTURE.md`, `SECURITY.md`, `AGENTS.md`, and `README.md`.
+  - **Tracker Note:** Original mandatory baseline denominator remains `37/60` (`61.67%`; `5/10` phases complete). Phase 6 formal closure, Phase 7, and Phase 8 remain pending.
+
+- **Owner Revision — Batch 5.3 (`Final Visual and Interaction Polish`)**
+  - **Status:** `Complete`
+  - **Scope:** Corrected homepage `Experience.astro` heading/action spacing (`>= 20px`); centered `InteractiveTerminal.tsx` title via 3-column grid and stabilized terminal height across `clear`, short commands, and long scrollable output; updated `--radius-control` to `8px`; updated TraceLens release destination to `https://github.com/Tanmay-Bhatnagar22/TraceLens/releases` (`View Releases`); simplified `Footer.astro` to owner attribution and `Back to top`; refined `about.astro` `What I Build` to `Selected Work` editorial rows; made project screenshots clickable and zoomable (`100%`/`150%`/`200%` + double-click toggle + keyboard controls) in `ScreenshotGallery.astro` and `ScreenshotDialog.astro` with full-width gallery layout and compact `#explore` repository note; and switched Aesora `Audit status` and EAD `Current development scope` / `Academic Research Prototype` disclosures to neutral styling aligning secondary desktop project card screenshots.
+  - **Tracker Note:** Original mandatory baseline denominator remains `37/60` (`61.67%`; `5/10` phases complete). Phase 6 formal closure, Phase 7, and Phase 8 remain pending.
+
+- **Owner Revision — Batch 5.4 (`Final Targeted UI Corrections`)**
+  - **Status:** `Complete`
+  - **Scope:** Eliminated nested `<dialog>` overflow in `ScreenshotDialog.astro` so 100% zoom fits dynamically inside the bounded viewport and `150%`/`200%` zoom pans inside a single `.screenshot-viewport` with scoped hidden scrollbar chrome; removed `Direct Channels · Static Portfolio` eyebrow from `src/pages/contact.astro`; updated `--radius-control` to `12px` (retaining `6px` for terminal quick-command/inline controls and tech tags, `8px` for cards/dialogs); and switched `ProjectCard.astro` preview `<Picture>` to `loading="eager"` so below-the-fold EAD previews decode reliably on `/projects`.
+  - **Tracker Note:** Original mandatory baseline denominator remains `37/60` (`61.67%`; `5/10` phases complete). Phase 6 formal closure, Phase 7, and Phase 8 remain pending.
+
+- **Owner Revision — Batch 5.5 (`Technical Storytelling and Interactive Case Studies`)**
+  - **Status:** `Complete`
+  - **Scope:** Implemented interactive component-topology architecture explorers (`ArchitectureDiagram.astro` + `src/data/project-architecture.ts`, 29 nodes across all 4 case studies) using native `<details>`/`<summary>` disclosures and progressive-enhancement jump links; added 12 evidence-backed Engineering Decision Records (`EngineeringDecisions.astro` + `src/data/engineering-decisions.ts`, 3 per project) distinguishing documented choices from objective architectural analysis; and added shared responsive `On This Page` quick navigation (`CaseStudyNavigation.astro` + `src/data/case-study-sections.ts`) with `IntersectionObserver` active-section highlighting and mobile collapsible `<details>`.
+  - **Verification:** `npm run check` (`69 files: 0 errors, 0 warnings`), `npm run test:unit` (`23 passed`), `npm run build` (`12` pages), `npm run test:integration` (`5 passed`), `npm run test:e2e` (`119 passed, 42 skipped` across `7` Chromium viewports), `git diff --check` clean; production CSP (`P7-T04`), live EAD workflow (`P8-T05`), and full Lighthouse/WCAG audit (`P8-T04`) remain pending in Phases 7–8.
+  - **Tracker Note:** Original mandatory baseline denominator remains `37/60` (`61.67%`; `5/10` phases complete). Phase 6 formal closure, Phase 7, and Phase 8 remain pending.
+
+- **Owner Revision — Batch 5.6 (`Metadata Privacy Lab` — Final Planned Major Feature for `v1.0.0`)**
+  - **Status:** `Complete`
+  - **Scope:** Implemented the TraceLens-exclusive educational Metadata Privacy Lab (`MetadataPrivacyLab.astro`, `src/data/metadata-privacy-lab.ts`, `src/lib/metadata-privacy-lab.ts`) on `/projects/tracelens#metadata-privacy-lab` with three synthetic samples (`Image`, `Document`, `Audio`), expandable `<details>` field explanations, derived counters (`Example fields`, `Sensitive fields remaining`, `Fields removed`), idempotent `Simulate sanitization` and `Reset example` actions, accessible `role="status"` completion feedback, safe focus handoff, `<noscript>` static educational fallback, and TraceLens-only `CaseStudyNavigation` entry. Reconciled Batch 5.5 `TASKS.md` tracking, `NEXIS-03` persistence wording, and `batch-5-4.spec.ts` unused `vpWidth` hint. Engineering Notes, Engineering Journal, blogs, command palettes, and contact forms remain excluded.
+  - **Tracker Note:** Original mandatory baseline denominator remains `37/60` (`61.67%`; `5/10` phases complete). Phase 6 formal closure, Phase 7, and Phase 8 remain pending.
+
+- **Owner Revision — Batch 5.7 (`Consolidated Phase 5 Verification, Feature Freeze & Git Checkpoint Preparation`)**
+  - **Status:** `Complete — Ready for Owner Acceptance and Separately Authorized Git Checkpoint`
+  - **Scope:** Consolidated audit of Batches 5.1–5.6: verified `main` at `629c6c5c51acfa1ae5c72c7910e0ddf84108b6b4` with `0` staged changes, `42` tracked modifications (`3` approved NPTEL PNG deletions, `39` modified files), and `23` untracked files (`5,261` lines, `209,932` bytes; `0` BOM/CRLF/trailing-whitespace/conflict defects); verified all `35` retained protected assets (`17` screenshots, `3` logos, `6` cert previews, `6` WOFF2, `2` OFL, `1` resume PDF) plus `package.json` and `package-lock.json` hashes unchanged; audited `Icons.astro` SVG provenance (custom/hand-authored inline SVGs + GitHub/LinkedIn marks; third-party attribution verification recommended before release if any paths were adapted), `dist/` (`12` HTML pages, `718,458` B HTML, `8,923,113` B total, `0` leaks), CSP compatibility inventory, and `42` justified `Desktop Chromium`-scoped E2E skips.
+  - **Feature Freeze:** `Portfolio v1.0.0` feature scope is frozen after Batches 5.1–5.6; pre-release changes are restricted to verified defects, security/accessibility/content/performance fixes, documentation corrections, and remaining mandatory roadmap tasks (`Phases 6–10`). Website is not production-ready and has not been deployed.
+  - **Tracker Note:** Original mandatory baseline denominator remains `37/60` (`61.67%`; `5/10` phases complete). Phase 6 formal closure, Phase 7, and Phase 8 remain pending. No `git add`, `git commit`, `git push`, or deployment occurred.
+
+- **Owner Revision — Batch 5.8 (`Final Owner Acceptance Corrections`)**
+  - **Status:** `Complete — Pending Owner Visual Review`
+  - **Scope:** Addressed three owner-reported discrepancies within frozen feature scope: (1) replaced grouped expandable architecture cards in `ArchitectureDiagram.astro` with project-specific connected component diagrams (HTML/CSS Grid + static SVG connectors with directional arrowheads and trust boundaries), direct `<button>` node selection (`aria-pressed`), a single shared component-inspection panel, and `<noscript>` fallback disclosures across all 29 nodes; (2) separated `CaseStudyNavigation.astro` from `CaseStudyMeta.astro` into an independent sticky left-side `ON THIS PAGE` borderless editorial navigator at `>= 1280px` (`xl:`) while preserving full-width screenshot galleries and compact `<details>` navigation below `1280px`; (3) removed the duplicate standalone owner name from `Footer.astro`, retaining only `© 2026 Tanmay Bhatnagar` and `Back to top`; and investigated blank screenshot previews (confirmed caused by `loading="lazy"` on below-the-fold screenshots when full-page captures run without prior scrolling).
+  - **Tracker Note:** Original mandatory baseline denominator remains `37/60` (`61.67%`; `5/10` phases complete). Phase 6 formal closure, Phase 7, and Phase 8 remain pending. Existing staged Phase 5 checkpoint tree preserved; new corrections remain unstaged pending owner visual acceptance.
 
 ---
 

@@ -252,33 +252,35 @@ export default function InteractiveTerminal({ payload }: InteractiveTerminalProp
   return (
     <section
       aria-labelledby={labelId}
-      className="rounded-lg border border-[#1E293B] bg-[#111722] shadow-lg overflow-hidden"
+      className={`rounded-lg border border-[#1E293B] bg-[#111722] shadow-lg overflow-hidden flex flex-col transition-[height] duration-200 ease-out ${
+        isExpandedMobile ? 'h-[34rem] sm:h-[30rem]' : 'h-[26rem] sm:h-[30rem]'
+      }`}
       data-testid="interactive-terminal"
     >
       {/* macOS-inspired window title bar */}
-      <div className="flex items-center justify-between border-b border-[#1E293B] bg-[#0B0F14] px-4 py-2.5">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
-            <span className="inline-block h-3 w-3 rounded-full bg-[#FF5F56]" />
-            <span className="inline-block h-3 w-3 rounded-full bg-[#FFBD2E]" />
-            <span className="inline-block h-3 w-3 rounded-full bg-[#27C93F]" />
-          </div>
-          <span
-            id={labelId}
-            className="truncate font-mono text-xs text-[#94A3B8]"
-          >
-            {payload.handle}@portfolio — zsh
-          </span>
+      <div className="shrink-0 grid grid-cols-[minmax(3.5rem,1fr)_auto_minmax(3.5rem,1fr)] items-center gap-2 border-b border-[#1E293B] bg-[#0B0F14] px-4 py-2.5">
+        <div className="justify-self-start flex items-center gap-1.5 shrink-0" aria-hidden="true">
+          <span className="inline-block h-3 w-3 rounded-full bg-[#FF5F56]" />
+          <span className="inline-block h-3 w-3 rounded-full bg-[#FFBD2E]" />
+          <span className="inline-block h-3 w-3 rounded-full bg-[#27C93F]" />
         </div>
-
-        <button
-          type="button"
-          onClick={() => setIsExpandedMobile((prev) => !prev)}
-          className="sm:hidden rounded border border-[#1E293B] px-2 py-0.5 font-mono text-[11px] text-[#94A3B8] hover:border-[#38BDF8] hover:text-[#E2E8F0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38BDF8]"
-          data-testid="terminal-height-toggle"
+        <span
+          id={labelId}
+          className="min-w-0 truncate text-center font-mono text-xs text-[#94A3B8]"
         >
-          {isExpandedMobile ? 'Compact' : 'Expand'}
-        </button>
+          {payload.handle}@portfolio — zsh
+        </span>
+
+        <div className="justify-self-end flex items-center">
+          <button
+            type="button"
+            onClick={() => setIsExpandedMobile((prev) => !prev)}
+            className="sm:hidden rounded-[6px] border border-[#1E293B] px-2 py-0.5 font-mono text-[11px] text-[#94A3B8] hover:border-[#38BDF8] hover:text-[#E2E8F0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38BDF8]"
+            data-testid="terminal-height-toggle"
+          >
+            {isExpandedMobile ? 'Compact' : 'Expand'}
+          </button>
+        </div>
       </div>
 
       {/* Scrollable terminal output */}
@@ -286,9 +288,7 @@ export default function InteractiveTerminal({ payload }: InteractiveTerminalProp
         ref={outputRef}
         onClick={() => inputRef.current?.focus()}
         aria-live="polite"
-        className={`${
-          isExpandedMobile ? 'max-h-[26rem]' : 'max-h-[16rem] sm:max-h-[21rem]'
-        } overflow-y-auto px-4 py-3.5 font-mono text-[13px] leading-relaxed text-[#E2E8F0] space-y-3 cursor-text`}
+        className="flex-1 min-h-0 overflow-y-auto px-4 py-3.5 font-mono text-[13px] leading-relaxed text-[#E2E8F0] space-y-3 cursor-text"
         data-testid="terminal-output"
       >
         {blocks.map((block) => (
@@ -331,7 +331,7 @@ export default function InteractiveTerminal({ payload }: InteractiveTerminalProp
       {/* Autocomplete suggestion chips (when matching) */}
       {suggestions.length > 0 && (
         <div
-          className="flex flex-wrap items-center gap-1.5 border-t border-[#1E293B] bg-[#0B0F14]/70 px-4 py-2 font-mono text-xs"
+          className="shrink-0 flex flex-wrap items-center gap-1.5 border-t border-[#1E293B] bg-[#0B0F14]/70 px-4 py-2 font-mono text-xs"
           aria-label="Autocomplete suggestions"
         >
           <span className="text-[#94A3B8]">Suggestions:</span>
@@ -344,7 +344,7 @@ export default function InteractiveTerminal({ payload }: InteractiveTerminalProp
                 setSuggestionsDismissed(false);
                 inputRef.current?.focus();
               }}
-              className="rounded border border-[#1E293B] bg-[#161F2E] px-2 py-0.5 text-[#7CC4FA] hover:border-[#38BDF8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38BDF8]"
+              className="rounded-[6px] border border-[#1E293B] bg-[#161F2E] px-2 py-0.5 text-[#7CC4FA] hover:border-[#38BDF8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38BDF8]"
             >
               {suggestion}
             </button>
@@ -358,7 +358,7 @@ export default function InteractiveTerminal({ payload }: InteractiveTerminalProp
           e.preventDefault();
           runCommand(input);
         }}
-        className="flex items-center gap-2 border-t border-[#1E293B] bg-[#0B0F14]/50 px-4 py-2.5 font-mono text-[13px]"
+        className="shrink-0 flex items-center gap-2 border-t border-[#1E293B] bg-[#0B0F14]/50 px-4 py-2.5 font-mono text-[13px]"
       >
         <label htmlFor={inputId} className="text-[#38BDF8] shrink-0 select-none">
           {promptPrefix}
@@ -386,7 +386,7 @@ export default function InteractiveTerminal({ payload }: InteractiveTerminalProp
       </form>
 
       {/* Quick command bar */}
-      <div className="flex flex-wrap items-center gap-1.5 border-t border-[#1E293B] bg-[#0B0F14] px-4 py-2 font-mono text-[11px]">
+      <div className="shrink-0 flex flex-wrap items-center gap-1.5 border-t border-[#1E293B] bg-[#0B0F14] px-4 py-2 font-mono text-[11px]">
         <span className="text-[#94A3B8] mr-1">Try:</span>
         {QUICK_COMMANDS.map((cmd) => (
           <button
@@ -396,7 +396,7 @@ export default function InteractiveTerminal({ payload }: InteractiveTerminalProp
               runCommand(cmd);
               inputRef.current?.focus();
             }}
-            className="rounded border border-[#1E293B] bg-[#111722] px-2 py-0.5 text-[#94A3B8] hover:border-[#38BDF8] hover:text-[#E2E8F0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38BDF8]"
+            className="rounded-[6px] border border-[#1E293B] bg-[#111722] px-2 py-0.5 text-[#94A3B8] hover:border-[#38BDF8] hover:text-[#E2E8F0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38BDF8]"
           >
             {cmd}
           </button>

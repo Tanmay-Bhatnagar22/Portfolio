@@ -105,7 +105,19 @@ No additional colors are required; all WCAG 2.2 AA text, boundary, and focus req
 
 > **Owner Revision (Batch 4.4):** The macOS-inspired terminal title bar in `InteractiveTerminal.tsx` uses three strictly decorative, non-interactive window-control circles (`#FF5F56`, `#FFBD2E`, `#27C93F`) marked `aria-hidden="true"` and excluded from the accessibility tree. All semantic UI, text, borders, and focus indicators remain bound to the eight Midnight Terminal tokens.
 >
-> **Owner Revision (Batch 4.4.3):** All actionable links and interactive triggers use the shared Global Action Button Design System (`btn-primary`, `btn-secondary`, `btn-external`, `btn-verify`, `btn-compact`, `btn-terminal`, and `ActionLink.astro`) bound to the Midnight Terminal palette with `44px` minimum interactive touch targets (except compact inline `btn-terminal` links inside shell output). The `/credentials` page presents a `3 × 3` desktop gallery (`2`-col tablet, `1`-col mobile) with `aspect-[4/3]` `object-contain` sanitized previews and an accessible native `<dialog>` viewer (`CertificateDialog.astro`) with `<noscript>` direct-image fallback.
+> **Owner Revision (Batch 4.4.3):** All actionable links and interactive triggers use the shared Global Action Button Design System (`btn-primary`, `btn-secondary`, `btn-external`, `btn-verify`, `btn-compact`, `btn-terminal`, and `ActionLink.astro`) bound to the Midnight Terminal palette with `44px` minimum interactive touch targets (except compact inline `btn-terminal` links inside shell output).
+>
+> **Owner Revision (Batch 5.2):** Public credentials reduced from 9 to 6 (`3×2` desktop / `2×3` tablet / `1×6` mobile) with clickable certificate preview images (`cursor: zoom-in`), `#7AA2F7` `Verify` explanatory text, and `6` dynamic counts; `Icons.astro` provides trusted inline SVG icons and monochrome GitHub/LinkedIn marks; subtle CSS motion tokens, button press feedback, native `<dialog>` entrance/exit transitions, mobile drawer disclosure, and `@view-transition` page crossfades are enabled with full `prefers-reduced-motion: reduce` support; `Contact` uses structured `Get in touch` rows with `Copy Email`; `Back to top` targets document-root `#top`; public footer tagline, `Engineering Philosophy` section, and visible screenshot dimension labels are removed; and mobile TraceLens cards use image-first DOM ordering.
+>
+> **Owner Revision (Batch 5.3):** `--radius-control` updated to `8px` across shared buttons; `Footer.astro` simplified to owner name, `© 2026`, and `Back to top`; `InteractiveTerminal.tsx` centers its title via 3-column grid and preserves a fixed responsive height across `clear` and long output; `Experience.astro` aligns heading/action spacing with `About.astro`; About `What I Build` refined to `Selected Work` editorial rows; case study `#screenshots` spans full container width with clickable thumbnails, zoom controls (`100%` / `150%` / `200%`), and double-click zoom in `ScreenshotDialog.astro` followed by a compact `Explore the project further` repository note; and Aesora `Audit status` and EAD `Current development scope` / `Academic Research Prototype` disclosures use neutral surface styling (replacing `#F7768E` error-red framing for ordinary project status while reserving `#F7768E` for errors/alerts) so secondary project card screenshots align horizontally.
+>
+> **Owner Revision (Batch 5.4):** `--radius-control` updated to `12px` across shared action buttons (`.btn-primary`, `.btn-secondary`, `.btn-external`, `.btn-verify`, `.btn-compact`, `.skip-link`) while retaining `6px` for terminal quick-command/inline controls and technology tags and `8px` for card/dialog containers; removed the `Direct Channels · Static Portfolio` eyebrow from `/contact`; fixed nested `<dialog>` overflow in `ScreenshotDialog.astro` so 100% zoom fits inside the bounded viewport and `150%`/`200%` zoom pans inside a single scrollbar-chrome-hidden `.screenshot-viewport`; and set `loading="eager"` on `ProjectCard.astro` previews so below-the-fold project thumbnails decode reliably on `/projects`.
+>
+> **Owner Revision (Batch 5.5):** Case study pages add interactive component-topology architecture disclosures (`ArchitectureDiagram.astro`), compact Engineering Decision Record disclosures (`EngineeringDecisions.astro`), and responsive `On This Page` quick navigation (`CaseStudyNavigation.astro`) using Midnight Terminal surface/canvas tokens, `#7AA2F7` active/open accents, `IBM Plex Mono` identifiers, `150ms–200ms` disclosure transitions with `prefers-reduced-motion` support, and full-width screenshot galleries preserved.
+>
+> **Owner Revision (Batch 5.6):** Added the TraceLens-only `MetadataPrivacyLab.astro` section (`#metadata-privacy-lab`) styled with Midnight Terminal tokens, native radio segmented controls, `<details>` field explanations, terminal-green (`#4ADE80`) completion feedback, `12px`/`8px`/`6px` radii, `prefers-reduced-motion` support, and a static `<noscript>` fallback.
+>
+> **Owner Revision (Phase 5 Final Acceptance):** Upgraded `ArchitectureDiagram.astro` from grouped expandable cards to project-specific connected component diagrams (HTML/CSS Grid + static SVG connectors with directional arrowheads and trust boundaries) with direct `<button>` node selection (`aria-pressed`), `#7AA2F7` active highlighting, a single shared component-inspection panel below the diagram, and `<noscript>` fallback disclosures; separated `CaseStudyNavigation.astro` from `CaseStudyMeta.astro` into an independent sticky left-side `ON THIS PAGE` borderless editorial navigator at `>= 1280px` (`xl:`) with thin `#7AA2F7` left active indicators while preserving full-width screenshot galleries and compact `<details>` mobile navigation below `1280px`; and removed the duplicate standalone owner name from `Footer.astro`, retaining only `© 2026 Tanmay Bhatnagar` and `Back to top`.
 
 ---
 
@@ -305,7 +317,7 @@ Individual Project Case Studies (`/projects/<slug>`) and the Custom 404 Page (`/
 
 #### 11. Footer
 - **Purpose:** Minimal, grounded page closure with essential links and ownership attribution.
-- **Content Hierarchy:** `Tanmay Bhatnagar` + copyright/build note -> Compact navigation links (`Projects`, `Resume`, `GitHub`, `LinkedIn`, `Email`) -> `Back to top` anchor.
+- **Content Hierarchy:** `© 2026 Tanmay Bhatnagar` copyright attribution -> `Back to top` anchor (`12px` radius). No duplicate standalone owner name, tagline, or extra footer links.
 - **Desktop / Tablet / Mobile Layout:** Single horizontal row on desktop/tablet (`space-between`), stacked 2-group layout on mobile.
 - **Typography:** `14px` `#8B98A9`.
 - **Spacing:** `32px` top/bottom padding, `1px solid #1F2A37` top border.
@@ -317,7 +329,7 @@ Individual Project Case Studies (`/projects/<slug>`) and the Custom 404 Page (`/
 ## 7. Header and Navigation Specification
 
 - **Identity:** Plain-text wordmark `Tanmay Bhatnagar` (links to `/`). Do not invent a personal monogram or logo.
-- **Primary Links (Desktop):** `About` (`/#about`), `Projects` (`/#projects`), `Skills` (`/#skills`), `Experience` (`/#experience`), `Credentials` (`/#certifications`), `Contact` (`/#contact`), plus a distinct `Resume` link (`/#resume` or `/Tanmay_Bhatnagar_Resume.pdf`).
+- **Primary Links (Desktop):** `About` (`/about`), `Projects` (`/projects`), `Skills` (`/skills`), `Experience` (`/experience`), `Credentials` (`/credentials`), `Contact` (`/contact`), plus a distinct `Resume` link (`/Tanmay_Bhatnagar_Resume.pdf`).
 - **Active State:** Underline indicator (`2px solid #7AA2F7`, `4px` offset) and `#E6EDF3` text for the active route (e.g., `Projects` active on `/projects/*`).
 - **Anchor Navigation Behavior:** Apply `scroll-margin-top: 80px` (`72px` mobile) to all section `<section id="...">` targets so sticky header never obscures section headings.
 - **Mobile Navigation:**
@@ -413,7 +425,7 @@ Include **only** the four verified projects:
 ### 10.1 Layout Structure
 
 - **Desktop (`>= 1024px`):**
-  - Top breadcrumb/back navigation (`<- Back to Selected Projects` -> `/#projects`).
+  - Top breadcrumb/back navigation (`<- Back to Projects` -> `/projects`).
   - Case Study Header: Original logo (where available) + `h1` title + short summary + metadata strip (Status, License, Role, Repository link, Release/Demo link).
   - 2-column body (`8` cols main editorial narrative left, `max-width: 68ch`; `4` cols sticky or static technical metadata & quick-jump index right on `#121821` surface).
 - **Mobile (`< 768px`):** Single column; metadata summary box appears directly below header before narrative sections.

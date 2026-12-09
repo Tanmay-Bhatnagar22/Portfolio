@@ -1,0 +1,191 @@
+---
+import type { CaseStudySectionLink } from '../../data/types';
+import Icons from '../ui/Icons.astro';
+
+interface Props {
+  readonly sections: readonly CaseStudySectionLink[];
+}
+
+const { sections } = Astro.props;
+---
+
+<nav aria-label="Case study sections" data-case-study-nav>
+  <!-- Mobile / Tablet / Compact (< 1280px): compact collapsible <details> navigator -->
+  <details
+    class="xl:hidden case-study-mobile-nav rounded-[8px] border border-subtle bg-surface"
+    data-mobile-section-nav
+  >
+    <summary class="case-study-nav-summary list-none cursor-pointer select-none px-4 py-3 min-h-[44px] flex items-center justify-between gap-2 rounded-[8px] text-xs font-mono uppercase tracking-wider text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+      <span>On This Page ({sections.length})</span>
+      <span class="case-study-nav-chevron shrink-0 text-secondary transition-transform" aria-hidden="true">
+        <Icons name="chevron-down" size={15} />
+      </span>
+    </summary>
+    <ul class="list-none p-3 pt-2.5 m-0 border-t border-subtle flex flex-wrap gap-2">
+      {
+        sections.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              data-section-nav-link={item.id}
+              data-mobile-nav-link
+              class="case-study-mobile-link inline-flex items-center min-h-[44px] px-3 py-1.5 rounded-[6px] border border-subtle bg-canvas text-xs text-secondary no-underline transition-colors hover:text-primary hover:border-interactive-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            >
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </details>
+
+  <!-- Desktop (>= 1280px): independent borderless left-side editorial navigator -->
+  <div class="hidden xl:block" data-desktop-section-nav>
+    <h2 class="text-[11px] font-mono uppercase tracking-[0.08em] text-secondary m-0 mb-3">
+      On This Page
+    </h2>
+    <ul class="list-none p-0 m-0 border-l border-subtle flex flex-col">
+      {
+        sections.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              data-section-nav-link={item.id}
+              class="case-study-editorial-link block -ml-px border-l-2 border-transparent py-1.5 pl-3.5 text-[13px] leading-[1.45] text-secondary no-underline transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus rounded-r-[4px]"
+            >
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</nav>
+
+<style>
+  .case-study-nav-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .case-study-mobile-nav[open] .case-study-nav-chevron {
+    transform: rotate(180deg);
+    color: var(--color-accent-interactive);
+  }
+
+  .case-study-nav-chevron {
+    transition: transform var(--duration-disclosure) var(--ease-standard), color var(--duration-hover) var(--ease-standard);
+  }
+
+  .case-study-editorial-link[aria-current='location'] {
+    border-left-color: var(--color-accent-interactive);
+    color: var(--color-accent-interactive);
+    font-weight: 500;
+  }
+
+  .case-study-mobile-link[aria-current='location'] {
+    border-color: var(--color-accent-interactive);
+    color: var(--color-accent-interactive);
+    background-color: var(--color-bg-surface);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .case-study-nav-chevron,
+    .case-study-editorial-link,
+    .case-study-mobile-link {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('[data-case-study-nav]');
+  if (nav) {
+    const links = Array.from(
+      nav.querySelectorAll<HTMLAnchorElement>('[data-section-nav-link]'),
+    );
+    const mobileDetails = nav.querySelector<HTMLDetailsElement>('[data-mobile-section-nav]');
+    const sectionIds = Array.from(
+      new Set(
+        links
+          .map((link) => link.dataset.sectionNavLink)
+          .filter((id): id is string => Boolean(id)),
+      ),
+    );
+    const sections = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+
+    let activeId = sectionIds[0] ?? '';
+
+    function setActiveSection(nextId: string): void {
+      if (!nextId) return;
+      activeId = nextId;
+      links.forEach((link) => {
+        if (link.dataset.sectionNavLink === activeId) {
+          link.setAttribute('aria-current', 'location');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      });
+    }
+
+    // Close mobile disclosure after selecting an anchor without overriding native navigation
+    nav.querySelectorAll<HTMLAnchorElement>('[data-mobile-nav-link]').forEach((link) => {
+      link.addEventListener('click', () => {
+        const targetId = link.dataset.sectionNavLink;
+        if (targetId) {
+          setActiveSection(targetId);
+        }
+        if (mobileDetails) {
+          mobileDetails.open = false;
+        }
+      });
+    });
+
+    // Keep aria-current synchronized on browser back/forward hash navigation
+    window.addEventListener('hashchange', () => {
+      const hashId = window.location.hash.replace(/^#/, '');
+      if (hashId && sectionIds.includes(hashId)) {
+        setActiveSection(hashId);
+      }
+    });
+
+    if (sections.length > 0 && 'IntersectionObserver' in window) {
+      const visibleIds = new Set<string>();
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            const id = entry.target.id;
+            if (entry.isIntersecting) {
+              visibleIds.add(id);
+            } else {
+              visibleIds.delete(id);
+            }
+          }
+
+          if (visibleIds.size > 0) {
+            const firstVisible = sectionIds.find((id) => visibleIds.has(id));
+            if (firstVisible) {
+              setActiveSection(firstVisible);
+            }
+          }
+        },
+        {
+          rootMargin: '-96px 0px -55% 0px',
+          threshold: 0,
+        },
+      );
+
+      sections.forEach((section) => observer.observe(section));
+
+      // Initialize from hash if present, otherwise first section
+      const initialHash = window.location.hash.replace(/^#/, '');
+      if (initialHash && sectionIds.includes(initialHash)) {
+        setActiveSection(initialHash);
+      } else if (sectionIds[0]) {
+        setActiveSection(sectionIds[0]);
+      }
+    }
+  }
+</script>

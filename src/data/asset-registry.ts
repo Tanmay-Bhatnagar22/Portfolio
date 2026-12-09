@@ -28,9 +28,6 @@ import tracelensRiskAnalyzer from '../assets/projects/tracelens/risk-analyzer.pn
 import certGoogleBitsAndBytes from '../assets/credentials/google-bits-and-bytes.png';
 import certGoogleCybersecurity from '../assets/credentials/google-cybersecurity.png';
 import certIbmCybersecurity from '../assets/credentials/ibm-cybersecurity-fundamentals.png';
-import certNptelBlockchain from '../assets/credentials/nptel-blockchain-applications.png';
-import certNptelCyberPrivacy from '../assets/credentials/nptel-cyber-security-privacy.png';
-import certNptelEntrepreneurship from '../assets/credentials/nptel-entrepreneurship.png';
 import certOracleAiSql from '../assets/credentials/oracle-ai-database-sql.png';
 import certOracleJava from '../assets/credentials/oracle-java-foundations.png';
 import certServiceNowInternship from '../assets/credentials/servicenow-virtual-internship.png';
@@ -64,7 +61,7 @@ export const PROJECT_ASSETS: Readonly<Record<string, ImageMetadata>> = {
 } as const;
 
 /**
- * Static Astro ImageMetadata registry for the 9 owner-approved sanitized
+ * Static Astro ImageMetadata registry for the 6 owner-approved sanitized
  * certificate previews in `src/assets/credentials/`.
  */
 export const CREDENTIAL_ASSETS: Readonly<Record<string, ImageMetadata>> = {
@@ -74,7 +71,4 @@ export const CREDENTIAL_ASSETS: Readonly<Record<string, ImageMetadata>> = {
   'credentials/google-bits-and-bytes.png': certGoogleBitsAndBytes,
   'credentials/ibm-cybersecurity-fundamentals.png': certIbmCybersecurity,
   'credentials/servicenow-virtual-internship.png': certServiceNowInternship,
-  'credentials/nptel-blockchain-applications.png': certNptelBlockchain,
-  'credentials/nptel-cyber-security-privacy.png': certNptelCyberPrivacy,
-  'credentials/nptel-entrepreneurship.png': certNptelEntrepreneurship,
 } as const;

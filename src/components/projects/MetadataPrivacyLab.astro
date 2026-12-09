@@ -1,0 +1,426 @@
+---
+import { LAB_SAMPLES } from '../../data/metadata-privacy-lab';
+import { createInitialLabState, getLabCounters } from '../../lib/metadata-privacy-lab';
+import { assertSafeHref } from '../../lib/links';
+import Icons from '../ui/Icons.astro';
+
+interface Props {
+  readonly repositoryUrl: string;
+}
+
+const { repositoryUrl } = Astro.props;
+const safeRepoHref = assertSafeHref(repositoryUrl, 'MetadataPrivacyLab.repo');
+const initialState = createInitialLabState('image');
+const initialSample = LAB_SAMPLES[0];
+const initialCounters = getLabCounters(initialState);
+---
+
+<div
+  data-lab-root
+  class="mt-5 rounded-[8px] border border-subtle bg-surface p-4 md:p-6 flex flex-col gap-5"
+>
+  <!-- Prominent introductory disclosure (always visible) -->
+  <div
+    role="note"
+    aria-label="Simulation scope disclosure"
+    class="rounded-[6px] border border-subtle bg-canvas p-3.5 md:p-4 flex items-start gap-2.5 prose-editorial"
+  >
+    <Icons name="info" size={16} class="text-interactive mt-0.5 shrink-0" />
+    <p class="m-0 text-sm leading-[1.6] text-primary">
+      This educational simulation uses predefined synthetic metadata. No real files are uploaded,
+      analyzed or modified.
+    </p>
+  </div>
+
+  <!-- Interactive Lab (hidden when JS is disabled) -->
+  <div class="js-lab-interactive flex flex-col gap-5">
+    <!-- Step 1: Select a sample file -->
+    <fieldset class="m-0 p-0 border-0">
+      <legend class="font-mono text-xs uppercase tracking-wider text-secondary mb-2.5">
+        Step 1 — Select a sample file
+      </legend>
+      <div
+        role="radiogroup"
+        aria-label="Synthetic sample file category"
+        class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"
+      >
+        {
+          LAB_SAMPLES.map((sample) => (
+            <label class="lab-sample-option relative flex items-center justify-between gap-2 min-h-[44px] rounded-[6px] border border-interactive-border/50 bg-canvas px-3.5 py-2.5 cursor-pointer transition-colors hover:border-interactive has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus">
+              <input
+                type="radio"
+                name="lab-sample"
+                value={sample.id}
+                checked={sample.id === initialState.selectedSampleId}
+                data-lab-radio={sample.id}
+                class="sr-only"
+              />
+              <span class="text-sm font-medium text-primary">{sample.label}</span>
+              <span class="font-mono text-xs text-secondary">{sample.format}</span>
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+
+    <!-- Step 2: Inspect metadata -->
+    <div class="flex flex-col gap-3">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 class="font-mono text-xs uppercase tracking-wider text-secondary m-0">
+          Step 2 — Inspect metadata
+        </h3>
+        <p class="m-0 font-mono text-xs text-primary" data-lab-filename>
+          {initialSample.filename} ({initialSample.format})
+        </p>
+      </div>
+
+      {
+        LAB_SAMPLES.map((sample) => (
+          <div
+            data-lab-panel={sample.id}
+            hidden={sample.id !== initialState.selectedSampleId}
+            class="flex flex-col gap-2.5"
+          >
+            <p class="m-0 text-xs md:text-[13px] leading-[1.55] text-secondary prose-editorial">
+              {sample.contextNote}
+            </p>
+
+            <ul class="list-none p-0 m-0 flex flex-col gap-2">
+              {sample.fields.map((field) => (
+                <li
+                  data-lab-field-row={field.id}
+                  data-designated={field.designatedForRemoval ? 'true' : 'false'}
+                  data-original-value={field.exampleValue}
+                  class="rounded-[6px] border border-subtle bg-canvas p-3 md:px-4 flex flex-col gap-2 transition-colors"
+                >
+                  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-4">
+                    <div class="min-w-0 flex flex-col gap-0.5">
+                      <span class="text-sm font-medium text-primary break-words">
+                        {field.label}
+                      </span>
+                      <span
+                        data-lab-value
+                        class="font-mono text-xs md:text-[13px] text-secondary break-words transition-colors"
+                      >
+                        {field.exampleValue}
+                      </span>
+                    </div>
+
+                    <span
+                      data-lab-badge
+                      class:list={[
+                        'self-start sm:self-center shrink-0 font-mono text-[11px] px-2 py-0.5 rounded-[4px] border',
+                        field.designatedForRemoval
+                          ? 'border-interactive-border/60 bg-surface text-primary'
+                          : 'border-subtle bg-surface text-secondary',
+                      ]}
+                    >
+                      {field.designatedForRemoval
+                        ? 'Designated for removal'
+                        : 'Retained in example'}
+                    </span>
+                  </div>
+
+                  <details class="lab-field-details">
+                    <summary class="lab-field-summary list-none cursor-pointer select-none inline-flex items-center gap-1.5 min-h-[32px] py-1 text-xs font-mono text-interactive hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus rounded-[4px]">
+                      <span>Field context</span>
+                      <span class="lab-field-chevron inline-flex transition-transform" aria-hidden="true">
+                        <Icons name="chevron-down" size={13} />
+                      </span>
+                    </summary>
+                    <p class="m-0 mt-1.5 pt-1.5 border-t border-subtle text-xs md:text-[13px] leading-[1.55] text-secondary prose-editorial">
+                      {field.explanation}
+                    </p>
+                  </details>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+
+    <!-- Step 3: Simulate sanitization & counters -->
+    <div class="pt-4 border-t border-subtle flex flex-col gap-4">
+      <h3 class="font-mono text-xs uppercase tracking-wider text-secondary m-0">
+        Step 3 — Simulate sanitization
+      </h3>
+
+      <dl
+        aria-label="Simulated metadata counters"
+        class="m-0 grid grid-cols-1 sm:grid-cols-3 gap-2.5"
+      >
+        <div class="rounded-[6px] border border-subtle bg-canvas p-3">
+          <dt class="font-mono text-[11px] uppercase tracking-wider text-secondary">
+            Example fields
+          </dt>
+          <dd class="m-0 mt-1 font-mono text-lg font-semibold text-primary" data-lab-count-total>
+            {initialCounters.totalFields}
+          </dd>
+        </div>
+
+        <div class="rounded-[6px] border border-subtle bg-canvas p-3">
+          <dt class="font-mono text-[11px] uppercase tracking-wider text-secondary">
+            Sensitive fields remaining
+          </dt>
+          <dd
+            class="m-0 mt-1 font-mono text-lg font-semibold text-primary"
+            data-lab-count-remaining
+          >
+            {initialCounters.sensitiveRemaining}
+          </dd>
+        </div>
+
+        <div class="rounded-[6px] border border-subtle bg-canvas p-3">
+          <dt class="font-mono text-[11px] uppercase tracking-wider text-secondary">
+            Fields removed
+          </dt>
+          <dd class="m-0 mt-1 font-mono text-lg font-semibold text-terminal" data-lab-count-removed>
+            {initialCounters.removedCount}
+          </dd>
+        </div>
+      </dl>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <button type="button" class="btn-primary" data-lab-sanitize>
+          Simulate sanitization
+        </button>
+        <button type="button" class="btn-secondary" data-lab-reset disabled>
+          <Icons name="rotate-ccw" size={15} />
+          Reset example
+        </button>
+      </div>
+
+      <div
+        role="status"
+        aria-live="polite"
+        data-lab-completion
+        hidden
+        class="rounded-[6px] border border-terminal/50 bg-canvas p-3.5 md:p-4 flex items-start gap-2.5 transition-opacity"
+      >
+        <Icons name="check" size={16} class="text-terminal mt-0.5 shrink-0" />
+        <div class="prose-editorial">
+          <p class="m-0 text-sm font-semibold text-terminal">Simulation complete</p>
+          <p class="m-0 mt-1 text-xs md:text-sm leading-[1.6] text-primary">
+            All designated privacy-sensitive fields in this example have been removed. This does
+            not establish that an actual file would be privacy-safe.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- No-JavaScript static educational fallback -->
+  <noscript>
+    <div class="flex flex-col gap-4" data-lab-noscript-fallback>
+      <p class="m-0 text-sm leading-[1.6] text-secondary prose-editorial">
+        Digital files can embed metadata beyond their visible content. The examples below show
+        synthetic image, document, and audio fields and illustrate how removing designated fields
+        differs from guaranteeing real-file privacy.
+      </p>
+
+      {
+        LAB_SAMPLES.map((sample) => (
+          <div class="rounded-[6px] border border-subtle bg-canvas p-3.5 flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 class="text-sm font-semibold text-primary m-0">
+                {sample.label} Example — {sample.filename} ({sample.format})
+              </h3>
+            </div>
+            <p class="m-0 text-xs leading-[1.55] text-secondary prose-editorial">
+              {sample.contextNote}
+            </p>
+            <ul class="list-none p-0 m-0 flex flex-col gap-1.5 text-xs">
+              {sample.fields.map((field) => (
+                <li class="rounded-[4px] border border-subtle bg-surface p-2.5 flex flex-col gap-1">
+                  <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <span class="font-medium text-primary">{field.label}</span>
+                    <span class="font-mono text-[11px] text-secondary">
+                      {field.designatedForRemoval
+                        ? `Example: ${field.exampleValue} → Simulated: Removed`
+                        : `Example: ${field.exampleValue} (Retained)`}
+                    </span>
+                  </div>
+                  <p class="m-0 text-secondary leading-[1.5]">{field.explanation}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+
+      <p class="m-0 text-xs leading-[1.6] text-secondary prose-editorial">
+        Removing designated display fields in a synthetic example does not establish that an actual
+        file would be privacy-safe.
+      </p>
+    </div>
+  </noscript>
+
+  <!-- Concise limitation and repository reference -->
+  <div class="pt-4 border-t border-subtle flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <p class="m-0 text-xs md:text-sm text-secondary prose-editorial">
+      Explore TraceLens to learn about its implemented metadata inspection, editing and
+      privacy-analysis capabilities.
+    </p>
+    <a
+      href={safeRepoHref}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="btn-external shrink-0 self-start sm:self-center"
+    >
+      Explore TraceLens
+      <span class="sr-only"> repository on GitHub (opens in new tab)</span>
+      <Icons name="external-link" size={14} />
+    </a>
+  </div>
+</div>
+
+<style>
+  .lab-sample-option:has(input:checked) {
+    border-color: var(--color-accent-interactive);
+    background-color: var(--color-bg-surface);
+  }
+
+  .lab-field-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .lab-field-details[open] .lab-field-chevron {
+    transform: rotate(180deg);
+  }
+
+  .lab-field-chevron {
+    transition: transform var(--duration-disclosure) var(--ease-standard);
+  }
+
+  button[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lab-sample-option,
+    .lab-field-chevron,
+    [data-lab-field-row],
+    [data-lab-value],
+    [data-lab-completion] {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { LAB_SAMPLE_MAP } from '../../data/metadata-privacy-lab';
+  import {
+    createInitialLabState,
+    getLabCounters,
+    getLabSample,
+    resetLabState,
+    selectLabSample,
+    simulateLabSanitization,
+  } from '../../lib/metadata-privacy-lab';
+
+  const labRoot = document.querySelector<HTMLElement>('[data-lab-root]');
+  if (labRoot) {
+    let state = createInitialLabState('image');
+
+    const radios = Array.from(labRoot.querySelectorAll<HTMLInputElement>('[data-lab-radio]'));
+    const panels = Array.from(labRoot.querySelectorAll<HTMLElement>('[data-lab-panel]'));
+    const filenameEl = labRoot.querySelector<HTMLElement>('[data-lab-filename]');
+    const totalEl = labRoot.querySelector<HTMLElement>('[data-lab-count-total]');
+    const remainingEl = labRoot.querySelector<HTMLElement>('[data-lab-count-remaining]');
+    const removedEl = labRoot.querySelector<HTMLElement>('[data-lab-count-removed]');
+    const sanitizeBtn = labRoot.querySelector<HTMLButtonElement>('[data-lab-sanitize]');
+    const resetBtn = labRoot.querySelector<HTMLButtonElement>('[data-lab-reset]');
+    const completionEl = labRoot.querySelector<HTMLElement>('[data-lab-completion]');
+
+    function renderLab(): void {
+      const sample = getLabSample(state.selectedSampleId);
+      const counters = getLabCounters(state);
+
+      if (filenameEl) {
+        filenameEl.textContent = `${sample.filename} (${sample.format})`;
+      }
+
+      radios.forEach((radio) => {
+        radio.checked = radio.value === state.selectedSampleId;
+      });
+
+      panels.forEach((panel) => {
+        const panelId = panel.dataset.labPanel ?? '';
+        const isSelected = panelId === state.selectedSampleId && LAB_SAMPLE_MAP.has(state.selectedSampleId);
+        panel.hidden = !isSelected;
+
+        if (!isSelected) return;
+
+        const rows = panel.querySelectorAll<HTMLElement>('[data-lab-field-row]');
+        rows.forEach((row) => {
+          const designated = row.dataset.designated === 'true';
+          const originalValue = row.dataset.originalValue ?? '';
+          const valueEl = row.querySelector<HTMLElement>('[data-lab-value]');
+          const badgeEl = row.querySelector<HTMLElement>('[data-lab-badge]');
+
+          if (valueEl) {
+            valueEl.textContent = state.sanitized && designated ? 'Removed' : originalValue;
+            valueEl.classList.toggle('text-terminal', state.sanitized && designated);
+            valueEl.classList.toggle('text-secondary', !(state.sanitized && designated));
+          }
+
+          if (badgeEl) {
+            if (designated) {
+              badgeEl.textContent = state.sanitized ? 'Removed' : 'Designated for removal';
+              badgeEl.classList.toggle('text-terminal', state.sanitized);
+              badgeEl.classList.toggle('border-terminal/50', state.sanitized);
+              badgeEl.classList.toggle('text-primary', !state.sanitized);
+              badgeEl.classList.toggle('border-interactive-border/60', !state.sanitized);
+            } else {
+              badgeEl.textContent = 'Retained in example';
+            }
+          }
+        });
+      });
+
+      if (totalEl) totalEl.textContent = String(counters.totalFields);
+      if (remainingEl) remainingEl.textContent = String(counters.sensitiveRemaining);
+      if (removedEl) removedEl.textContent = String(counters.removedCount);
+
+      if (sanitizeBtn) {
+        sanitizeBtn.disabled = state.sanitized;
+      }
+      if (resetBtn) {
+        resetBtn.disabled = !state.sanitized;
+      }
+      if (completionEl) {
+        completionEl.hidden = !state.sanitized;
+      }
+    }
+
+    radios.forEach((radio) => {
+      radio.addEventListener('change', () => {
+        if (!radio.checked) return;
+        state = selectLabSample(state, radio.value);
+        renderLab();
+      });
+    });
+
+    sanitizeBtn?.addEventListener('click', () => {
+      const wasFocused = document.activeElement === sanitizeBtn;
+      state = simulateLabSanitization(state);
+      renderLab();
+      if (wasFocused && sanitizeBtn.disabled && resetBtn && !resetBtn.disabled) {
+        resetBtn.focus();
+      }
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      const wasFocused = document.activeElement === resetBtn;
+      state = resetLabState(state);
+      renderLab();
+      if (wasFocused && resetBtn.disabled && sanitizeBtn && !sanitizeBtn.disabled) {
+        sanitizeBtn.focus();
+      }
+    });
+
+    renderLab();
+  }
+</script>

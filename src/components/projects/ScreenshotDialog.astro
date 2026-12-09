@@ -1,0 +1,247 @@
+---
+import Icons from '../ui/Icons.astro';
+---
+
+<dialog
+  id="screenshot-viewer-dialog"
+  aria-labelledby="screenshot-dialog-title"
+  class="modal-dialog m-auto w-[calc(100%-1rem)] sm:w-[calc(100%-2rem)] max-w-5xl max-h-[92dvh] overflow-hidden rounded-[8px] border border-subtle bg-surface p-0 text-primary shadow-2xl"
+>
+  <div class="flex flex-col max-h-[92dvh] min-h-0 overflow-hidden">
+    <div
+      id="screenshot-dialog-header"
+      class="shrink-0 flex flex-wrap items-start justify-between gap-3 border-b border-subtle bg-canvas px-3 py-3 sm:px-5 sm:py-4"
+    >
+      <div class="min-w-0 flex-1">
+        <h2
+          id="screenshot-dialog-title"
+          class="text-base md:text-lg font-semibold text-primary m-0 break-words"
+        >
+          Application Screenshot
+        </h2>
+        <p id="screenshot-dialog-meta" class="mt-1 font-mono text-xs text-secondary m-0"></p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 max-w-full">
+        <button
+          id="screenshot-zoom-out"
+          type="button"
+          class="btn-compact"
+          aria-label="Zoom out"
+          disabled
+        >
+          <Icons name="zoom-out" size={15} />
+        </button>
+        <span
+          id="screenshot-zoom-level"
+          class="font-mono text-xs text-secondary min-w-[3.25rem] text-center"
+          aria-live="polite"
+        >
+          100%
+        </span>
+        <button
+          id="screenshot-zoom-in"
+          type="button"
+          class="btn-compact"
+          aria-label="Zoom in"
+        >
+          <Icons name="zoom-in" size={15} />
+        </button>
+        <button
+          id="screenshot-zoom-reset"
+          type="button"
+          class="btn-compact"
+          aria-label="Reset zoom"
+          disabled
+        >
+          <Icons name="rotate-ccw" size={14} />
+          Reset
+        </button>
+        <button
+          id="screenshot-dialog-close"
+          type="button"
+          class="btn-secondary shrink-0"
+        >
+          <Icons name="close" size={16} />
+          Close
+        </button>
+      </div>
+    </div>
+
+    <div
+      id="screenshot-dialog-viewport"
+      tabindex="0"
+      aria-label="Zoomable screenshot viewport"
+      class="screenshot-viewport flex-1 min-h-0 overflow-auto p-4 md:p-6 bg-surface flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus"
+    >
+      <img
+        id="screenshot-dialog-image"
+        src=""
+        alt=""
+        class="shrink-0 w-auto h-auto object-contain rounded-[6px] border border-subtle bg-canvas cursor-zoom-in"
+      />
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .screenshot-viewport {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    touch-action: pan-x pan-y;
+  }
+
+  .screenshot-viewport::-webkit-scrollbar {
+    display: none;
+  }
+</style>
+
+<script>
+  const dialog = document.getElementById('screenshot-viewer-dialog');
+  const headerEl = document.getElementById('screenshot-dialog-header');
+  const titleEl = document.getElementById('screenshot-dialog-title');
+  const metaEl = document.getElementById('screenshot-dialog-meta');
+  const viewportEl = document.getElementById('screenshot-dialog-viewport');
+  const imgEl = document.getElementById('screenshot-dialog-image');
+  const closeBtn = document.getElementById('screenshot-dialog-close');
+  const zoomInBtn = document.getElementById('screenshot-zoom-in');
+  const zoomOutBtn = document.getElementById('screenshot-zoom-out');
+  const zoomResetBtn = document.getElementById('screenshot-zoom-reset');
+  const zoomLevelEl = document.getElementById('screenshot-zoom-level');
+
+  if (
+    dialog instanceof HTMLDialogElement &&
+    headerEl instanceof HTMLElement &&
+    titleEl instanceof HTMLElement &&
+    metaEl instanceof HTMLElement &&
+    viewportEl instanceof HTMLElement &&
+    imgEl instanceof HTMLImageElement &&
+    closeBtn instanceof HTMLButtonElement &&
+    zoomInBtn instanceof HTMLButtonElement &&
+    zoomOutBtn instanceof HTMLButtonElement &&
+    zoomResetBtn instanceof HTMLButtonElement &&
+    zoomLevelEl instanceof HTMLElement
+  ) {
+    let lastTrigger: HTMLElement | null = null;
+    let previousOverflow = '';
+    let openedAt = 0;
+    const ZOOM_STEPS = [1, 1.5, 2] as const;
+    let zoomIndex = 0;
+
+    const syncFitDimensions = () => {
+      if (!dialog.open || (ZOOM_STEPS[zoomIndex] ?? 1) !== 1) return;
+      const maxDialogHeight = Math.floor(window.innerHeight * 0.92);
+      const headerHeight = headerEl.getBoundingClientRect().height;
+      const vpStyle = getComputedStyle(viewportEl);
+      const padY = (parseFloat(vpStyle.paddingTop) || 0) + (parseFloat(vpStyle.paddingBottom) || 0);
+      const padX = (parseFloat(vpStyle.paddingLeft) || 0) + (parseFloat(vpStyle.paddingRight) || 0);
+      const availableHeight = Math.max(120, Math.floor(maxDialogHeight - headerHeight - padY - 4));
+      const availableWidth = Math.max(160, Math.floor(viewportEl.clientWidth - padX - 2));
+      imgEl.style.maxHeight = `${availableHeight}px`;
+      imgEl.style.maxWidth = `${availableWidth}px`;
+      imgEl.style.width = 'auto';
+      imgEl.style.height = 'auto';
+    };
+
+    const applyZoom = (nextIndex: number) => {
+      zoomIndex = Math.max(0, Math.min(ZOOM_STEPS.length - 1, nextIndex));
+      const scale = ZOOM_STEPS[zoomIndex] ?? 1;
+      zoomLevelEl.textContent = `${Math.round(scale * 100)}%`;
+      zoomOutBtn.disabled = zoomIndex === 0;
+      zoomResetBtn.disabled = zoomIndex === 0;
+      zoomInBtn.disabled = zoomIndex === ZOOM_STEPS.length - 1;
+
+      if (scale === 1) {
+        imgEl.classList.remove('cursor-zoom-out');
+        imgEl.classList.add('cursor-zoom-in');
+        viewportEl.classList.remove('items-start', 'justify-start');
+        viewportEl.classList.add('items-center', 'justify-center');
+        syncFitDimensions();
+        viewportEl.scrollTop = 0;
+        viewportEl.scrollLeft = 0;
+      } else {
+        imgEl.classList.remove('cursor-zoom-in');
+        imgEl.classList.add('cursor-zoom-out');
+        viewportEl.classList.remove('items-center', 'justify-center');
+        viewportEl.classList.add('items-start', 'justify-start');
+        imgEl.style.maxHeight = 'none';
+        imgEl.style.maxWidth = 'none';
+        imgEl.style.width = `${Math.round(scale * 100)}%`;
+        imgEl.style.height = 'auto';
+      }
+    };
+
+    const lockBodyScroll = () => {
+      previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+    };
+
+    const unlockBodyScroll = () => {
+      document.body.style.overflow = previousOverflow;
+    };
+
+    document.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const trigger = target.closest('[data-screenshot-open]');
+      if (!(trigger instanceof HTMLElement)) return;
+      if (dialog.open) return;
+
+      const src = trigger.getAttribute('data-screenshot-src') ?? '';
+      const alt = trigger.getAttribute('data-screenshot-alt') ?? '';
+      const title = trigger.getAttribute('data-screenshot-title') ?? 'Application Screenshot';
+      const meta = trigger.getAttribute('data-screenshot-meta') ?? '';
+
+      if (!src || typeof dialog.showModal !== 'function') return;
+
+      lastTrigger = trigger;
+      titleEl.textContent = title;
+      metaEl.textContent = meta;
+      imgEl.src = src;
+      imgEl.alt = alt;
+
+      lockBodyScroll();
+      openedAt = performance.now();
+      dialog.showModal();
+      applyZoom(0);
+      closeBtn.focus();
+    });
+
+    imgEl.addEventListener('load', () => {
+      syncFitDimensions();
+    });
+
+    window.addEventListener('resize', () => {
+      syncFitDimensions();
+    });
+
+    zoomInBtn.addEventListener('click', () => applyZoom(zoomIndex + 1));
+    zoomOutBtn.addEventListener('click', () => applyZoom(zoomIndex - 1));
+    zoomResetBtn.addEventListener('click', () => applyZoom(0));
+
+    imgEl.addEventListener('dblclick', () => {
+      applyZoom(zoomIndex === 0 ? 1 : 0);
+    });
+
+    closeBtn.addEventListener('click', () => {
+      dialog.close();
+    });
+
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog && performance.now() - openedAt > 250) {
+        dialog.close();
+      }
+    });
+
+    dialog.addEventListener('close', () => {
+      unlockBodyScroll();
+      applyZoom(0);
+      imgEl.removeAttribute('src');
+      imgEl.alt = '';
+      if (lastTrigger && document.contains(lastTrigger)) {
+        lastTrigger.focus();
+      }
+      lastTrigger = null;
+    });
+  }
+</script>

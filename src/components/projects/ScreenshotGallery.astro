@@ -1,0 +1,171 @@
+---
+import { getImage, Picture } from 'astro:assets';
+import { PROJECT_ASSETS } from '../../data/asset-registry';
+import type { GalleryGroup, ProjectRecord, ProjectScreenshot } from '../../data/types';
+import Icons from '../ui/Icons.astro';
+
+interface Props {
+  readonly project: ProjectRecord;
+}
+
+const { project } = Astro.props;
+
+interface EnrichedShot {
+  readonly shot: ProjectScreenshot;
+  readonly asset: (typeof PROJECT_ASSETS)[string];
+  readonly dialogSrc: string;
+}
+
+const enrichedShots: EnrichedShot[] = await Promise.all(
+  project.screenshots.map(async (shot) => {
+    const asset = PROJECT_ASSETS[shot.assetKey];
+    if (!asset) {
+      throw new Error(`Missing asset in PROJECT_ASSETS for key "${shot.assetKey}"`);
+    }
+    const dialogOptimized = await getImage({
+      src: asset,
+      format: 'webp',
+      width: shot.width,
+    });
+    return {
+      shot,
+      asset,
+      dialogSrc: dialogOptimized.src,
+    };
+  }),
+);
+
+// Group screenshots in their canonical order
+const groupOrder: GalleryGroup[] = [];
+const grouped = new Map<GalleryGroup, EnrichedShot[]>();
+
+for (const item of enrichedShots) {
+  const group = item.shot.galleryGroup;
+  if (!grouped.has(group)) {
+    groupOrder.push(group);
+    grouped.set(group, []);
+  }
+  grouped.get(group)!.push(item);
+}
+---
+
+<div class="mt-6 flex flex-col gap-10">
+  {
+    groupOrder.map((groupName) => {
+      const items = grouped.get(groupName) ?? [];
+      const isOverviewSingle = groupName === 'Application Overview' && items.length === 1;
+
+      return (
+        <div class="flex flex-col gap-4">
+          <h3 class="text-lg font-semibold text-primary m-0">
+            {groupName}
+          </h3>
+
+          <div
+            class:list={[
+              'grid gap-6',
+              isOverviewSingle ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2',
+            ]}
+          >
+            {items.map(({ shot, asset, dialogSrc }) => (
+              <figure
+                class="m-0 bg-surface border border-subtle rounded-[8px] p-4 flex flex-col gap-3"
+                data-screenshot-id={shot.id}
+              >
+                <button
+                  type="button"
+                  class="js-screenshot-trigger group block w-full cursor-zoom-in rounded-[8px] border border-subtle bg-canvas p-1 transition-colors hover:border-interactive-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  data-screenshot-open
+                  data-screenshot-src={dialogSrc}
+                  data-screenshot-alt={shot.alt}
+                  data-screenshot-title={`${project.name} — ${groupName}`}
+                  data-screenshot-meta={shot.caption}
+                  aria-label={`View full-size ${shot.caption}`}
+                >
+                  <div class="w-full overflow-hidden rounded-[6px] flex items-center justify-center">
+                    <Picture
+                      src={asset}
+                      alt={shot.alt}
+                      width={shot.width}
+                      height={shot.height}
+                      loading={shot.loading ?? 'lazy'}
+                      formats={['avif', 'webp']}
+                      fallbackFormat="png"
+                      sizes={
+                        isOverviewSingle
+                          ? '(min-width: 1024px) 1100px, 100vw'
+                          : '(min-width: 768px) 540px, 100vw'
+                      }
+                      class="w-full h-auto object-contain"
+                    />
+                  </div>
+                </button>
+
+                <noscript>
+                  <a
+                    href={dialogSrc}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="block rounded-[8px] border border-subtle bg-canvas p-1"
+                  >
+                    <div class="w-full overflow-hidden rounded-[6px] flex items-center justify-center">
+                      <Picture
+                        src={asset}
+                        alt={shot.alt}
+                        width={shot.width}
+                        height={shot.height}
+                        loading={shot.loading ?? 'lazy'}
+                        formats={['avif', 'webp']}
+                        fallbackFormat="png"
+                        sizes={
+                          isOverviewSingle
+                            ? '(min-width: 1024px) 1100px, 100vw'
+                            : '(min-width: 768px) 540px, 100vw'
+                        }
+                        class="w-full h-auto object-contain"
+                      />
+                    </div>
+                    <span class="sr-only">View full-size {shot.caption} (opens image in new tab)</span>
+                  </a>
+                </noscript>
+
+                <figcaption class="text-xs md:text-[13px] leading-[1.55] text-secondary">
+                  {shot.caption}
+                </figcaption>
+
+                <div class="mt-auto pt-2 flex flex-wrap items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    class="btn-secondary text-xs md:text-[13px] js-screenshot-trigger"
+                    data-screenshot-open
+                    data-screenshot-src={dialogSrc}
+                    data-screenshot-alt={shot.alt}
+                    data-screenshot-title={`${project.name} — ${groupName}`}
+                    data-screenshot-meta={shot.caption}
+                  >
+                    <Icons name="zoom-in" size={15} />
+                    View Full Size
+                    <span class="sr-only"> — {shot.caption}</span>
+                  </button>
+
+                  <noscript>
+                    <a
+                      href={dialogSrc}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn-secondary text-xs md:text-[13px]"
+                    >
+                      <Icons name="zoom-in" size={15} />
+                      View Full Size
+                      <span class="sr-only"> — {shot.caption} (opens image in new tab)</span>
+                    </a>
+                  </noscript>
+                </div>
+              </figure>
+            ))}
+          </div>
+        </div>
+      );
+    })
+  }
+</div>

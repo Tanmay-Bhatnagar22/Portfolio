@@ -20,6 +20,42 @@ export const PROJECTS: readonly ProjectRecord[] = [
       'Sole and primary developer: designed modular service-oriented architecture, SQLite history integration, YAML risk engine, STRIDE threat modeling, documentation, Windows installer packaging, and 225-test suite.',
     technicalArchitecture:
       'Service-oriented Python architecture separating presentation (src/main.py Tkinter GUI, src/cli/cli.py argparse/Rich CLI) from core engines via a dependency-injected ServiceContainer (src/core/services/container.py), delegating to MetadataExtractor, RiskEngine, MetadataEditor, MetadataReporter, and MetadataDatabase (SQLite file_metadata.db) with rules.yaml.',
+    architectureLayers: [
+      {
+        layer: 'Presentation Interfaces',
+        components: ['src/main.py (Tkinter Desktop GUI)', 'src/cli/cli.py (argparse / Rich CLI)'],
+        responsibility:
+          'Exposes tabbed workspace views, Matplotlib visual charts, and phased CLI subcommands (extract, batch, analyze, sanitize, edit, report, history, analytics) without embedding business logic.',
+      },
+      {
+        layer: 'Service Container',
+        components: ['src/core/services/container.py (ServiceContainer)'],
+        responsibility:
+          'Wires dependencies across extraction, risk analysis, editing, reporting, and persistence so both GUI and CLI share identical deterministic execution paths.',
+      },
+      {
+        layer: 'Core Analysis & Sanitization Engines',
+        components: [
+          'MetadataExtractor',
+          'RiskEngine + rules.yaml',
+          'MetadataEditor',
+          'MetadataReporter',
+          'src/ai/ (TraceAi v3.0 stub)',
+        ],
+        responsibility:
+          'Parses multi-format file headers, evaluates YAML-driven privacy risk rules (0-100 scale) and forensic-support anomaly heuristics, performs field-level write-back/sanitization with .bak backups, and exports structured reports.',
+      },
+      {
+        layer: 'Local Persistence',
+        components: ['MetadataDatabase (SQLite file_metadata.db)'],
+        responsibility:
+          'Stores extracted metadata records, scan timestamps, and file paths locally for search and analytics without external network calls.',
+      },
+    ],
+    architectureDataFlow:
+      'Files enter through either the Tkinter GUI or Rich CLI, which resolve engines through ServiceContainer. MetadataExtractor parses format-specific headers (falling back to binary SHA-256/MD5 inspection), RiskEngine scores findings against rules.yaml and builds forensic-support timelines, MetadataEditor writes selective updates or .bak-backed sanitizations, MetadataReporter exports PDF/TXT/JSON/XML/CSV/Excel artifacts, and MetadataDatabase logs scan history to local SQLite.',
+    packagingAndDistribution:
+      'Distributed as Python source (pyproject.toml, Python 3.10+) and packaged for Windows desktop/CLI distribution using PyInstaller and Inno Setup (release tag v2.0.0-cli).',
     technologies: [
       'Python 3.10+',
       'Tkinter',
@@ -164,8 +200,7 @@ export const PROJECTS: readonly ProjectRecord[] = [
       },
     ],
     repositoryUrl: 'https://github.com/Tanmay-Bhatnagar22/TraceLens',
-    releaseOrDownloadUrl:
-      'https://github.com/Tanmay-Bhatnagar22/TraceLens/releases/tag/v2.0.0-cli',
+    releaseOrDownloadUrl: 'https://github.com/Tanmay-Bhatnagar22/TraceLens/releases',
     _verification: {
       sourceRef: 'README.md, pyproject.toml, LICENSE on main; /releases/latest',
       commitSha: '48cf9141746e0c10aa7fa862c229eddca43b3069',
@@ -191,6 +226,34 @@ export const PROJECTS: readonly ProjectRecord[] = [
       'Developer and maintainer: built the Java CLI tool, SHA-256 baseline/scan/watch/report engine, modular 8-package architecture, 186 test methods across 20 test classes, technical documentation, and STRIDE threat modeling.',
     technicalArchitecture:
       'Modular 8-package Java architecture under com.nexis: CLI presentation (com.nexis, com.nexis.cli with picocli), core engine (com.nexis.scanner FileScanner, com.nexis.integrity HashCalculator and ComparisonEngine, com.nexis.monitor DirectoryMonitor), and alerting/persistence (com.nexis.baseline, com.nexis.alert, com.nexis.report).',
+    architectureLayers: [
+      {
+        layer: 'CLI Presentation',
+        components: ['com.nexis', 'com.nexis.cli (picocli)'],
+        responsibility:
+          'Parses baseline, scan, watch, and report subcommands, validates target directory readability and 64-character hex hash inputs, and formats terminal output.',
+      },
+      {
+        layer: 'Scanning, Hashing & Monitoring Engine',
+        components: [
+          'com.nexis.scanner (FileScanner)',
+          'com.nexis.integrity (HashCalculator, ComparisonEngine)',
+          'com.nexis.monitor (DirectoryMonitor)',
+        ],
+        responsibility:
+          'Performs recursive regular-file discovery (LinkOption.NOFOLLOW_LINKS) for baselines/scans, computes 8 KB buffered SHA-256 digests, classifies drift (UNCHANGED, MODIFIED, NEW, DELETED), and runs top-level Java NIO WatchService monitoring.',
+      },
+      {
+        layer: 'Alerting & Persistence',
+        components: ['com.nexis.baseline', 'com.nexis.alert', 'com.nexis.report'],
+        responsibility:
+          'Serializes baselines to data/baseline.json, classifies CLI alerts (INFO, WARNING, CRITICAL, ERROR), appends pipe-delimited logs to logs/nexis.log, and generates filterable JSON event reports in data/events.json.',
+      },
+    ],
+    architectureDataFlow:
+      'During baseline and scan commands, FileScanner recursively walks regular files (with LinkOption.NOFOLLOW_LINKS) and HashCalculator streams 8 KB chunks through SHA-256 to build or compare against data/baseline.json via ComparisonEngine. In watch mode, DirectoryMonitor registers Java NIO WatchService on the top-level target directory only (non-recursive) and routes detected changes to severity-classified CLI alerts, logs/nexis.log, and data/events.json.',
+    packagingAndDistribution:
+      'Built with Apache Maven 3.9+ targeting Java 26+ (maven.compiler.release=26), shaded into a self-contained fat JAR via maven-shade-plugin 3.6.0, and packaged for Windows with Inno Setup (installer/Nexis.iss).',
     technologies: [
       'Java 26+',
       'Apache Maven 3.9+',
@@ -307,6 +370,46 @@ export const PROJECTS: readonly ProjectRecord[] = [
       'Developer and copyright holder: implemented the C++17/OpenSSL AES-256-GCM and PBKDF2-HMAC-SHA256 encryption/decryption utility, binary format, automated tests, Windows installer, and cryptographic/threat documentation.',
     technicalArchitecture:
       'Modular C++17 CLI application: interactive menu and echo-disabled password prompt (src/main.cpp), encryption and decryption orchestrators (src/encrypt.cpp, src/decrypt.cpp), OpenSSL EVP crypto wrappers (src/crypto_utils.cpp), and binary file I/O (src/file_utils.cpp) producing a 52-byte-overhead .aesora binary format (8B magic + 16B salt + 12B IV + N ciphertext + 16B GCM tag).',
+    architectureLayers: [
+      {
+        layer: 'Interactive CLI & Prompt',
+        components: ['src/main.cpp', 'Win32 Console API / Unix termios'],
+        responsibility:
+          'Presents the interactive [E]ncrypt / [D]ecrypt menu and suppresses terminal echo during password entry so secrets are not displayed or passed as shell arguments.',
+      },
+      {
+        layer: 'Operation Orchestrators',
+        components: ['src/encrypt.cpp', 'src/decrypt.cpp'],
+        responsibility:
+          'Coordinates overwrite prompts, key derivation invocation, authenticated encryption/decryption sequencing, unified authentication failure reporting, and sensitive buffer clearing.',
+      },
+      {
+        layer: 'OpenSSL EVP Cryptography',
+        components: ['src/crypto_utils.cpp (OpenSSL::Crypto)'],
+        responsibility:
+          'Wraps RAND_bytes, PKCS5_PBKDF2_HMAC (EVP_sha256), and EVP_aes_256_gcm for authenticated encryption and 128-bit GCM tag verification.',
+      },
+      {
+        layer: 'Binary File I/O',
+        components: ['src/file_utils.cpp'],
+        responsibility:
+          'Reads and writes binary .aesora payloads structured as 8-byte magic header + 16-byte salt + 12-byte IV + N-byte ciphertext + 16-byte GCM authentication tag.',
+      },
+    ],
+    architectureDataFlow:
+      'On encryption, src/main.cpp collects the file path and echo-suppressed password, src/encrypt.cpp generates a 16-byte salt and 12-byte IV via RAND_bytes, derives a 256-bit key with PBKDF2-HMAC-SHA256 (310,000 iterations), encrypts the full buffered plaintext with AES-256-GCM, and writes the 52-byte-overhead .aesora file. On decryption, src/decrypt.cpp parses the magic header, salt, IV, ciphertext, and 16-byte GCM tag, re-derives the key, and fails with a unified authentication error if the tag check does not match.',
+    packagingAndDistribution:
+      'Configured with CMake 3.12+ linking OpenSSL::Crypto (libcrypto) and CTest (AesoraTests), with Windows installer packaging via Inno Setup (installer/installer.iss; release tag Aesora-v1-0-0).',
+    cryptographicSpec: [
+      { parameter: 'Authenticated Cipher', value: 'AES-256-GCM (OpenSSL EVP_aes_256_gcm)' },
+      { parameter: 'Key Derivation', value: 'PBKDF2-HMAC-SHA256 (310,000 iterations)' },
+      { parameter: 'Salt', value: '16 bytes (RAND_bytes)' },
+      { parameter: 'IV / Nonce', value: '12 bytes (RAND_bytes)' },
+      { parameter: 'Authentication Tag', value: '16 bytes (128-bit GCM tag)' },
+      { parameter: 'File Format Overhead', value: '52 bytes (8B magic + 16B salt + 12B IV + 16B tag)' },
+    ],
+    securityAuditDisclosure:
+      'Aesora has not undergone an independent professional cryptographic security audit.',
     technologies: [
       'C++17',
       'OpenSSL libcrypto (EVP)',
@@ -321,7 +424,6 @@ export const PROJECTS: readonly ProjectRecord[] = [
       'Echo-disabled password input, unified authentication failure messaging, binary-safe file I/O with overwrite prompt, and interactive [E]/[D] menu.',
     ],
     securityConsiderations: [
-      'Has not undergone an independent cryptographic or security audit.',
       'Uses OpenSSL EVP primitives and volatile buffer clearing (clear_sensitive_data), but cleanup is not RAII-guarded across exception paths and std::string password copies use a non-volatile loop.',
       'Uses non-atomic std::ios::trunc writes and sets Unix permissions (0644 default) post-write.',
       'Filenames, file sizes, and timestamps are not hidden.',
@@ -338,7 +440,6 @@ export const PROJECTS: readonly ProjectRecord[] = [
       ],
     },
     knownLimitations: [
-      'Has not undergone an independent cryptographic or security audit.',
       'Full-file in-memory buffering results in 2x-3x file size peak RAM usage.',
       'Native-endian uint64_t magic header is not portable across endianness; unversioned header with fixed 310,000 iterations and no AAD.',
       'Console size-statistics bug reports 0 bytes plaintext size because clear_sensitive_data(plaintext) runs before printing.',
@@ -398,10 +499,10 @@ export const PROJECTS: readonly ProjectRecord[] = [
     slug: 'explainable-autism-detection',
     name: 'Explainable Autism Detection',
     isPrimaryShowcase: false,
-    statusLabel: 'v0.1.0 MVP Research Prototype (Mock Mode)',
+    statusLabel: 'v0.1.0 · Academic Research Prototype',
     license: 'Apache License 2.0',
     shortSummary:
-      'Academic research web application prototype (React 19 + FastAPI) demonstrating an explainable multimodal workflow (facial emotion and behavioural movement branches) in strict synthetic/mock-only mode (MODEL_MODE=mock).',
+      'Academic research web application prototype (React 19 + FastAPI) demonstrating an explainable multimodal workflow (facial emotion and behavioural movement branches) using simulated inference outputs.',
     overview:
       'Explainable Autism Detection is an academic research web application prototype separating UI/API engineering, upload validation, and container security boundaries from future trained model integration. Hosted execution operates strictly in mock inference mode with no clinical validation.',
     problemStatement:
@@ -412,6 +513,52 @@ export const PROJECTS: readonly ProjectRecord[] = [
       'Developer: built and deployed the React/FastAPI/Docker research web application, mock inference demo endpoints, media validation, automated tests, container hardening, and Render deployment.',
     technicalArchitecture:
       'Single-service React 19 + Vite 6 SPA served by FastAPI (backend/main.py) inside a 3-stage digest-pinned Docker container (Dockerfile, render.yaml). In APP_ENV=hosted, HostedUploadPolicyMiddleware blocks /api/predict/* (403 UPLOADS_DISABLED), while bodyless POST /api/demo/facial and POST /api/demo/behavioral (rate-limited via BoundedDemoRateLimitMiddleware) return fixed JSON fixtures; in APP_ENV=development, /api/predict/* validates uploads via Pillow/OpenCV before returning mock fixtures.',
+    architectureLayers: [
+      {
+        layer: 'Frontend SPA',
+        components: ['React 19 + Vite 6', 'Tailwind CSS v4', 'React Router 7', 'Recharts 2'],
+        responsibility:
+          'Queries GET /api/models/status to configure fail-closed UI capabilities, renders independent facial and behavioural mock demo workflows, displays illustrative Recharts visualizations, and surfaces Demo Mode and non-clinical notices.',
+      },
+      {
+        layer: 'FastAPI Gateway & Policy Middleware',
+        components: [
+          'backend/main.py (FastAPI 0.165 + Uvicorn)',
+          'HostedUploadPolicyMiddleware',
+          'BoundedDemoRateLimitMiddleware',
+        ],
+        responsibility:
+          'Serves the compiled SPA and API routes, blocks hosted /api/predict/* requests pre-multipart with HTTP 403 UPLOADS_DISABLED, enforces 1024 B bodyless demo caps, and applies an in-memory LRU rate limiter (30 requests / 60s per socket peer IP).',
+      },
+      {
+        layer: 'Mock Inference & Local Media Validation',
+        components: [
+          'MODEL_MODE=mock fixture service',
+          'Pillow 13 & OpenCV (development mode only)',
+          'GET /api/metrics',
+        ],
+        responsibility:
+          'Returns fixed JSON demo fixtures in hosted mode without executing trained models; in local development mode, validates bounded uploads (5 MiB / 16 MP image, 25 MiB / 30 s MP4) with finally-block temp cleanup.',
+      },
+      {
+        layer: 'Hardened Container Runtime',
+        components: ['3-stage digest-pinned Dockerfile', 'Non-root appuser', 'render.yaml'],
+        responsibility:
+          'Builds frontend assets, installs Python runtime dependencies with pip/setuptools stripped in the final stage, and emits CSP and security headers.',
+      },
+    ],
+    architectureDataFlow:
+      'On load, the React SPA queries GET /api/models/status (confirming MODEL_MODE=mock, uploads_allowed=false in hosted mode, and gradcam_available=false). User-triggered demo actions send bodyless POST requests to /api/demo/facial or /api/demo/behavioral through BoundedDemoRateLimitMiddleware and receive deterministic mock JSON fixtures for Recharts rendering, while any hosted POST to /api/predict/* is rejected pre-multipart by HostedUploadPolicyMiddleware.',
+    packagingAndDistribution:
+      'Packaged as a 3-stage digest-pinned Docker container (non-root appuser) and deployed via Render Blueprint (render.yaml on deployment/render branch); no GitHub Release tags are published.',
+    researchContext: {
+      summary:
+        'Implemented web application functionality (React SPA, FastAPI policy middleware, local media validation, and container hardening) is strictly separated from trained-model inference, which is not deployed.',
+      metricsNote:
+        'The Research & Performance view (/api/metrics) displays historical saved reference-notebook evaluation tables (marked source: notebook_saved_outputs, independently_verified: false) rather than live model predictions. Illustrative Recharts probability, ablation, and 16-frame attention charts are not genuine Grad-CAM or model-generated explanations.',
+      uploadPolicyNote:
+        'In hosted mode (APP_ENV=hosted), uploads to /api/predict/* are blocked pre-multipart (403 UPLOADS_DISABLED) so visitor media is never accepted or stored by the public demo.',
+    },
     technologies: [
       'React 19',
       'Vite 6',
@@ -501,9 +648,9 @@ export const PROJECTS: readonly ProjectRecord[] = [
     repositoryUrl: 'https://github.com/Tanmay-Bhatnagar22/Explainable-Autism-Detection',
     liveDemoUrl: 'https://explainable-autism-detection.onrender.com',
     prototypeDisclosure: {
-      badgeText: 'Research Prototype · Mock Inference Only',
+      badgeText: 'Academic Research Prototype',
       disclaimer:
-        'This application is an academic research prototype running strictly in mock inference mode (MODEL_MODE=mock). It does not provide clinical validation, medical diagnosis, or trained-model predictions.',
+        'The current demonstration uses simulated inference outputs. Trained-model integration and clinical validation are outside the scope of this release.',
     },
     _verification: {
       sourceRef:

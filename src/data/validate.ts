@@ -3,15 +3,20 @@ import path from 'node:path';
 import { isSafeHttpsUrl, isSafeNavigationHref } from '../lib/links';
 import { EDUCATION, EXPERIENCES, SKILL_GROUPS } from './background';
 import { CREDENTIALS } from './credentials';
+import { ENGINEERING_DECISIONS } from './engineering-decisions';
+import { LAB_SAMPLES } from './metadata-privacy-lab';
 import { ABOUT_CONTENT, PROFILE, RESUME_METADATA } from './profile';
+import { PROJECT_ARCHITECTURES } from './project-architecture';
 import { PROJECTS } from './projects';
 import type {
   AboutContent,
   CredentialEntry,
   CredentialType,
   EducationEntry,
+  EngineeringDecisionRecord,
   ExperienceEntry,
   PersonalProfile,
+  ProjectArchitecture,
   ProjectRecord,
   ProjectSlug,
   ResumeMetadata,
@@ -30,6 +35,8 @@ export interface PortfolioContentBundle {
   readonly education: readonly EducationEntry[];
   readonly projects: readonly ProjectRecord[];
   readonly credentials: readonly CredentialEntry[];
+  readonly architectures?: Readonly<Record<ProjectSlug, ProjectArchitecture>>;
+  readonly engineeringDecisions?: Readonly<Record<ProjectSlug, readonly EngineeringDecisionRecord[]>>;
 }
 
 export interface ValidationOptions {
@@ -164,6 +171,8 @@ export function getDefaultPortfolioBundle(): PortfolioContentBundle {
     education: EDUCATION,
     projects: PROJECTS,
     credentials: CREDENTIALS,
+    architectures: PROJECT_ARCHITECTURES,
+    engineeringDecisions: ENGINEERING_DECISIONS,
   };
 }
 
@@ -208,7 +217,6 @@ export function validatePortfolioContent(
 
   if (bundle.about) {
     assertNonEmpty(bundle.about.headline, 'about.headline', errors);
-    assertNonEmpty(bundle.about.philosophyNote, 'about.philosophyNote', errors);
     if (bundle.about.expandedParagraphs.length === 0) {
       errors.push('about.expandedParagraphs must contain at least one paragraph.');
     } else {
@@ -480,7 +488,11 @@ export function validatePortfolioContent(
 
   const aesora = bundle.projects.find((project) => project.slug === 'aesora');
   if (aesora) {
-    const aesoraText = [...aesora.securityConsiderations, ...aesora.knownLimitations].join(' ');
+    const aesoraText = [
+      aesora.securityAuditDisclosure ?? '',
+      ...aesora.securityConsiderations,
+      ...aesora.knownLimitations,
+    ].join(' ');
     if (!/not undergone an independent/i.test(aesoraText)) {
       errors.push('Project "aesora" must explicitly disclose that it has not undergone an independent security audit.');
     }
@@ -493,18 +505,96 @@ export function validatePortfolioContent(
     } else {
       assertNonEmpty(ead.prototypeDisclosure.badgeText, 'ead.prototypeDisclosure.badgeText', errors);
       assertNonEmpty(ead.prototypeDisclosure.disclaimer, 'ead.prototypeDisclosure.disclaimer', errors);
-      if (!/research prototype/i.test(ead.prototypeDisclosure.badgeText) || !/mock inference/i.test(ead.prototypeDisclosure.badgeText)) {
-        errors.push('EAD prototypeDisclosure.badgeText must state both Research Prototype and Mock Inference.');
+      if (!/research prototype/i.test(ead.prototypeDisclosure.badgeText)) {
+        errors.push('EAD prototypeDisclosure.badgeText must state Research Prototype.');
       }
-      if (!/mock/i.test(ead.prototypeDisclosure.disclaimer) || !/clinical/i.test(ead.prototypeDisclosure.disclaimer)) {
-        errors.push('EAD prototypeDisclosure.disclaimer must disclose mock inference and lack of clinical validation.');
+      if (
+        !/(simulated|mock)/i.test(ead.prototypeDisclosure.disclaimer) ||
+        !/clinical/i.test(ead.prototypeDisclosure.disclaimer)
+      ) {
+        errors.push('EAD prototypeDisclosure.disclaimer must disclose simulated/mock inference and lack of clinical validation.');
+      }
+    }
+  }
+
+  const architectures = bundle.architectures ?? PROJECT_ARCHITECTURES;
+  const engineeringDecisions = bundle.engineeringDecisions ?? ENGINEERING_DECISIONS;
+  const seenDecisionIds = new Set<string>();
+
+  for (const project of bundle.projects) {
+    const arch = architectures[project.slug];
+    if (!arch) {
+      errors.push(`Project "${project.slug}" is missing an interactive architecture definition.`);
+    } else {
+      assertNonEmpty(arch.overviewNote, `architectures[${project.slug}].overviewNote`, errors);
+      assertNonEmpty(arch.flowSummary, `architectures[${project.slug}].flowSummary`, errors);
+      if (arch.nodes.length === 0) {
+        errors.push(`Architecture for "${project.slug}" must define at least one node.`);
+      }
+      const nodeIds = new Set<string>();
+      for (const node of arch.nodes) {
+        if (!SAFE_ID_PATTERN.test(node.id)) {
+          errors.push(`Architecture node id "${node.id}" in "${project.slug}" must be kebab-case.`);
+        }
+        if (nodeIds.has(node.id)) {
+          errors.push(`Duplicate architecture node id "${node.id}" in "${project.slug}".`);
+        }
+        nodeIds.add(node.id);
+        assertNonEmpty(node.name, `architectures[${project.slug}].nodes[${node.id}].name`, errors);
+        assertNonEmpty(node.role, `architectures[${project.slug}].nodes[${node.id}].role`, errors);
+        assertNonEmpty(node.group, `architectures[${project.slug}].nodes[${node.id}].group`, errors);
+        assertNonEmpty(node.summary, `architectures[${project.slug}].nodes[${node.id}].summary`, errors);
+        if (node.responsibilities.length === 0) {
+          errors.push(`Architecture node "${node.id}" in "${project.slug}" must list responsibilities.`);
+        }
+      }
+      for (const node of arch.nodes) {
+        for (const conn of node.connections) {
+          if (!nodeIds.has(conn.targetId)) {
+            errors.push(
+              `Architecture node "${node.id}" in "${project.slug}" references unknown targetId "${conn.targetId}".`,
+            );
+          }
+          assertNonEmpty(conn.label, `architectures[${project.slug}].nodes[${node.id}].connections.label`, errors);
+        }
+      }
+    }
+
+    const decisions = engineeringDecisions[project.slug];
+    if (!decisions || decisions.length === 0) {
+      errors.push(`Project "${project.slug}" must define at least one engineering decision record.`);
+    } else {
+      for (const decision of decisions) {
+        assertNonEmpty(decision.id, `engineeringDecisions[${project.slug}].id`, errors);
+        if (seenDecisionIds.has(decision.id)) {
+          errors.push(`Duplicate engineering decision id "${decision.id}".`);
+        }
+        seenDecisionIds.add(decision.id);
+        if (decision.projectSlug !== project.slug) {
+          errors.push(
+            `Engineering decision "${decision.id}" has mismatched projectSlug "${decision.projectSlug}" (expected "${project.slug}").`,
+          );
+        }
+        assertNonEmpty(decision.title, `engineeringDecisions[${decision.id}].title`, errors);
+        assertNonEmpty(decision.choice, `engineeringDecisions[${decision.id}].choice`, errors);
+        assertNonEmpty(decision.context, `engineeringDecisions[${decision.id}].context`, errors);
+        assertNonEmpty(decision.rationale, `engineeringDecisions[${decision.id}].rationale`, errors);
+        if (decision.consequences.length === 0) {
+          errors.push(`Engineering decision "${decision.id}" must list consequences.`);
+        }
+        if (decision.tradeOffs.length === 0) {
+          errors.push(`Engineering decision "${decision.id}" must list tradeOffs.`);
+        }
+        if (decision.sourceUrl !== undefined && !isSafeHttpsUrl(decision.sourceUrl)) {
+          errors.push(`Engineering decision "${decision.id}" sourceUrl must be a safe HTTPS URL.`);
+        }
       }
     }
   }
 
   // 4. Credentials Validation
-  if (bundle.credentials.length !== 9) {
-    errors.push(`Expected exactly 9 credentials, found ${bundle.credentials.length}.`);
+  if (bundle.credentials.length !== 6) {
+    errors.push(`Expected exactly 6 credentials, found ${bundle.credentials.length}.`);
   }
   const seenCredentialIds = new Set<string>();
   for (const cred of bundle.credentials) {
@@ -599,6 +689,9 @@ export function validatePortfolioContent(
       education: bundle.education,
       projects: bundle.projects.map(toPublicProjectRecord),
       credentials: bundle.credentials,
+      architectures,
+      engineeringDecisions,
+      labSamples: LAB_SAMPLES,
     },
     'content',
     publicStrings,

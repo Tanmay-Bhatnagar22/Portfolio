@@ -16,7 +16,8 @@ describe('terminal parser, allowlist, and execution', () => {
     expect(serialized).not.toContain('screenshotsApproved');
     expect(serialized).not.toContain('commitSha');
     expect(payload.projects).toHaveLength(4);
-    expect(payload.credentials).toHaveLength(9);
+    expect(payload.credentials).toHaveLength(6);
+    expect(serialized).not.toMatch(/\bnptel\b/i);
   });
 
   it('strips ASCII control characters and enforces 128-char input limit', () => {
@@ -84,8 +85,15 @@ describe('terminal parser, allowlist, and execution', () => {
       cwd: '~',
       history: [],
     });
-    expect(openProj.navigation?.href).toBe('/projects#tracelens');
+    expect(openProj.navigation?.href).toBe('/projects/tracelens');
     expect(openProj.navigation?.external).toBe(false);
+
+    const catProj = executeTerminalCommand('cat projects/nexis', payload, {
+      cwd: '~',
+      history: [],
+    });
+    expect(catProj.handled).toBe(true);
+    expect(catProj.lines.some((l) => l.link?.href === '/projects/nexis')).toBe(true);
   });
 
   it('rejects unknown commands, prototype keys, and traversal paths safely', () => {

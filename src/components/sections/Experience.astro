@@ -1,5 +1,6 @@
 ---
 import { EXPERIENCES } from '../../data/background';
+import Icons from '../ui/Icons.astro';
 ---
 
 <section
@@ -8,19 +9,22 @@ import { EXPERIENCES } from '../../data/background';
   class="container-editorial section-spacing border-t border-subtle"
 >
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
-    <div class="lg:col-span-4 space-y-2">
+    <div class="lg:col-span-4">
       <h2
         id="experience-heading"
         class="text-[24px] md:text-[30px] font-semibold leading-[1.25] tracking-[-0.015em] text-primary m-0"
       >
         Experience
       </h2>
-      <a
-        href="/experience"
-        class="btn-secondary"
-      >
-        Full Experience Details &rarr;
-      </a>
+      <div class="mt-5">
+        <a
+          href="/experience"
+          class="btn-secondary"
+        >
+          Full Experience Details
+          <Icons name="arrow-right" size={16} />
+        </a>
+      </div>
     </div>
 
     <div class="lg:col-span-8 space-y-8">
@@ -43,11 +47,12 @@ import { EXPERIENCES } from '../../data/background';
                 <li>{item}</li>
               ))}
             </ul>
-            <div class="pt-1">
+            <div class="!mt-5 pt-0.5">
               <a
                 href="/credentials#servicenow-virtual-internship"
                 class="btn-secondary"
               >
+                <Icons name="eye" size={16} />
                 View Internship Certificate
               </a>
             </div>

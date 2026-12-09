@@ -1,6 +1,7 @@
 ---
 import { RESUME_METADATA } from '../../data/profile';
 import { assertSafeHref } from '../../lib/links';
+import Icons from '../ui/Icons.astro';
 
 export interface NavItem {
   readonly label: string;
@@ -27,22 +28,9 @@ const resumeHref = resumeAvailable
     aria-expanded="false"
     aria-controls="mobile-nav-drawer"
     aria-label="Open navigation menu"
-    class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-[6px] border border-interactive-border text-primary hover:border-primary"
+    class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-[12px] border border-interactive-border text-primary hover:border-primary"
   >
-    <svg
-      aria-hidden="true"
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-    >
-      <line x1="4" y1="7" x2="20" y2="7" />
-      <line x1="4" y1="12" x2="20" y2="12" />
-      <line x1="4" y1="17" x2="20" y2="17" />
-    </svg>
+    <Icons name="menu" size={20} />
   </button>
 </div>
 
@@ -50,7 +38,7 @@ const resumeHref = resumeAvailable
   id="mobile-nav-drawer"
   aria-label="Mobile primary navigation"
   hidden
-  class="lg:hidden absolute left-0 right-0 top-14 md:top-16 bg-surface border-b border-subtle z-50"
+  class="mobile-nav-panel lg:hidden absolute left-0 right-0 top-14 md:top-16 bg-surface border-b border-subtle z-50"
 >
   <div class="container-editorial py-3 flex flex-col gap-2">
     {
@@ -74,7 +62,7 @@ const resumeHref = resumeAvailable
           <span
             aria-disabled="true"
             title="Public resume PDF pending P3-T08 verification"
-            class="inline-flex items-center justify-center w-full min-h-[44px] px-3 rounded-[6px] border border-subtle font-mono text-[13px] text-secondary"
+            class="inline-flex items-center justify-center w-full min-h-[44px] px-3 rounded-[12px] border border-subtle font-mono text-[13px] text-secondary"
           >
             Resume (Pending Verification)
           </span>
@@ -90,6 +78,7 @@ const resumeHref = resumeAvailable
 
   if (trigger instanceof HTMLButtonElement && drawer instanceof HTMLElement) {
     const closeDrawer = (restoreFocus: boolean) => {
+      drawer.classList.remove('is-open');
       drawer.hidden = true;
       trigger.setAttribute('aria-expanded', 'false');
       trigger.setAttribute('aria-label', 'Open navigation menu');
@@ -100,6 +89,9 @@ const resumeHref = resumeAvailable
 
     const openDrawer = () => {
       drawer.hidden = false;
+      requestAnimationFrame(() => {
+        drawer.classList.add('is-open');
+      });
       trigger.setAttribute('aria-expanded', 'true');
       trigger.setAttribute('aria-label', 'Close navigation menu');
     };

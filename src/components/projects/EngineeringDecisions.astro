@@ -1,0 +1,165 @@
+---
+import type { EngineeringDecisionRecord } from '../../data/types';
+import { assertSafeHref } from '../../lib/links';
+import Icons from '../ui/Icons.astro';
+
+interface Props {
+  readonly projectName: string;
+  readonly decisions: readonly EngineeringDecisionRecord[];
+}
+
+const { projectName, decisions } = Astro.props;
+---
+
+<div
+  class="mt-5 flex flex-col gap-3"
+  aria-label={`${projectName} engineering decision records`}
+  data-decisions-list
+>
+  {
+    decisions.map((decision, index) => {
+      const safeSourceUrl = decision.sourceUrl
+        ? assertSafeHref(decision.sourceUrl, `EngineeringDecision.${decision.id}.source`)
+        : null;
+      const classificationLabel =
+        decision.classification === 'documented-decision'
+          ? 'Documented Choice'
+          : 'Implementation Analysis';
+
+      return (
+        <details
+          id={`decision-${decision.id.toLowerCase()}`}
+          open={index === 0}
+          class="decision-details scroll-mt-24 rounded-[8px] border border-subtle bg-surface transition-colors"
+        >
+          <summary class="decision-summary list-none cursor-pointer select-none px-4 py-3.5 md:px-5 min-h-[44px] flex items-start justify-between gap-3 rounded-[8px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+            <div class="min-w-0 flex flex-col gap-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-mono text-xs text-terminal">{decision.id}</span>
+                <span class="font-mono text-[11px] text-secondary">· {classificationLabel}</span>
+              </div>
+              <h3 class="text-base md:text-[17px] font-semibold text-primary m-0 leading-snug break-words">
+                {decision.title}
+              </h3>
+              <p class="m-0 text-sm text-secondary leading-[1.55] prose-editorial">
+                {decision.choice}
+              </p>
+            </div>
+            <span
+              class="decision-chevron shrink-0 mt-1 text-secondary transition-transform"
+              aria-hidden="true"
+            >
+              <Icons name="chevron-down" size={16} />
+            </span>
+          </summary>
+
+          <div class="px-4 pb-4 pt-3 md:px-5 md:pb-5 border-t border-subtle flex flex-col gap-3.5 prose-editorial">
+            <div>
+              <h4 class="font-mono text-xs uppercase tracking-wider text-secondary m-0 mb-1">
+                Technical Context
+              </h4>
+              <p class="m-0 text-sm leading-[1.6] text-secondary">{decision.context}</p>
+            </div>
+
+            <div>
+              <h4 class="font-mono text-xs uppercase tracking-wider text-secondary m-0 mb-1">
+                {decision.classification === 'documented-decision'
+                  ? 'Documented Rationale'
+                  : 'Architectural Analysis'}
+              </h4>
+              <p class="m-0 text-sm leading-[1.6] text-primary">{decision.rationale}</p>
+            </div>
+
+            {
+              decision.alternatives && decision.alternatives.length > 0 && (
+                <div>
+                  <h4 class="font-mono text-xs uppercase tracking-wider text-secondary m-0 mb-1">
+                    Alternative Approaches
+                  </h4>
+                  <ul class="m-0 pl-5 flex flex-col gap-1 text-sm leading-[1.6] text-secondary">
+                    {decision.alternatives.map((alt) => (
+                      <li>{alt}</li>
+                    ))}
+                  </ul>
+                </div>
+              )
+            }
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="rounded-[6px] border border-subtle bg-canvas p-3">
+                <h4 class="font-mono text-[11px] uppercase tracking-wider text-secondary m-0 mb-1.5">
+                  Consequences &amp; Benefits
+                </h4>
+                <ul class="m-0 pl-4 flex flex-col gap-1 text-xs md:text-[13px] leading-[1.55] text-primary">
+                  {decision.consequences.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div class="rounded-[6px] border border-subtle bg-canvas p-3">
+                <h4 class="font-mono text-[11px] uppercase tracking-wider text-secondary m-0 mb-1.5">
+                  Trade-offs &amp; Limitations
+                </h4>
+                <ul class="m-0 pl-4 flex flex-col gap-1 text-xs md:text-[13px] leading-[1.55] text-secondary">
+                  {decision.tradeOffs.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            {
+              decision.sourceRef && (
+                <div class="pt-1 flex flex-wrap items-center gap-2 text-xs text-secondary font-mono">
+                  <span>Source: {decision.sourceRef}</span>
+                  {safeSourceUrl && (
+                    <a
+                      href={safeSourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-flex items-center gap-1 text-interactive underline decoration-interactive/60 underline-offset-2 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus rounded-[4px]"
+                    >
+                      Repository
+                      <span class="sr-only">
+                        {' '}
+                        source reference for {decision.id} (opens in new tab)
+                      </span>
+                      <Icons name="external-link" size={12} />
+                    </a>
+                  )}
+                </div>
+              )
+            }
+          </div>
+        </details>
+      );
+    })
+  }
+</div>
+
+<style>
+  .decision-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .decision-details[open] {
+    border-color: var(--color-border-interactive);
+  }
+
+  .decision-details[open] .decision-chevron {
+    transform: rotate(180deg);
+    color: var(--color-accent-interactive);
+  }
+
+  .decision-chevron {
+    transition: transform var(--duration-disclosure) var(--ease-standard), color var(--duration-hover) var(--ease-standard);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .decision-chevron,
+    .decision-details {
+      transition: none;
+    }
+  }
+</style>

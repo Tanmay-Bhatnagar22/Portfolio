@@ -1,6 +1,7 @@
 ---
 import { RESUME_METADATA } from '../../data/profile';
 import { assertSafeHref } from '../../lib/links';
+import Icons from '../ui/Icons.astro';
 
 const resumeAvailable =
   RESUME_METADATA.sanitizedVerified && RESUME_METADATA.publicationApproved;
@@ -44,6 +45,7 @@ const resumeHref = resumeAvailable
       resumeAvailable && resumeHref ? (
         <>
           <a href={resumeHref} class="btn-primary">
+            <Icons name="eye" size={16} />
             View Resume (PDF)
           </a>
           <a
@@ -51,6 +53,7 @@ const resumeHref = resumeAvailable
             download={RESUME_METADATA.filename}
             class="btn-secondary"
           >
+            <Icons name="download" size={16} />
             Download Resume (PDF)
           </a>
         </>

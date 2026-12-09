@@ -1,0 +1,473 @@
+---
+import ArchitectureDiagram from '../../components/projects/ArchitectureDiagram.astro';
+import CaseStudyHeader from '../../components/projects/CaseStudyHeader.astro';
+import CaseStudyMeta from '../../components/projects/CaseStudyMeta.astro';
+import CaseStudyNavigation from '../../components/projects/CaseStudyNavigation.astro';
+import EngineeringDecisions from '../../components/projects/EngineeringDecisions.astro';
+import MetadataPrivacyLab from '../../components/projects/MetadataPrivacyLab.astro';
+import ProjectNavigation from '../../components/projects/ProjectNavigation.astro';
+import ScreenshotDialog from '../../components/projects/ScreenshotDialog.astro';
+import ScreenshotGallery from '../../components/projects/ScreenshotGallery.astro';
+import ActionLink from '../../components/ui/ActionLink.astro';
+import Icons from '../../components/ui/Icons.astro';
+import { ENGINEERING_DECISIONS } from '../../data/engineering-decisions';
+import { getCaseStudySections } from '../../data/case-study-sections';
+import { PROFILE } from '../../data/profile';
+import { PROJECT_ARCHITECTURES } from '../../data/project-architecture';
+import { PROJECTS } from '../../data/projects';
+import type { ProjectRecord } from '../../data/types';
+import { assertValidPortfolioContent } from '../../data/validate';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { assertSafeHref } from '../../lib/links';
+
+export function getStaticPaths() {
+  assertValidPortfolioContent({ mode: 'development' });
+
+  return PROJECTS.map((project, index) => ({
+    params: { slug: project.slug },
+    props: {
+      project,
+      prevProject: index > 0 ? PROJECTS[index - 1] : undefined,
+      nextProject: index < PROJECTS.length - 1 ? PROJECTS[index + 1] : undefined,
+    },
+  }));
+}
+
+interface Props {
+  readonly project: ProjectRecord;
+  readonly prevProject?: ProjectRecord;
+  readonly nextProject?: ProjectRecord;
+}
+
+const { project, prevProject, nextProject } = Astro.props;
+const architecture = PROJECT_ARCHITECTURES[project.slug];
+const decisions = ENGINEERING_DECISIONS[project.slug] ?? [];
+const sectionLinks = getCaseStudySections(project);
+
+const repoHref = assertSafeHref(project.repositoryUrl, `CaseStudy.${project.slug}.repo`);
+const releaseHref = project.releaseOrDownloadUrl
+  ? assertSafeHref(project.releaseOrDownloadUrl, `CaseStudy.${project.slug}.release`)
+  : null;
+const demoHref = project.liveDemoUrl
+  ? assertSafeHref(project.liveDemoUrl, `CaseStudy.${project.slug}.demo`)
+  : null;
+---
+
+<BaseLayout
+  title={`${project.name} Case Study — ${PROFILE.name}`}
+  description={project.shortSummary}
+  currentPath={`/projects/${project.slug}`}
+>
+  <noscript>
+    <style>
+      .js-screenshot-trigger,
+      .js-lab-interactive,
+      .js-arch-interactive {
+        display: none !important;
+      }
+    </style>
+  </noscript>
+
+  <article
+    aria-labelledby="case-study-heading"
+    class="container-editorial section-spacing"
+  >
+    <CaseStudyHeader project={project} />
+
+    <div class="mt-6">
+      <CaseStudyMeta project={project} />
+    </div>
+
+    <div class="mt-8 xl:grid xl:grid-cols-[200px_minmax(0,1fr)] xl:gap-10 xl:items-start">
+      <div class="mb-8 xl:mb-0 xl:sticky xl:top-24">
+        <CaseStudyNavigation sections={sectionLinks} />
+      </div>
+
+      <div class="flex flex-col gap-10 min-w-0">
+        <section id="overview" aria-labelledby="overview-heading" class="scroll-mt-24">
+          <h2
+            id="overview-heading"
+            class="text-[22px] md:text-[26px] font-semibold leading-[1.25] tracking-[-0.015em] text-primary m-0"
+          >
+            Overview &amp; Purpose
+          </h2>
+
+          <p class="mt-4 text-base md:text-[17px] leading-[1.65] text-primary prose-editorial">
+            {project.overview}
+          </p>
+
+          <div class="mt-6 flex flex-col gap-5">
+            <div>
+              <h3 class="text-lg font-semibold text-primary m-0">Problem Statement</h3>
+              <p class="mt-2 mb-0 text-base leading-[1.65] text-secondary prose-editorial">
+                {project.problemStatement}
+              </p>
+            </div>
+
+            <div>
+              <h3 class="text-lg font-semibold text-primary m-0">Purpose &amp; Motivation</h3>
+              <p class="mt-2 mb-0 text-base leading-[1.65] text-secondary prose-editorial">
+                {project.purposeAndMotivation}
+              </p>
+            </div>
+
+            <div>
+              <h3 class="text-lg font-semibold text-primary m-0">
+                Owner Contribution &amp; Responsibilities
+              </h3>
+              <p class="mt-2 mb-0 text-base leading-[1.65] text-secondary prose-editorial">
+                {project.ownerRole}
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section
+          id="architecture"
+          aria-labelledby="architecture-heading"
+          class="scroll-mt-24 pt-8 border-t border-subtle"
+        >
+          <h2
+            id="architecture-heading"
+            class="text-[22px] md:text-[26px] font-semibold leading-[1.25] tracking-[-0.015em] text-primary m-0"
+          >
+            Technical Architecture
+          </h2>
+
+          <p class="mt-4 mb-0 text-base md:text-[17px] leading-[1.65] text-secondary prose-editorial">
+            {project.technicalArchitecture}
+          </p>
+
+          {
+            architecture && (
+              <ArchitectureDiagram
+                projectName={project.name}
+                architecture={architecture}
+              />
+            )
+          }
+
+          {
+            project.packagingAndDistribution && (
+              <div class="mt-5">
+                <h3 class="text-lg font-semibold text-primary m-0">
+                  Build &amp; Packaging
+                </h3>
+                <p class="mt-2 mb-0 text-base leading-[1.65] text-secondary prose-editorial">
+                  {project.packagingAndDistribution}
+                </p>
+              </div>
+            )
+          }
+        </section>
+
+        <section
+          id="functionality"
+          aria-labelledby="functionality-heading"
+          class="scroll-mt-24 pt-8 border-t border-subtle"
+        >
+          <h2
+            id="functionality-heading"
+            class="text-[22px] md:text-[26px] font-semibold leading-[1.25] tracking-[-0.015em] text-primary m-0"
+          >
+            Core Functionality
+          </h2>
+
+          <ul class="mt-4 m-0 pl-5 flex flex-col gap-2.5 text-base leading-[1.65] text-secondary prose-editorial">
+            {project.coreFunctionality.map((item) => <li>{item}</li>)}
+          </ul>
+
+          {
+            project.researchContext && (
+              <div class="mt-6 rounded-[8px] border border-subtle bg-surface p-4 md:p-5 prose-editorial">
+                <h3 class="text-base font-semibold text-primary m-0">
+                  Implemented Prototype vs. Research Scope
+                </h3>
+                <p class="mt-2 mb-0 text-sm leading-[1.65] text-secondary">
+                  {project.researchContext.summary}
+                </p>
+                <p class="mt-2.5 mb-0 text-sm leading-[1.65] text-secondary">
+                  {project.researchContext.metricsNote}
+                </p>
+                <p class="mt-2.5 mb-0 text-sm leading-[1.65] text-secondary">
+                  {project.researchContext.uploadPolicyNote}
+                </p>
+              </div>
+            )
+          }
+        </section>
+
+        {
+          decisions.length > 0 && (
+            <section
+              id="decisions"
+              aria-labelledby="decisions-heading"
+              class="scroll-mt-24 pt-8 border-t border-subtle"
+            >
+              <h2
+                id="decisions-heading"
+                class="text-[22px] md:text-[26px] font-semibold leading-[1.25] tracking-[-0.015em] text-primary m-0"
+              >
+                Engineering Decisions
+              </h2>
+              <p class="mt-2 mb-0 text-sm md:text-base text-secondary prose-editorial">
+                Key architectural choices, documented rationale, and technical trade-offs derived
+                from the {project.name} implementation and repository documentation.
+              </p>
+
+              <EngineeringDecisions projectName={project.name} decisions={decisions} />
+            </section>
+          )
+        }
+
+        {
+          project.slug === 'tracelens' && (
+            <section
+              id="metadata-privacy-lab"
+              aria-labelledby="lab-heading"
+              class="scroll-mt-24 pt-8 border-t border-subtle"
+            >
+              <h2
+                id="lab-heading"
+                class="text-[22px] md:text-[26px] font-semibold leading-[1.25] tracking-[-0.015em] text-primary m-0"
+              >
+                Metadata Privacy Lab
+              </h2>
+              <p class="mt-2 mb-0 text-sm md:text-base text-secondary prose-editorial">
+                Discover what digital files can reveal beyond their visible contents.
+              </p>
+
+              <MetadataPrivacyLab repositoryUrl={project.repositoryUrl} />
+            </section>
+          )
+        }
+      </div>
+    </div>
+
+    <div class="mt-10 flex flex-col gap-10">
+      <section
+        id="screenshots"
+        aria-labelledby="screenshots-heading"
+        class="scroll-mt-24 pt-8 border-t border-subtle"
+      >
+        <h2
+          id="screenshots-heading"
+          class="text-[22px] md:text-[26px] font-semibold leading-[1.25] tracking-[-0.015em] text-primary m-0"
+        >
+          Application Screenshots
+        </h2>
+        <p class="mt-2 mb-0 text-sm md:text-base text-secondary prose-editorial">
+          Approved sanitized captures from the actual application. Click any screenshot or select
+          View Full Size to inspect and zoom full-resolution interface and terminal output.
+        </p>
+
+        <ScreenshotGallery project={project} />
+      </section>
+
+      <section
+        id="explore"
+        aria-labelledby="explore-heading"
+        class="scroll-mt-24 pt-6 border-t border-subtle"
+      >
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div class="prose-editorial">
+            <h2
+              id="explore-heading"
+              class="text-lg md:text-xl font-semibold text-primary m-0"
+            >
+              Explore the project further
+            </h2>
+            <p class="mt-1.5 mb-0 text-sm md:text-base text-secondary">
+              Visit the repository for the source code, documentation, and usage instructions.
+              {
+                demoHref && (
+                  <>
+                    {' '}
+                    The linked research demo displays simulated outputs only.
+                  </>
+                )
+              }
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <ActionLink
+              href={repoHref}
+              variant="primary"
+              external
+              context={`ExploreFurther.${project.slug}.repo`}
+            >
+              <Icons name="github" size={16} />
+              View Repository<span class="sr-only"> — {project.name}</span>
+            </ActionLink>
+            {
+              releaseHref && (
+                <ActionLink
+                  href={releaseHref}
+                  variant="external"
+                  external
+                  context={`ExploreFurther.${project.slug}.release`}
+                >
+                  {project.slug === 'tracelens' ? 'View Releases' : 'View Release'}
+                  <span class="sr-only"> — {project.name}</span>
+                  <Icons name="external-link" size={15} />
+                </ActionLink>
+              )
+            }
+            {
+              demoHref && (
+                <ActionLink
+                  href={demoHref}
+                  variant="external"
+                  external
+                  context={`ExploreFurther.${project.slug}.demo`}
+                >
+                  View Research Demo
+                  <span class="sr-only"> — {project.name} (simulated outputs only)</span>
+                  <Icons name="external-link" size={15} />
+                </ActionLink>
+              )
+            }
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="stack"
+        aria-labelledby="stack-heading"
+        class="scroll-mt-24 pt-8 border-t border-subtle"
+      >
+        <h2
+          id="stack-heading"
+          class="text-[22px] md:text-[26px] font-semibold leading-[1.25] tracking-[-0.015em] text-primary m-0"
+        >
+          Technology Stack
+        </h2>
+
+        <ul
+          aria-label={`${project.name} full technology stack`}
+          class="mt-4 flex flex-wrap gap-2 list-none p-0 m-0"
+        >
+          {
+            project.technologies.map((tech) => (
+              <li class="font-mono text-xs md:text-[13px] px-3 py-1.5 rounded-[6px] border border-subtle bg-surface text-primary">
+                {tech}
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section
+        id="security"
+        aria-labelledby="security-heading"
+        class="scroll-mt-24 pt-8 border-t border-subtle"
+      >
+        <h2
+          id="security-heading"
+          class="text-[22px] md:text-[26px] font-semibold leading-[1.25] tracking-[-0.015em] text-primary m-0"
+        >
+          Security &amp; Privacy Considerations
+        </h2>
+
+        {
+          project.securityAuditDisclosure && (
+            <div
+              role="note"
+              aria-label="Audit status"
+              class="mt-4 rounded-[8px] border border-subtle bg-surface p-4 max-w-[68ch]"
+            >
+              <p class="m-0 inline-flex items-center gap-1.5 font-mono text-xs text-secondary">
+                <Icons name="info" size={14} class="text-interactive" />
+                Audit status
+              </p>
+              <p class="mt-1.5 mb-0 text-sm md:text-base leading-[1.6] text-primary">
+                {project.securityAuditDisclosure}
+              </p>
+            </div>
+          )
+        }
+
+        {
+          project.cryptographicSpec && project.cryptographicSpec.length > 0 && (
+            <div class="mt-5 rounded-[8px] border border-subtle bg-surface p-4 md:p-5 max-w-[68ch]">
+              <h3 class="text-base font-semibold text-primary m-0">
+                Recorded Cryptographic Parameters
+              </h3>
+              <dl class="mt-3 m-0 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                {project.cryptographicSpec.map((item) => (
+                  <div class="rounded-[6px] border border-subtle bg-canvas p-3">
+                    <dt class="font-mono text-xs text-secondary">{item.parameter}</dt>
+                    <dd class="m-0 mt-1 font-mono text-xs text-primary break-words">
+                      {item.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )
+        }
+
+        <ul class="mt-4 m-0 pl-5 flex flex-col gap-2.5 text-base leading-[1.65] text-secondary prose-editorial">
+          {project.securityConsiderations.map((item) => <li>{item}</li>)}
+        </ul>
+      </section>
+
+      <section
+        id="testing"
+        aria-labelledby="testing-heading"
+        class="scroll-mt-24 pt-8 border-t border-subtle"
+      >
+        <h2
+          id="testing-heading"
+          class="text-[22px] md:text-[26px] font-semibold leading-[1.25] tracking-[-0.015em] text-primary m-0"
+        >
+          Testing &amp; Validation Evidence
+        </h2>
+
+        <div class="mt-4 rounded-[8px] border border-subtle bg-surface p-4 md:p-5 prose-editorial">
+          <p class="font-mono text-xs text-secondary m-0">
+            Historical Repository Evidence (Not Newly Executed)
+          </p>
+          <p class="mt-2 mb-0 text-base leading-[1.65] text-primary">
+            {project.testingEvidence.historicalSummary}
+          </p>
+          <p class="mt-2 mb-0 text-sm leading-[1.65] text-secondary">
+            {project.testingEvidence.sourceNote}
+          </p>
+          {
+            project.testingEvidence.gaps && project.testingEvidence.gaps.length > 0 && (
+              <div class="mt-4 pt-3 border-t border-subtle">
+                <h3 class="text-sm font-semibold text-primary m-0">Documented Testing Gaps</h3>
+                <ul class="mt-2 mb-0 pl-5 flex flex-col gap-1.5 text-sm leading-[1.6] text-secondary">
+                  {project.testingEvidence.gaps.map((gap) => <li>{gap}</li>)}
+                </ul>
+              </div>
+            )
+          }
+        </div>
+      </section>
+
+      <section
+        id="limitations"
+        aria-labelledby="limitations-heading"
+        class="scroll-mt-24 pt-8 border-t border-subtle"
+      >
+        <h2
+          id="limitations-heading"
+          class="text-[22px] md:text-[26px] font-semibold leading-[1.25] tracking-[-0.015em] text-primary m-0"
+        >
+          Known Limitations
+        </h2>
+
+        <ul class="mt-4 m-0 pl-5 flex flex-col gap-2.5 text-base leading-[1.65] text-secondary prose-editorial">
+          {project.knownLimitations.map((item) => <li>{item}</li>)}
+        </ul>
+      </section>
+
+      <ProjectNavigation prevProject={prevProject} nextProject={nextProject} />
+    </div>
+  </article>
+
+  <ScreenshotDialog />
+</BaseLayout>

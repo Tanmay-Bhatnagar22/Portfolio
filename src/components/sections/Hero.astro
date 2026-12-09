@@ -3,6 +3,7 @@ import { PROFILE, RESUME_METADATA } from '../../data/profile';
 import { assertSafeHref } from '../../lib/links';
 import { buildTerminalPayload } from '../../lib/terminal/payload';
 import InteractiveTerminal from '../terminal/InteractiveTerminal';
+import Icons from '../ui/Icons.astro';
 
 const resumeAvailable =
   RESUME_METADATA.sanitizedVerified && RESUME_METADATA.publicationApproved;
@@ -33,10 +34,12 @@ const terminalPayload = buildTerminalPayload();
       <div class="mt-7 flex flex-wrap items-center gap-3">
         <a href="/projects" class="btn-primary">
           Explore Projects
+          <Icons name="arrow-right" size={16} />
         </a>
         {
           resumeAvailable && resumeHref ? (
             <a href={resumeHref} class="btn-secondary">
+              <Icons name="document" size={16} />
               View Resume
             </a>
           ) : (
@@ -57,6 +60,7 @@ const terminalPayload = buildTerminalPayload();
           rel="noopener noreferrer"
           class="btn-external"
         >
+          <Icons name="github" size={16} />
           GitHub<span class="sr-only"> (opens in new tab)</span>
         </a>
         <a
@@ -65,6 +69,7 @@ const terminalPayload = buildTerminalPayload();
           rel="noopener noreferrer"
           class="btn-external"
         >
+          <Icons name="linkedin" size={16} />
           LinkedIn<span class="sr-only"> (opens in new tab)</span>
         </a>
       </div>

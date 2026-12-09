@@ -2,6 +2,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { getCaseStudySections } from '../../src/data/case-study-sections';
+import { ENGINEERING_DECISIONS } from '../../src/data/engineering-decisions';
+import { PROJECT_ARCHITECTURES } from '../../src/data/project-architecture';
 import {
   CANONICAL_PROJECT_SLUGS,
   type PortfolioContentBundle,
@@ -139,7 +142,8 @@ describe('shared content inventory and validation', () => {
   it('enforces exact canonical project order, count, and _verification separation', () => {
     const bundle = getDefaultPortfolioBundle();
     expect(bundle.projects.map((p) => p.slug)).toEqual(CANONICAL_PROJECT_SLUGS);
-    expect(bundle.credentials).toHaveLength(9);
+    expect(bundle.credentials).toHaveLength(6);
+    expect(bundle.credentials.some((c) => /nptel/i.test(c.issuer))).toBe(false);
     expect(bundle.credentials.filter((c) => Boolean(c.verificationUrl))).toHaveLength(5);
 
     for (const project of bundle.projects) {
@@ -236,6 +240,7 @@ describe('shared content inventory and validation', () => {
         if (p.slug === 'aesora') {
           return {
             ...p,
+            securityAuditDisclosure: undefined,
             securityConsiderations: ['Uses OpenSSL EVP primitives.'],
             knownLimitations: ['Buffers entire file in memory.'],
           };
@@ -357,5 +362,115 @@ describe('shared content inventory and validation', () => {
     expect(resShot.errors.some((e) => e.includes('exactly one primary preview'))).toBe(true);
     expect(resShot.errors.some((e) => e.includes('does not resolve to an imported asset'))).toBe(true);
     expect(resShot.errors.some((e) => e.includes('alt'))).toBe(true);
+  });
+
+  it('validates interactive architecture nodes, connections, and scope boundaries for all 4 projects', () => {
+    const bundle = getDefaultPortfolioBundle();
+    for (const project of bundle.projects) {
+      const arch = PROJECT_ARCHITECTURES[project.slug];
+      expect(arch, `Missing architecture for ${project.slug}`).toBeDefined();
+      expect(arch.nodes.length).toBeGreaterThanOrEqual(5);
+
+      const nodeIds = new Set(arch.nodes.map((n) => n.id));
+      expect(nodeIds.size).toBe(arch.nodes.length);
+
+      for (const node of arch.nodes) {
+        for (const conn of node.connections) {
+          expect(nodeIds.has(conn.targetId)).toBe(true);
+        }
+      }
+    }
+
+    // Scope accuracy guards
+    expect(PROJECT_ARCHITECTURES.tracelens.nodes.find((n) => n.id === 'tl-ai-stub')?.summary).toMatch(
+      /stub|no active AI/i,
+    );
+    expect(PROJECT_ARCHITECTURES.nexis.nodes.find((n) => n.id === 'nx-scanner')?.summary).toMatch(
+      /recursively/i,
+    );
+    expect(PROJECT_ARCHITECTURES.nexis.nodes.find((n) => n.id === 'nx-monitor')?.summary).toMatch(
+      /top-level.*only|non-recursive/i,
+    );
+    expect(
+      PROJECT_ARCHITECTURES['explainable-autism-detection'].nodes.find(
+        (n) => n.id === 'ead-mock-service',
+      )?.securityBoundary,
+    ).toMatch(/No trained models/i);
+
+    // Reject broken targetId & duplicate node id
+    const badArch = cloneBundle();
+    const resArch = validatePortfolioContent({
+      ...badArch,
+      architectures: {
+        ...PROJECT_ARCHITECTURES,
+        tracelens: {
+          ...PROJECT_ARCHITECTURES.tracelens,
+          nodes: [
+            ...PROJECT_ARCHITECTURES.tracelens.nodes,
+            {
+              ...PROJECT_ARCHITECTURES.tracelens.nodes[0],
+              connections: [{ targetId: 'nonexistent-node', label: 'Broken', direction: 'to' }],
+            },
+          ],
+        },
+      },
+    });
+    expect(resArch.valid).toBe(false);
+    expect(resArch.errors.some((e) => e.includes('Duplicate architecture node id'))).toBe(true);
+    expect(resArch.errors.some((e) => e.includes('unknown targetId "nonexistent-node"'))).toBe(true);
+  });
+
+  it('validates engineering decision records and case study quick-navigation section inventory', () => {
+    const bundle = getDefaultPortfolioBundle();
+    const allDecisionIds = new Set<string>();
+
+    for (const project of bundle.projects) {
+      const decisions = ENGINEERING_DECISIONS[project.slug];
+      expect(decisions).toHaveLength(3);
+      for (const decision of decisions) {
+        expect(allDecisionIds.has(decision.id)).toBe(false);
+        allDecisionIds.add(decision.id);
+        expect(decision.sourceUrl).toBeDefined();
+        expect(isSafeHttpsUrl(decision.sourceUrl!)).toBe(true);
+      }
+
+      const sections = getCaseStudySections(project);
+      const sectionIds = sections.map((s) => s.id);
+      expect(new Set(sectionIds).size).toBe(sectionIds.length);
+      expect(sectionIds).toContain('architecture');
+      expect(sectionIds).toContain('decisions');
+      expect(sectionIds).toContain('screenshots');
+      if (project.slug === 'tracelens') {
+        expect(sectionIds).toContain('metadata-privacy-lab');
+      } else {
+        expect(sectionIds).not.toContain('metadata-privacy-lab');
+      }
+      for (const section of sections) {
+        expect(section.href).toBe(`#${section.id}`);
+      }
+    }
+    expect(allDecisionIds.size).toBe(12);
+
+    // Reject duplicate decision id & unsafe sourceUrl
+    const badDecisions = cloneBundle();
+    const resDecisions = validatePortfolioContent({
+      ...badDecisions,
+      engineeringDecisions: {
+        ...ENGINEERING_DECISIONS,
+        nexis: [
+          ...ENGINEERING_DECISIONS.nexis,
+          {
+            ...ENGINEERING_DECISIONS.tracelens[0],
+            projectSlug: 'nexis',
+            sourceUrl: 'javascript:alert(1)',
+          },
+        ],
+      },
+    });
+    expect(resDecisions.valid).toBe(false);
+    expect(resDecisions.errors.some((e) => e.includes('Duplicate engineering decision id'))).toBe(
+      true,
+    );
+    expect(resDecisions.errors.some((e) => e.includes('safe HTTPS URL'))).toBe(true);
   });
 });

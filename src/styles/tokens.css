@@ -22,5 +22,14 @@
   --container-max: 1200px;
   --prose-max: 68ch;
   --radius-card: 8px;
-  --radius-control: 6px;
+  --radius-control: 12px;
+
+  /* Motion tokens (DESIGN.md Section 15.2) */
+  --duration-press: 100ms;
+  --duration-hover: 150ms;
+  --duration-disclosure: 200ms;
+  --duration-modal-in: 200ms;
+  --duration-modal-out: 150ms;
+  --duration-page: 180ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
 }

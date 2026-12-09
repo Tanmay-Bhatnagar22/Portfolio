@@ -42,7 +42,7 @@ const secondaryProjects = PROJECTS.filter((p) => !p.isPrimaryShowcase);
       {
         secondaryProjects.map((project) => (
           <div id={project.slug} class="scroll-mt-20 flex">
-            <ProjectCard project={project} />
+            <ProjectCard project={project} loading="eager" />
           </div>
         ))
       }

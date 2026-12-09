@@ -23,7 +23,17 @@ This document defines the technical structure, component boundaries, content pip
 
 > **Owner Revision (Batch 4.4):** Static route output includes dedicated pages `/about`, `/projects`, `/skills`, `/experience`, `/credentials`, and `/contact` alongside `/` and `/404` (8 static HTML pages in Batch 4.4; 4 `/projects/<slug>` case study pages remain Phase 5). Sanitized certificate image previews are prepared outside the repository pending explicit owner approval before copying into `src/assets/credentials/`.
 >
-> **Owner Revision (Batch 4.4.3):** All 9 owner-approved sanitized certificate previews are statically imported via `CREDENTIAL_ASSETS` in `src/data/asset-registry.ts` (`src/assets/credentials/*.png`) and rendered on `/credentials` with `CertificateDialog.astro` (native `<dialog>` + `<noscript>` fallback). Shared button styling is centralized in `src/styles/global.css` and `src/components/ui/ActionLink.astro`.
+> **Owner Revision (Batch 4.4.3):** Sanitized certificate previews are statically imported via `CREDENTIAL_ASSETS` in `src/data/asset-registry.ts` (`src/assets/credentials/*.png`) and rendered on `/credentials` with `CertificateDialog.astro` (native `<dialog>` + `<noscript>` fallback). Shared button styling is centralized in `src/styles/global.css` and `src/components/ui/ActionLink.astro`.
+>
+> **Owner Revision (Batch 5.2):** Implemented all 4 static `/projects/<slug>` case studies (`12` total static HTML pages), reduced public credentials from `9` to `6` (removing the 3 NPTEL entries and PNG copies), added shared `src/components/ui/Icons.astro` inline SVG iconography, added CSS motion tokens and `@view-transition` progressive enhancement, redesigned `Contact.astro` (`Get in touch` + `navigator.clipboard.writeText` `Copy Email`, zero forms/Formspree), moved `#top` to document root in `BaseLayout.astro`, and made certificate preview images clickable triggers for `CertificateDialog.astro`.
+>
+> **Owner Revision (Batch 5.3):** Updated `--radius-control` to `8px`, simplified `Footer.astro`, stabilized `InteractiveTerminal.tsx` flex-column height and centered title bar, updated TraceLens release link to `/releases`, refined `about.astro` to `Selected Work` editorial rows, expanded case study `#screenshots` to full container width with clickable thumbnails and zoomable `ScreenshotDialog.astro` (`100%`/`150%`/`200%`), relocated compact `#explore` after screenshots, and aligned secondary card heights via neutral EAD/Aesora disclosure presentation.
+>
+> **Owner Revision (Batch 5.4):** Updated `--radius-control` to `12px` (retaining `6px` for terminal controls/tech tags and `8px` for cards/dialogs), removed the `/contact` eyebrow heading, eliminated nested overflow in `ScreenshotDialog.astro` with a single `.screenshot-viewport` panning region (scoped hidden scrollbar chrome), and set `loading="eager"` on `ProjectCard.astro` previews so all 4 project thumbnails decode reliably on `/projects`.
+>
+> **Owner Revision (Batch 5.5):** Extended `src/data/` with `project-architecture.ts`, `engineering-decisions.ts`, and `case-study-sections.ts` (validated in `validate.ts`), added `EngineeringDecisions.astro` and `CaseStudyNavigation.astro`, and upgraded `ArchitectureDiagram.astro` to native `<details>`/`<summary>` interactive component inspection with progressive-enhancement vanilla JS (no new React islands, diagram libraries, npm dependencies, or routes). Metadata Privacy Lab is reserved for Batch 5.6; Engineering Notes/Journal remain excluded.
+>
+> **Owner Revision (Batch 5.6):** Added the TraceLens-exclusive `MetadataPrivacyLab.astro` component (`src/data/metadata-privacy-lab.ts`, `src/lib/metadata-privacy-lab.ts`) and conditional `metadata-privacy-lab` entry in `src/data/case-study-sections.ts` using native Astro HTML, CSS, and route-local vanilla TypeScript (no new React island, no new npm dependencies, no new routes, and zero lab runtime bundled onto unrelated pages).
 
 Throughout this specification, items are explicitly labeled as:
 - **Approved Requirement:** Mandated by `PRD.md`, `CONTENT.md`, or `DESIGN.md`.
@@ -225,13 +235,19 @@ Portfolio/
 | Route | Source File | Generation Method | Purpose |
 |---|---|---|---|
 | `/` | `src/pages/index.astro` | Static (`astro build`) | Primary 11-section portfolio homepage |
+| `/about` | `src/pages/about.astro` | Static (`astro build`) | Dedicated About & Education page |
+| `/projects` | `src/pages/projects.astro` | Static (`astro build`) | Dedicated Selected Projects overview |
+| `/skills` | `src/pages/skills.astro` | Static (`astro build`) | Dedicated Technical Skills page |
+| `/experience` | `src/pages/experience.astro` | Static (`astro build`) | Dedicated Experience page |
+| `/credentials` | `src/pages/credentials.astro` | Static (`astro build`) | Dedicated 6-credential visual gallery |
+| `/contact` | `src/pages/contact.astro` | Static (`astro build`) | Dedicated Contact & Resume page |
 | `/projects/tracelens` | `src/pages/projects/[slug].astro` | Static via `getStaticPaths()` | TraceLens technical case study |
 | `/projects/nexis` | `src/pages/projects/[slug].astro` | Static via `getStaticPaths()` | Nexis technical case study |
 | `/projects/aesora` | `src/pages/projects/[slug].astro` | Static via `getStaticPaths()` | Aesora technical case study |
 | `/projects/explainable-autism-detection` | `src/pages/projects/[slug].astro` | Static via `getStaticPaths()` | Explainable Autism Detection case study |
 | `/404` (`404.html`) | `src/pages/404.astro` | Static (`astro build`) | Custom 404 recovery page |
 
-No `/projects` index listing route is introduced; the `Selected Projects` section (`/#projects`) on the homepage serves as the project overview (`PRD.md` `FR-001`).
+All `12` static HTML routes are generated at build time; `Selected Projects` (`/#projects`) and `/projects` both link directly to `/projects/<slug>` case studies, and terminal `open <project>` / `cat projects/<project>` commands target `/projects/<slug>`.
 
 ### 6.2 Routing Behavior and Hosting Compatibility
 

@@ -1,0 +1,123 @@
+---
+import { Picture } from 'astro:assets';
+import { PROJECT_ASSETS } from '../../data/asset-registry';
+import type { ProjectRecord } from '../../data/types';
+import { assertSafeHref } from '../../lib/links';
+import ActionLink from '../ui/ActionLink.astro';
+import Icons from '../ui/Icons.astro';
+
+interface Props {
+  readonly project: ProjectRecord;
+}
+
+const { project } = Astro.props;
+const logoAsset = project.logoAssetKey ? PROJECT_ASSETS[project.logoAssetKey] : undefined;
+const repoHref = assertSafeHref(project.repositoryUrl, `CaseStudyHeader.${project.slug}.repo`);
+const releaseHref = project.releaseOrDownloadUrl
+  ? assertSafeHref(project.releaseOrDownloadUrl, `CaseStudyHeader.${project.slug}.release`)
+  : null;
+const demoHref = project.liveDemoUrl
+  ? assertSafeHref(project.liveDemoUrl, `CaseStudyHeader.${project.slug}.demo`)
+  : null;
+---
+
+<header class="pb-8 border-b border-subtle">
+  <div class="mb-6">
+    <ActionLink href="/projects" variant="secondary" context={`CaseStudyHeader.${project.slug}.back`}>
+      <Icons name="arrow-left" size={16} />
+      Back to Projects
+    </ActionLink>
+  </div>
+
+  <div class="flex items-start gap-4">
+    {
+      logoAsset && (
+        <Picture
+          src={logoAsset}
+          alt={`${project.name} logo`}
+          width={48}
+          height={project.slug === 'nexis' ? 52 : 48}
+          loading="eager"
+          formats={['avif', 'webp']}
+          fallbackFormat="png"
+          class="w-12 h-auto shrink-0 rounded-[6px] mt-1"
+        />
+      )
+    }
+    <div class="min-w-0">
+      <p class="font-mono text-xs md:text-[13px] text-secondary m-0 mb-1.5">
+        {project.statusLabel} · {project.license}
+      </p>
+      <h1
+        id="case-study-heading"
+        class="text-[30px] md:text-[40px] font-semibold leading-[1.18] tracking-[-0.02em] text-primary m-0 break-words"
+      >
+        {project.name}
+      </h1>
+    </div>
+  </div>
+
+  {
+    project.prototypeDisclosure && (
+      <div
+        role="note"
+        aria-label="Current development scope"
+        class="mt-5 rounded-[8px] border border-subtle bg-surface p-4 max-w-[68ch]"
+      >
+        <p class="m-0 inline-flex items-center gap-1.5 font-mono text-xs text-secondary">
+          <Icons name="info" size={14} class="text-interactive" />
+          Current development scope
+        </p>
+        <p class="mt-1.5 mb-0 text-sm leading-[1.6] text-primary">
+          {project.prototypeDisclosure.disclaimer}
+        </p>
+      </div>
+    )
+  }
+
+  <p class="mt-5 text-base md:text-[18px] leading-[1.6] text-secondary prose-editorial m-0">
+    {project.shortSummary}
+  </p>
+
+  <div class="mt-6 flex flex-wrap items-center gap-3">
+    <ActionLink
+      href={repoHref}
+      variant="primary"
+      external
+      context={`CaseStudyHeader.${project.slug}.repoLink`}
+    >
+      <Icons name="github" size={16} />
+      View Repository<span class="sr-only"> for {project.name}</span>
+    </ActionLink>
+
+    {
+      releaseHref && (
+        <ActionLink
+          href={releaseHref}
+          variant="external"
+          external
+          context={`CaseStudyHeader.${project.slug}.releaseLink`}
+        >
+          {project.slug === 'tracelens' ? 'View Releases' : 'View Release'}
+          <span class="sr-only"> for {project.name}</span>
+          <Icons name="external-link" size={15} />
+        </ActionLink>
+      )
+    }
+
+    {
+      demoHref && (
+        <ActionLink
+          href={demoHref}
+          variant="external"
+          external
+          context={`CaseStudyHeader.${project.slug}.demoLink`}
+        >
+          View Research Demo
+          <span class="sr-only"> for {project.name} (simulated outputs only)</span>
+          <Icons name="external-link" size={15} />
+        </ActionLink>
+      )
+    }
+  </div>
+</header>

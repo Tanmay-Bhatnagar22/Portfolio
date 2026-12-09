@@ -32,6 +32,14 @@ Throughout this specification, items are explicitly distinguished as:
 - **Pending Verification:** Control, test, or inspection that cannot be completed until implementation, build, or live deployment.
 
 > **Specification Acceptance Scope:** Acceptance of `SECURITY.md` at the specification level establishes approved security requirements and planned controls. It does **not** constitute implementation verification or production readiness.
+>
+> **Owner Revision (Batch 5.2):** Public credentials reduced from `9` to `6` (`3` NPTEL entries and their `src/assets/credentials/*.png` implementation copies removed; all `9` original PDFs remain private in `../Portfolio-Assets/`). Functional UI icons use trusted static inline SVG definitions in `src/components/ui/Icons.astro` only (zero `set:html`, `foreignObject`, or external icon CDNs). `Copy Email` uses `navigator.clipboard.writeText` strictly on explicit user click with zero storage or network requests; contact forms and Formspree remain strictly excluded. All transition animations are CSS-based without CSP weakening.
+>
+> **Owner Revision (Batch 5.3):** Clickable project screenshot triggers and modal zoom (`ScreenshotDialog.astro`) use only build-time optimized local Astro `ImageMetadata` sources with zero unsafe HTML insertion, zero external zoom libraries, and preserved `250ms` backdrop double-click protection. Neutral informational disclosure styling preserves all factual Aesora non-audit and EAD simulated-inference/non-clinical limitations.
+>
+> **Owner Revision (Batch 5.5):** Interactive architecture disclosures, engineering decision records, and case study quick navigation render exclusively from static build-time TypeScript modules (`src/data/project-architecture.ts`, `src/data/engineering-decisions.ts`, `src/data/case-study-sections.ts`) with zero `set:html`/`dangerouslySetInnerHTML`, zero `eval`/dynamic functions, zero browser storage for navigation/architecture state, zero external diagram services, `assertSafeHref()` validation on decision source URLs, and `_verification` exclusion preserved.
+>
+> **Owner Revision (Batch 5.6):** The TraceLens-only Metadata Privacy Lab (`MetadataPrivacyLab.astro`, `src/lib/metadata-privacy-lab.ts`) operates strictly in-memory on predefined synthetic data with zero `<input type="file">`, zero drag-and-drop or `FileReader` APIs, zero external requests, zero `localStorage`/`sessionStorage`/`IndexedDB` writes, zero `innerHTML`/`eval`, and `assertSafeHref()` validation on the `Explore TraceLens` link.
 
 ---
 

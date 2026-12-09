@@ -3,12 +3,15 @@ import { Picture } from 'astro:assets';
 import { PROJECT_ASSETS } from '../../data/asset-registry';
 import type { ProjectRecord } from '../../data/types';
 import { assertSafeHref } from '../../lib/links';
+import ActionLink from '../ui/ActionLink.astro';
+import Icons from '../ui/Icons.astro';
 
 interface Props {
   readonly project: ProjectRecord;
+  readonly loading?: 'eager' | 'lazy';
 }
 
-const { project } = Astro.props;
+const { project, loading = 'lazy' } = Astro.props;
 const logoAsset = project.logoAssetKey ? PROJECT_ASSETS[project.logoAssetKey] : undefined;
 const primaryShot =
   project.screenshots.find((shot) => shot.isPrimaryPreview) ?? project.screenshots[0];
@@ -30,7 +33,7 @@ const headingId = `project-${project.slug}-heading`;
   class="h-full w-full bg-surface border border-subtle hover:border-interactive-border transition-colors rounded-[8px] p-6 flex flex-col gap-4"
 >
   <div class="flex flex-col flex-1 gap-4">
-    <div class="flex items-start gap-3">
+    <div class="flex items-start gap-3 lg:min-h-[5.5rem]">
       {
         logoAsset && (
           <Picture
@@ -59,14 +62,6 @@ const headingId = `project-${project.slug}-heading`;
     </div>
 
     {
-      project.prototypeDisclosure && (
-        <p class="m-0 w-fit font-mono text-xs px-2.5 py-1 rounded-[6px] border border-security/50 bg-canvas text-security">
-          {project.prototypeDisclosure.badgeText}
-        </p>
-      )
-    }
-
-    {
       primaryShot && previewAsset && (
         <figure class="m-0">
           <div class="aspect-[16/10] w-full overflow-hidden rounded-[6px] border border-subtle bg-canvas flex items-center justify-center p-1">
@@ -75,7 +70,7 @@ const headingId = `project-${project.slug}-heading`;
               alt={primaryShot.alt}
               width={primaryShot.width}
               height={primaryShot.height}
-              loading="lazy"
+              loading={loading}
               formats={['avif', 'webp']}
               fallbackFormat="png"
               class="w-full h-full object-contain"
@@ -101,12 +96,21 @@ const headingId = `project-${project.slug}-heading`;
   </div>
 
   <div class="mt-auto pt-3 border-t border-subtle flex flex-wrap items-center gap-2.5">
+    <ActionLink
+      href={`/projects/${project.slug}`}
+      variant="primary"
+      context={`ProjectCard.${project.slug}.caseStudy`}
+    >
+      View Case Study<span class="sr-only"> — {project.name}</span>
+      <Icons name="arrow-right" size={16} />
+    </ActionLink>
     <a
       href={repoHref}
       target="_blank"
       rel="noopener noreferrer"
       class="btn-external"
     >
+      <Icons name="github" size={16} />
       GitHub<span class="sr-only"> — {project.name} repository (opens in new tab)</span>
     </a>
     {
@@ -118,6 +122,7 @@ const headingId = `project-${project.slug}-heading`;
           class="btn-external"
         >
           Release<span class="sr-only"> — {project.name} (opens in new tab)</span>
+          <Icons name="external-link" size={15} />
         </a>
       )
     }
@@ -129,7 +134,8 @@ const headingId = `project-${project.slug}-heading`;
           rel="noopener noreferrer"
           class="btn-external"
         >
-          Live Demo (Mock)<span class="sr-only"> — {project.name} (opens in new tab)</span>
+          View Research Demo<span class="sr-only"> — {project.name} simulated outputs only (opens in new tab)</span>
+          <Icons name="external-link" size={15} />
         </a>
       )
     }

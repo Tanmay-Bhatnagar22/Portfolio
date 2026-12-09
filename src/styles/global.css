@@ -75,6 +75,16 @@
     scroll-behavior: smooth;
   }
 
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--duration-page);
+    animation-timing-function: var(--ease-standard);
+  }
+
   body {
     margin: 0;
     min-height: 100vh;
@@ -191,15 +201,18 @@
   border-radius: var(--radius-control);
   text-decoration: none;
   cursor: pointer;
-  transition: opacity 150ms ease, transform 100ms ease;
+  transition: opacity var(--duration-hover) var(--ease-standard), transform var(--duration-press) var(--ease-standard);
 }
 
-.btn-primary:hover {
-  opacity: 0.9;
+@media (hover: hover) {
+  .btn-primary:hover {
+    opacity: 0.9;
+  }
 }
 
 .btn-primary:active {
   opacity: 0.82;
+  transform: scale(0.99);
 }
 
 .btn-secondary {
@@ -218,16 +231,19 @@
   border-radius: var(--radius-control);
   text-decoration: none;
   cursor: pointer;
-  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+  transition: border-color var(--duration-hover) var(--ease-standard), background-color var(--duration-hover) var(--ease-standard), color var(--duration-hover) var(--ease-standard), transform var(--duration-press) var(--ease-standard);
 }
 
-.btn-secondary:hover {
-  border-color: var(--color-text-primary);
-  background-color: var(--color-bg-page);
+@media (hover: hover) {
+  .btn-secondary:hover {
+    border-color: var(--color-text-primary);
+    background-color: var(--color-bg-page);
+  }
 }
 
 .btn-secondary:active {
   opacity: 0.85;
+  transform: scale(0.99);
 }
 
 .btn-external {
@@ -246,16 +262,19 @@
   border-radius: var(--radius-control);
   text-decoration: none;
   cursor: pointer;
-  transition: border-color 150ms ease, background-color 150ms ease;
+  transition: border-color var(--duration-hover) var(--ease-standard), background-color var(--duration-hover) var(--ease-standard), transform var(--duration-press) var(--ease-standard);
 }
 
-.btn-external:hover {
-  border-color: var(--color-accent-interactive);
-  background-color: var(--color-bg-surface);
+@media (hover: hover) {
+  .btn-external:hover {
+    border-color: var(--color-accent-interactive);
+    background-color: var(--color-bg-surface);
+  }
 }
 
 .btn-external:active {
   opacity: 0.85;
+  transform: scale(0.99);
 }
 
 .btn-verify {
@@ -274,16 +293,19 @@
   border-radius: var(--radius-control);
   text-decoration: none;
   cursor: pointer;
-  transition: border-color 150ms ease, background-color 150ms ease;
+  transition: border-color var(--duration-hover) var(--ease-standard), background-color var(--duration-hover) var(--ease-standard), transform var(--duration-press) var(--ease-standard);
 }
 
-.btn-verify:hover {
-  border-color: var(--color-accent-terminal);
-  background-color: var(--color-bg-surface);
+@media (hover: hover) {
+  .btn-verify:hover {
+    border-color: var(--color-accent-terminal);
+    background-color: var(--color-bg-surface);
+  }
 }
 
 .btn-verify:active {
   opacity: 0.85;
+  transform: scale(0.99);
 }
 
 .btn-compact {
@@ -303,13 +325,19 @@
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+  transition: border-color var(--duration-hover) var(--ease-standard), color var(--duration-hover) var(--ease-standard), background-color var(--duration-hover) var(--ease-standard), transform var(--duration-press) var(--ease-standard);
 }
 
-.btn-compact:hover {
-  border-color: var(--color-border-interactive);
-  color: var(--color-text-primary);
-  background-color: var(--color-bg-surface);
+@media (hover: hover) {
+  .btn-compact:hover {
+    border-color: var(--color-border-interactive);
+    color: var(--color-text-primary);
+    background-color: var(--color-bg-surface);
+  }
+}
+
+.btn-compact:active {
+  transform: scale(0.99);
 }
 
 .btn-compact[aria-current='page'] {
@@ -331,7 +359,7 @@
   font-family: var(--font-mono);
   font-size: 0.75rem;
   line-height: 1.35;
-  border-radius: 4px;
+  border-radius: 6px;
   text-decoration: none;
   cursor: pointer;
   transition: border-color 150ms ease, background-color 150ms ease;
@@ -342,9 +370,89 @@
   background-color: var(--color-bg-surface);
 }
 
+/* Native <dialog> entrance/exit transitions (Batch 5.2) */
+dialog.modal-dialog {
+  opacity: 0;
+  transform: scale(0.97) translateY(4px);
+  transition:
+    opacity var(--duration-modal-out) var(--ease-standard),
+    transform var(--duration-modal-out) var(--ease-standard),
+    overlay var(--duration-modal-out) allow-discrete,
+    display var(--duration-modal-out) allow-discrete;
+}
+
+dialog.modal-dialog[open] {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  transition:
+    opacity var(--duration-modal-in) var(--ease-standard),
+    transform var(--duration-modal-in) var(--ease-standard),
+    overlay var(--duration-modal-in) allow-discrete,
+    display var(--duration-modal-in) allow-discrete;
+}
+
+@starting-style {
+  dialog.modal-dialog[open] {
+    opacity: 0;
+    transform: scale(0.97) translateY(4px);
+  }
+}
+
+dialog.modal-dialog::backdrop {
+  background-color: rgba(11, 15, 20, 0);
+  transition:
+    background-color var(--duration-modal-out) var(--ease-standard),
+    overlay var(--duration-modal-out) allow-discrete,
+    display var(--duration-modal-out) allow-discrete;
+}
+
+dialog.modal-dialog[open]::backdrop {
+  background-color: rgba(11, 15, 20, 0.85);
+  transition:
+    background-color var(--duration-modal-in) var(--ease-standard),
+    overlay var(--duration-modal-in) allow-discrete,
+    display var(--duration-modal-in) allow-discrete;
+}
+
+@starting-style {
+  dialog.modal-dialog[open]::backdrop {
+    background-color: rgba(11, 15, 20, 0);
+  }
+}
+
+/* Mobile navigation drawer disclosure transition */
+.mobile-nav-panel {
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity var(--duration-disclosure) var(--ease-standard),
+    transform var(--duration-disclosure) var(--ease-standard);
+}
+
+.mobile-nav-panel.is-open {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  @view-transition {
+    navigation: none;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+
+  dialog.modal-dialog,
+  dialog.modal-dialog[open],
+  .mobile-nav-panel,
+  .mobile-nav-panel.is-open {
+    transform: none !important;
   }
 
   *,

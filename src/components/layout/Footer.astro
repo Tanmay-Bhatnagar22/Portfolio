@@ -1,54 +1,17 @@
 ---
 import { PROFILE } from '../../data/profile';
-import { assertSafeHref } from '../../lib/links';
+import Icons from '../ui/Icons.astro';
 
-const githubHref = assertSafeHref(PROFILE.contact.githubUrl, 'Footer.github');
-const linkedinHref = assertSafeHref(PROFILE.contact.linkedinUrl, 'Footer.linkedin');
-const emailHref = assertSafeHref(`mailto:${PROFILE.contact.email}`, 'Footer.email');
+const currentYear = new Date().getFullYear();
 ---
 
 <footer class="border-t border-subtle bg-canvas">
-  <div class="container-editorial py-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between text-sm text-secondary">
-    <div class="flex flex-col gap-1">
-      <span class="text-primary font-medium">{PROFILE.name}</span>
-      <span class="font-mono text-xs text-secondary">Midnight Terminal · Technical Editorial</span>
-    </div>
+  <div class="container-editorial py-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-sm text-secondary">
+    <span class="font-mono text-xs text-secondary">&copy; {currentYear} {PROFILE.name}</span>
 
-    <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-2">
-      <a href="/about" class="btn-compact">
-        About
-      </a>
-      <a href="/projects" class="btn-compact">
-        Projects
-      </a>
-      <a href="/credentials" class="btn-compact">
-        Credentials
-      </a>
-      <a href="/contact" class="btn-compact">
-        Contact
-      </a>
-      <a
-        href={githubHref}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="btn-compact"
-      >
-        GitHub<span class="sr-only"> (opens in new tab)</span>
-      </a>
-      <a
-        href={linkedinHref}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="btn-compact"
-      >
-        LinkedIn<span class="sr-only"> (opens in new tab)</span>
-      </a>
-      <a href={emailHref} class="btn-compact">
-        Email
-      </a>
-      <a href="#top" class="btn-external">
-        Back to top
-      </a>
-    </nav>
+    <a href="#top" class="btn-external w-fit">
+      Back to top
+      <Icons name="arrow-up" size={15} />
+    </a>
   </div>
 </footer>

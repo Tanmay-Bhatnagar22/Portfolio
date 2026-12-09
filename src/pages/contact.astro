@@ -11,9 +11,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   currentPath="/contact"
 >
   <section aria-labelledby="contact-page-heading" class="container-editorial section-spacing">
-    <p class="font-mono text-[13px] text-secondary mb-3">
-      Direct Channels · Static Portfolio
-    </p>
     <h1
       id="contact-page-heading"
       class="text-[32px] md:text-[42px] font-semibold leading-[1.18] tracking-[-0.025em] text-primary m-0"
@@ -21,16 +18,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       Contact &amp; Resume
     </h1>
     <p class="mt-4 text-base text-secondary prose-editorial">
-      Reach out directly via email, GitHub, or LinkedIn, or view the sanitized public resume PDF.
+      Interested in discussing security research, software engineering opportunities, or technical
+      collaborations?
     </p>
 
-    <div class="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-      <div class="lg:col-span-6">
-        <Resume />
-      </div>
-      <div class="lg:col-span-6">
-        <Contact />
-      </div>
+    <div class="mt-8 max-w-3xl flex flex-col gap-6">
+      <Resume />
+      <Contact />
     </div>
   </section>
 </BaseLayout>

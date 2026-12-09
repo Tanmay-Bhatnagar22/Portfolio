@@ -1,6 +1,7 @@
 ---
 import { PROFILE } from '../../data/profile';
 import { assertSafeHref } from '../../lib/links';
+import Icons from '../ui/Icons.astro';
 
 const emailHref = assertSafeHref(`mailto:${PROFILE.contact.email}`, 'Contact.email');
 const githubHref = assertSafeHref(PROFILE.contact.githubUrl, 'Contact.github');
@@ -12,45 +13,190 @@ const linkedinHref = assertSafeHref(PROFILE.contact.linkedinUrl, 'Contact.linked
   aria-labelledby="contact-heading"
   class="bg-surface border border-subtle rounded-[8px] p-6 md:p-7 flex flex-col justify-between gap-6 h-full"
 >
-  <div class="space-y-3">
+  <div class="space-y-2">
     <h2
       id="contact-heading"
       class="text-[24px] md:text-[28px] font-semibold leading-[1.25] tracking-[-0.015em] text-primary m-0"
     >
-      Contact
+      Get in touch
     </h2>
-    <p class="text-base text-secondary prose-editorial m-0">
-      For security research, software engineering opportunities, or technical inquiries, reach out
-      directly via email or connect on GitHub and LinkedIn.
+    <p class="text-sm md:text-base text-secondary prose-editorial m-0">
+      Reach out directly via email or connect on GitHub and LinkedIn.
     </p>
   </div>
 
-  <ul class="space-y-3 list-none p-0 m-0">
-    <li>
-      <a
-        href={emailHref}
-        class="btn-secondary font-mono text-sm break-all"
-      >
-        {PROFILE.contact.email}
-      </a>
+  <ul class="divide-y divide-subtle border-t border-subtle list-none p-0 m-0">
+    <li class="py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex items-start gap-3.5 min-w-0">
+        <span class="mt-0.5 text-interactive shrink-0">
+          <Icons name="mail" size={22} />
+        </span>
+        <div class="min-w-0">
+          <p class="text-sm font-medium text-primary m-0">
+            Professional email
+          </p>
+          <a
+            href={emailHref}
+            class="mt-0.5 inline-block font-mono text-xs md:text-sm text-secondary hover:text-interactive underline decoration-subtle underline-offset-4 break-all transition-colors"
+          >
+            {PROFILE.contact.email}
+          </a>
+          <p
+            data-copy-error
+            class="hidden mt-1 mb-0 font-mono text-xs text-security"
+          ></p>
+        </div>
+      </div>
+
+      <div class="shrink-0 flex items-center gap-2">
+        <button
+          type="button"
+          class="btn-secondary text-xs md:text-sm"
+          data-copy-email={PROFILE.contact.email}
+        >
+          <span data-copy-icon class="inline-flex items-center">
+            <Icons name="copy" size={15} />
+          </span>
+          <span data-check-icon class="hidden items-center text-terminal">
+            <Icons name="check" size={15} />
+          </span>
+          <span data-copy-label>Copy</span>
+        </button>
+        <span data-copy-status role="status" aria-live="polite" class="sr-only"></span>
+      </div>
     </li>
-    <li class="flex flex-wrap items-center gap-3">
+
+    <li class="py-4 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5 min-w-0">
+        <span class="text-primary shrink-0">
+          <Icons name="github" size={22} />
+        </span>
+        <div class="min-w-0">
+          <p class="text-sm font-medium text-primary m-0">GitHub</p>
+          <p class="mt-0.5 text-xs md:text-sm text-secondary m-0">
+            Explore my engineering work
+          </p>
+        </div>
+      </div>
+
       <a
         href={githubHref}
         target="_blank"
         rel="noopener noreferrer"
-        class="btn-external"
+        aria-label="Open GitHub profile (opens in new tab)"
+        class="btn-external shrink-0"
       >
-        GitHub<span class="sr-only"> profile (opens in new tab)</span>
+        <Icons name="external-link" size={16} />
       </a>
+    </li>
+
+    <li class="pt-4 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5 min-w-0">
+        <span class="text-interactive shrink-0">
+          <Icons name="linkedin" size={22} />
+        </span>
+        <div class="min-w-0">
+          <p class="text-sm font-medium text-primary m-0">LinkedIn</p>
+          <p class="mt-0.5 text-xs md:text-sm text-secondary m-0">
+            Connect professionally
+          </p>
+        </div>
+      </div>
+
       <a
         href={linkedinHref}
         target="_blank"
         rel="noopener noreferrer"
-        class="btn-external"
+        aria-label="Open LinkedIn profile (opens in new tab)"
+        class="btn-external shrink-0"
       >
-        LinkedIn<span class="sr-only"> profile (opens in new tab)</span>
+        <Icons name="external-link" size={16} />
       </a>
     </li>
   </ul>
 </section>
+
+<script>
+  const copyButtons = document.querySelectorAll('[data-copy-email]');
+
+  copyButtons.forEach((button) => {
+    if (!(button instanceof HTMLButtonElement)) return;
+
+    let resetTimer: number | undefined;
+    const container = button.closest('li');
+    const copyIcon = button.querySelector('[data-copy-icon]');
+    const checkIcon = button.querySelector('[data-check-icon]');
+    const label = button.querySelector('[data-copy-label]');
+    const statusEl = container?.querySelector('[data-copy-status]');
+    const errorEl = container?.querySelector('[data-copy-error]');
+
+    const resetState = () => {
+      if (copyIcon instanceof HTMLElement) {
+        copyIcon.classList.remove('hidden');
+        copyIcon.classList.add('inline-flex');
+      }
+      if (checkIcon instanceof HTMLElement) {
+        checkIcon.classList.add('hidden');
+        checkIcon.classList.remove('inline-flex');
+      }
+      if (label instanceof HTMLElement) label.textContent = 'Copy';
+      if (errorEl instanceof HTMLElement) {
+        errorEl.textContent = '';
+        errorEl.classList.add('hidden');
+      }
+    };
+
+    button.addEventListener('click', async () => {
+      const email = button.getAttribute('data-copy-email') ?? '';
+      if (!email) return;
+
+      if (resetTimer !== undefined) {
+        window.clearTimeout(resetTimer);
+      }
+
+      if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+        if (errorEl instanceof HTMLElement) {
+          errorEl.textContent = 'Clipboard unavailable — use the email link directly.';
+          errorEl.classList.remove('hidden');
+        }
+        if (statusEl instanceof HTMLElement) {
+          statusEl.textContent = 'Clipboard unavailable. Use the email link directly.';
+        }
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(email);
+        if (errorEl instanceof HTMLElement) {
+          errorEl.textContent = '';
+          errorEl.classList.add('hidden');
+        }
+        if (copyIcon instanceof HTMLElement) {
+          copyIcon.classList.add('hidden');
+          copyIcon.classList.remove('inline-flex');
+        }
+        if (checkIcon instanceof HTMLElement) {
+          checkIcon.classList.remove('hidden');
+          checkIcon.classList.add('inline-flex');
+        }
+        if (label instanceof HTMLElement) label.textContent = 'Copied';
+        if (statusEl instanceof HTMLElement) {
+          statusEl.textContent = 'Copied email address to clipboard.';
+        }
+
+        resetTimer = window.setTimeout(() => {
+          resetState();
+        }, 1800);
+      } catch {
+        resetState();
+        if (errorEl instanceof HTMLElement) {
+          errorEl.textContent = 'Unable to copy — clipboard permission denied.';
+          errorEl.classList.remove('hidden');
+        }
+        if (statusEl instanceof HTMLElement) {
+          statusEl.textContent = 'Unable to copy email address. Clipboard permission denied.';
+        }
+      }
+    });
+  });
+</script>

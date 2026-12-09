@@ -1,12 +1,20 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import { expect, test } from '@playwright/test';
+import path from 'node:path';
+import { expect, test, type TestInfo } from '@playwright/test';
 
 const ALLOWED_ORIGIN = 'http://127.0.0.1:4321';
 const EXPECTED_RESUME_SHA256 =
   '7e2a95f6f443b8d697630acac9d601ac1e799f9ada646a70ff7da0bac90c1f39';
-const SCREENSHOT_DIR =
-  'C:/Users/HP/.gemini/antigravity/brain/8f0bf5f7-3e97-41ab-9502-0e4471b6645d/scratch';
+
+function resolveScreenshotDir(testInfo: TestInfo): string {
+  const customRoot = process.env.OWNER_REVIEW_DIR?.trim();
+  if (customRoot) {
+    const projectSlug = testInfo.project.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    return path.join(customRoot, 'smoke-review', projectSlug);
+  }
+  return testInfo.outputPath('smoke-review');
+}
 
 test.use({ serviceWorkers: 'block' });
 
@@ -46,6 +54,8 @@ test('enforces exact URL origin equality without prefix matching', () => {
 test('renders complete 11-part homepage, credentials, resume View/Download, contact, fonts, and zero overflow', async ({
   page,
 }, testInfo) => {
+  const SCREENSHOT_DIR = resolveScreenshotDir(testInfo);
+  fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
   const consoleErrors: string[] = [];
   const pageErrors: string[] = [];
   const unexpectedExternalRequests: string[] = [];
@@ -92,8 +102,8 @@ test('renders complete 11-part homepage, credentials, resume View/Download, cont
     await expect(page.locator(id)).toBeVisible();
   }
 
-  // Credentials: 9 items, 5 Verify links
-  await expect(page.locator('#certifications ul li')).toHaveCount(9);
+  // Credentials: 6 items, 5 Verify links
+  await expect(page.locator('#certifications ul li')).toHaveCount(6);
   await expect(page.locator('#certifications a:has-text("Verify")')).toHaveCount(5);
 
   // All 4 project preview images use lazy loading below the fold and decode cleanly when scrolled into view
@@ -307,6 +317,8 @@ test('renders complete 11-part homepage, credentials, resume View/Download, cont
 test('renders custom 404 page with noindex, recovery links, and zero overflow', async ({
   page,
 }, testInfo) => {
+  const SCREENSHOT_DIR = resolveScreenshotDir(testInfo);
+  fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
   const res = await page.goto('/nonexistent-portfolio-route', { waitUntil: 'load' });
   expect(res?.status()).toBe(404);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
@@ -335,7 +347,7 @@ test('supports JavaScript-disabled homepage and 404 without overflow', async ({ 
   try {
     const res = await page.goto('/', { waitUntil: 'load' });
     expect(res?.status()).toBe(200);
-    await expect(page.locator('#certifications ul li')).toHaveCount(9);
+    await expect(page.locator('#certifications ul li')).toHaveCount(6);
     await expect(page.locator('#resume a[href="/Tanmay_Bhatnagar_Resume.pdf"]')).toHaveCount(2);
     await expect(page.locator('#contact a[href="mailto:tanmaybhatnagar760@gmail.com"]')).toBeVisible();
     await expect(page.getByTestId('terminal-output').getByText('ls projects/')).toBeVisible();
@@ -382,6 +394,8 @@ test('enforces global prefers-reduced-motion CSS rules', async ({ page }) => {
 test('interactive terminal executes allowlisted commands, autocomplete, history, clear, and safe navigation', async ({
   page,
 }, testInfo) => {
+  const SCREENSHOT_DIR = resolveScreenshotDir(testInfo);
+  fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
   await page.goto('/', { waitUntil: 'networkidle' });
 
   const terminal = page.getByTestId('interactive-terminal');
@@ -448,6 +462,8 @@ test('interactive terminal executes allowlisted commands, autocomplete, history,
 test('dedicated multi-page routes load cleanly with active nav and Experience certificate link', async ({
   page,
 }, testInfo) => {
+  const SCREENSHOT_DIR = resolveScreenshotDir(testInfo);
+  fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
   const routes = ['/about', '/projects', '/skills', '/experience', '/credentials', '/contact'];
   for (const route of routes) {
     const res = await page.goto(route, { waitUntil: 'load' });
@@ -525,21 +541,23 @@ test('dedicated multi-page routes load cleanly with active nav and Experience ce
   await expect(page.locator('#servicenow-virtual-internship')).toBeVisible();
 });
 
-test('credentials gallery renders 9 approved previews, 5 Verify links, accessible dialog, no-JS fallback, and equal row alignment', async ({
+test('credentials gallery renders 6 approved previews, 5 Verify links, accessible dialog, no-JS fallback, and equal row alignment', async ({
   page,
   browser,
 }, testInfo) => {
+  const SCREENSHOT_DIR = resolveScreenshotDir(testInfo);
+  fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
   await page.goto('/credentials', { waitUntil: 'load' });
 
   const cards = page.locator('[data-testid="credentials-gallery-grid"] article');
-  await expect(cards).toHaveCount(9);
+  await expect(cards).toHaveCount(6);
   await expect(page.locator('[data-testid="credentials-gallery-grid"] a.btn-verify')).toHaveCount(5);
-  await expect(page.locator('[data-testid="credentials-gallery-grid"] button[data-cert-open]')).toHaveCount(9);
+  await expect(page.locator('[data-testid="credentials-gallery-grid"] button[data-cert-open]')).toHaveCount(12);
 
-  // Scroll & verify all 9 certificate preview images decode cleanly
+  // Scroll & verify all 6 certificate preview images decode cleanly
   const certImgs = page.locator('[data-testid="credentials-gallery-grid"] article figure img');
-  await expect(certImgs).toHaveCount(9);
-  for (let i = 0; i < 9; i += 1) {
+  await expect(certImgs).toHaveCount(6);
+  for (let i = 0; i < 6; i += 1) {
     const img = certImgs.nth(i);
     await img.scrollIntoViewIfNeeded();
     await expect
@@ -554,11 +572,11 @@ test('credentials gallery renders 9 approved previews, 5 Verify links, accessibl
 
   const vpWidth = page.viewportSize()?.width ?? 1280;
   if (vpWidth >= 1024) {
-    // Verify 3x3 desktop row bounding-box alignment within 2px tolerance
+    // Verify 3x2 desktop row bounding-box alignment within 2px tolerance
     const boxes = await cards.evaluateAll((els) =>
       els.map((el) => {
         const r = el.getBoundingClientRect();
-        const imgBox = el.querySelector('figure > div')?.getBoundingClientRect();
+        const imgBox = el.querySelector('figure button > div')?.getBoundingClientRect();
         const footerBox = el.lastElementChild?.getBoundingClientRect();
         return {
           width: r.width,
@@ -571,7 +589,7 @@ test('credentials gallery renders 9 approved previews, 5 Verify links, accessibl
         };
       }),
     );
-    for (let row = 0; row < 3; row += 1) {
+    for (let row = 0; row < 2; row += 1) {
       const rowBoxes = boxes.slice(row * 3, row * 3 + 3);
       const base = rowBoxes[0]!;
       for (const b of rowBoxes) {
@@ -599,7 +617,7 @@ test('credentials gallery renders 9 approved previews, 5 Verify links, accessibl
   }
 
   // Test native <dialog> certificate viewer + Escape close + focus restoration
-  const firstTrigger = cards.first().locator('button[data-cert-open]');
+  const firstTrigger = cards.first().locator('button.btn-secondary[data-cert-open]');
   await firstTrigger.click();
   const dialog = page.locator('#certificate-viewer-dialog');
   await expect(dialog).toBeVisible();
@@ -628,7 +646,7 @@ test('credentials gallery renders 9 approved previews, 5 Verify links, accessibl
     const noJsPage = await noJsCtx.newPage();
     const res = await noJsPage.goto('/credentials', { waitUntil: 'load' });
     expect(res?.status()).toBe(200);
-    await expect(noJsPage.locator('noscript a.btn-secondary')).toHaveCount(9);
+    await expect(noJsPage.locator('noscript a.btn-secondary')).toHaveCount(6);
   } finally {
     await noJsCtx.close();
   }

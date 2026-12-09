@@ -80,24 +80,22 @@ export const ABOUT_CONTENT = {
     {
       slug: 'tracelens',
       name: 'TraceLens',
-      focus: 'Local metadata analysis, YAML privacy risk scoring, and forensic-support inspection (Python / Tkinter & Rich CLI).',
+      focus: 'Metadata analysis, privacy inspection, and digital forensics.',
     },
     {
       slug: 'nexis',
       name: 'Nexis',
-      focus: 'SHA-256 baseline generation, filesystem drift detection, and WatchService security reporting (Java 26+ CLI).',
+      focus: 'File integrity monitoring and security event reporting.',
     },
     {
       slug: 'aesora',
       name: 'Aesora',
-      focus: 'Interactive file encryption and decryption using PBKDF2-HMAC-SHA256 and AES-256-GCM via OpenSSL EVP (C++17 CLI).',
+      focus: 'Applied cryptography and authenticated file encryption.',
     },
     {
       slug: 'explainable-autism-detection',
       name: 'Explainable Autism Detection',
-      focus: 'Mock-first explainable multimodal research web prototype with fail-closed hosted upload controls (React 19 + FastAPI).',
+      focus: 'Explainable AI research and web application engineering.',
     },
   ],
-  philosophyNote:
-    'Every tool and prototype is documented with explicit assumptions, testing evidence, and known limitations.',
 } as const;

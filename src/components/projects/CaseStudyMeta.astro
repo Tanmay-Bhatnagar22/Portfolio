@@ -1,0 +1,59 @@
+---
+import type { ProjectRecord } from '../../data/types';
+
+interface Props {
+  readonly project: ProjectRecord;
+}
+
+const { project } = Astro.props;
+const highlightTech = project.technologies.slice(0, 6);
+---
+
+<aside
+  aria-label={`${project.name} technical metadata`}
+  class="bg-surface border border-subtle rounded-[8px] p-4 md:p-5 flex flex-col gap-4"
+>
+  <div class="flex flex-col gap-3">
+    <h2 class="text-xs font-mono uppercase tracking-wider text-secondary m-0">
+      Project Metadata
+    </h2>
+    <dl class="m-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+      <div>
+        <dt class="font-mono text-xs text-secondary">Identifier</dt>
+        <dd class="m-0 mt-0.5 font-mono text-xs text-terminal break-all">{project.slug}</dd>
+      </div>
+      <div>
+        <dt class="font-mono text-xs text-secondary">Status</dt>
+        <dd class="m-0 mt-0.5 text-primary">{project.statusLabel}</dd>
+      </div>
+      <div>
+        <dt class="font-mono text-xs text-secondary">License</dt>
+        <dd class="m-0 mt-0.5 text-primary">{project.license}</dd>
+      </div>
+      <div>
+        <dt class="font-mono text-xs text-secondary">Screenshots</dt>
+        <dd class="m-0 mt-0.5 font-mono text-xs text-primary">
+          {project.screenshots.length} approved captures
+        </dd>
+      </div>
+    </dl>
+  </div>
+
+  <div class="pt-3 border-t border-subtle flex flex-wrap items-center gap-2">
+    <span class="font-mono text-xs uppercase tracking-wider text-secondary mr-1">
+      Key Stack:
+    </span>
+    <ul
+      aria-label={`${project.name} key technologies`}
+      class="flex flex-wrap gap-1.5 list-none p-0 m-0"
+    >
+      {
+        highlightTech.map((tech) => (
+          <li class="font-mono text-xs px-2 py-0.5 rounded-[4px] border border-subtle bg-canvas text-secondary">
+            {tech}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</aside>

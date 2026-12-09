@@ -1,6 +1,7 @@
 ---
 import { EDUCATION } from '../data/background';
 import { ABOUT_CONTENT, PROFILE } from '../data/profile';
+import Icons from '../components/ui/Icons.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
@@ -48,35 +49,33 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     </div>
 
     <div class="mt-12">
-      <h2 class="text-[22px] font-semibold text-primary m-0 mb-5">
-        What I Build
+      <h2 class="text-[22px] font-semibold text-primary m-0 mb-4">
+        Selected Work
       </h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <ul class="divide-y divide-subtle border-y border-subtle list-none p-0 m-0">
         {
           ABOUT_CONTENT.whatIBuild.map((item) => (
-            <a
-              href={`/projects#${item.slug}`}
-              class="block bg-surface border border-subtle hover:border-interactive-border rounded-[8px] p-5 no-underline transition-colors"
-            >
-              <h3 class="text-[17px] font-semibold text-primary m-0">
-                {item.name}
-              </h3>
-              <p class="mt-2 text-sm leading-[1.6] text-secondary m-0">
-                {item.focus}
-              </p>
-            </a>
+            <li>
+              <a
+                href={`/projects/${item.slug}`}
+                class="group flex items-center justify-between gap-4 py-4 px-2 -mx-2 rounded-[8px] no-underline hover:bg-surface/60 transition-colors"
+              >
+                <div class="min-w-0">
+                  <h3 class="text-[17px] font-semibold text-primary group-hover:text-interactive transition-colors m-0">
+                    {item.name}
+                  </h3>
+                  <p class="mt-1 text-sm leading-[1.6] text-secondary m-0">
+                    {item.focus}
+                  </p>
+                </div>
+                <span class="text-secondary group-hover:text-interactive transition-colors shrink-0">
+                  <Icons name="arrow-right" size={18} />
+                </span>
+              </a>
+            </li>
           ))
         }
-      </div>
-    </div>
-
-    <div class="mt-12 bg-surface border border-subtle rounded-[8px] p-6">
-      <h2 class="text-[18px] font-semibold text-primary m-0 mb-2">
-        Engineering Philosophy
-      </h2>
-      <p class="text-[15px] leading-[1.65] text-secondary m-0 prose-editorial">
-        {ABOUT_CONTENT.philosophyNote}
-      </p>
+      </ul>
     </div>
   </section>
 

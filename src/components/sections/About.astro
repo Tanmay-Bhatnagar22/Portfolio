@@ -1,5 +1,6 @@
 ---
 import { ABOUT_CONTENT, PROFILE } from '../../data/profile';
+import Icons from '../ui/Icons.astro';
 ---
 
 <section
@@ -8,22 +9,25 @@ import { ABOUT_CONTENT, PROFILE } from '../../data/profile';
   class="container-editorial section-spacing border-t border-subtle"
 >
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
-    <div class="lg:col-span-4 space-y-3">
+    <div class="lg:col-span-4">
       <h2
         id="about-heading"
         class="text-[24px] md:text-[30px] font-semibold leading-[1.25] tracking-[-0.015em] text-primary m-0"
       >
         About
       </h2>
-      <p class="text-sm text-secondary m-0">
+      <p class="mt-3 text-sm leading-[1.6] text-secondary m-0">
         {ABOUT_CONTENT.headline}
       </p>
-      <a
-        href="/about"
-        class="btn-secondary"
-      >
-        Full About &amp; Education &rarr;
-      </a>
+      <div class="mt-5">
+        <a
+          href="/about"
+          class="btn-secondary"
+        >
+          Full About &amp; Education
+          <Icons name="arrow-right" size={16} />
+        </a>
+      </div>
     </div>
 
     <div class="lg:col-span-8 space-y-6">

@@ -41,7 +41,6 @@ export interface AboutContent {
   readonly expandedParagraphs: readonly string[];
   readonly interestGroups: readonly AboutInterestGroup[];
   readonly whatIBuild: readonly AboutProjectSummary[];
-  readonly philosophyNote: string;
 }
 
 export interface PersonalProfile {
@@ -91,6 +90,114 @@ export interface ProjectVerificationMetadata {
   readonly screenshotsApproved: boolean;
 }
 
+export interface ArchitectureLayer {
+  readonly layer: string;
+  readonly components: readonly string[];
+  readonly responsibility: string;
+}
+
+export interface ArchitectureConnection {
+  readonly targetId: string;
+  readonly label: string;
+  readonly direction?: 'to' | 'from' | 'bidirectional';
+}
+
+export interface ArchitectureNode {
+  readonly id: string;
+  readonly name: string;
+  readonly role: string;
+  readonly group: string;
+  readonly summary: string;
+  readonly responsibilities: readonly string[];
+  readonly technologies: readonly string[];
+  readonly inputs?: readonly string[];
+  readonly outputs?: readonly string[];
+  readonly connections: readonly ArchitectureConnection[];
+  readonly securityBoundary?: string;
+  readonly sourceRef?: string;
+}
+
+export type ArchitectureLayoutKind =
+  | 'branched-hub'
+  | 'dual-mode'
+  | 'split-crypto'
+  | 'policy-gateway';
+
+export interface ProjectArchitecture {
+  readonly slug: ProjectSlug;
+  readonly layoutKind: ArchitectureLayoutKind;
+  readonly overviewNote: string;
+  readonly nodes: readonly ArchitectureNode[];
+  readonly flowSummary: string;
+}
+
+export type DecisionClassification =
+  | 'documented-decision'
+  | 'implementation-analysis';
+
+export interface EngineeringDecisionRecord {
+  readonly id: string;
+  readonly projectSlug: ProjectSlug;
+  readonly title: string;
+  readonly classification: DecisionClassification;
+  readonly choice: string;
+  readonly context: string;
+  readonly rationale: string;
+  readonly alternatives?: readonly string[];
+  readonly consequences: readonly string[];
+  readonly tradeOffs: readonly string[];
+  readonly sourceRef?: string;
+  readonly sourceUrl?: string;
+}
+
+export interface CaseStudySectionLink {
+  readonly id: string;
+  readonly href: string;
+  readonly label: string;
+}
+
+export type LabSampleId = 'image' | 'document' | 'audio';
+
+export interface LabMetadataField {
+  readonly id: string;
+  readonly label: string;
+  readonly exampleValue: string;
+  readonly designatedForRemoval: boolean;
+  readonly explanation: string;
+}
+
+export interface LabSampleRecord {
+  readonly id: LabSampleId;
+  readonly label: string;
+  readonly filename: string;
+  readonly format: string;
+  readonly contextNote: string;
+  readonly fields: readonly LabMetadataField[];
+}
+
+export interface LabSimulationState {
+  readonly selectedSampleId: LabSampleId;
+  readonly sanitized: boolean;
+}
+
+export interface LabCounters {
+  readonly totalFields: number;
+  readonly sensitiveRemaining: number;
+  readonly removedCount: number;
+  readonly totalDesignated: number;
+}
+
+export interface CryptographicParameter {
+  readonly parameter: string;
+  readonly value: string;
+}
+
+export interface ResearchContext {
+  readonly summary: string;
+  readonly metricsNote: string;
+  readonly uploadPolicyNote: string;
+}
+
 export interface ProjectRecord {
   readonly slug: ProjectSlug;
   readonly name: string;
@@ -104,6 +211,12 @@ export interface ProjectRecord {
   readonly purposeAndMotivation: string;
   readonly ownerRole: string;
   readonly technicalArchitecture: string;
+  readonly architectureLayers?: readonly ArchitectureLayer[];
+  readonly architectureDataFlow?: string;
+  readonly packagingAndDistribution?: string;
+  readonly cryptographicSpec?: readonly CryptographicParameter[];
+  readonly securityAuditDisclosure?: string;
+  readonly researchContext?: ResearchContext;
   readonly technologies: readonly string[];
   readonly coreFunctionality: readonly string[];
   readonly securityConsiderations: readonly string[];

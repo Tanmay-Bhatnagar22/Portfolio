@@ -4,9 +4,9 @@ This repository contains the development of a professional developer portfolio f
 
 ## Development Status
 
-- **Current Stage:** Active implementation (`v1.0.0` — Phases 1–4 implemented, Batch 4.4 revision in verification).
+- **Current Stage:** Active implementation (`v1.0.0` — Phases 1–5 + Batch 5.2–5.6 refinements complete, 12 static HTML pages verified).
 - **Specifications:** Product, content, design, architecture, security, agent operating rules, and roadmap specifications are maintained in the repository.
-- **Implementation:** Hybrid multi-page static Astro site (`/`, `/about`, `/projects`, `/skills`, `/experience`, `/credentials`, `/contact`, `/404`) with a hydrated macOS-inspired React interactive terminal (`InteractiveTerminal.tsx`, `client:idle`). Phase 5 (`/projects/<slug>` individual case study pages) is next.
+- **Implementation:** Static-first Astro site (`/`, `/about`, `/projects`, `/skills`, `/experience`, `/credentials`, `/contact`, `/projects/tracelens`, `/projects/nexis`, `/projects/aesora`, `/projects/explainable-autism-detection`, `/404`) with a hydrated macOS-inspired React interactive terminal (`InteractiveTerminal.tsx`, `client:idle`). Phase 6 formal closure and Phase 7 (Security, Privacy and SEO) are next.
 - **Deployment:** Production deployment has not occurred.
 - **Target Initial Launch:** December 6, 2026, subject to mandatory verification and release gates.
 
@@ -15,11 +15,11 @@ This repository contains the development of a professional developer portfolio f
 - Responsive static-first homepage and dedicated routes (`/about`, `/projects`, `/skills`, `/experience`, `/credentials`, `/contact`) using the `Midnight Terminal` visual identity and `Technical Editorial` layout.
 - Client-side macOS-inspired interactive terminal (`client:idle`) supporting 15 mandatory allowlisted commands plus safe shell-style navigation (`about`, `ls`, `cd`, `pwd`, `projects`).
 - Conventional navigation that operates independently of JavaScript and the interactive terminal.
-- Four individual project case study pages (`/projects/<slug>`, planned in Phase 5).
+- Four individual project case study pages (`/projects/tracelens`, `/projects/nexis`, `/projects/aesora`, `/projects/explainable-autism-detection`) with interactive component-topology architecture explorers, evidence-backed engineering decision records, responsive `On This Page` quick navigation, a TraceLens-exclusive synthetic Metadata Privacy Lab simulation, 17 approved screenshots, clickable zoomable `<dialog>` inspection, and disclosed limitations.
 - Audited technical skills, experience (with internship certificate link), and education sections.
-- Certifications and credentials with sanitized certificate previews (`View Certificate`) and public verification links (`Verify`) where available.
+- Certifications and credentials (6 retained public entries) with sanitized certificate previews (clickable image & `View Certificate` native `<dialog>`) and public verification links (`Verify`) for 5 issuer-verifiable credentials.
 - Static resume viewing and downloading (`/Tanmay_Bhatnagar_Resume.pdf`).
-- Direct professional contact links (email, GitHub, and LinkedIn).
+- Direct professional contact links (`Get in touch`: email with `Copy Email`, GitHub, and LinkedIn; no contact form).
 - Accessibility (`WCAG 2.2 AA`), security, and privacy-focused implementation.
 
 ## Selected Projects
@@ -29,7 +29,7 @@ The initial release features four approved projects:
 - **TraceLens** ([GitHub](https://github.com/Tanmay-Bhatnagar22/TraceLens)) — Local, deterministic Python toolkit (Tkinter desktop GUI and `argparse`/Rich CLI) for extracting, analyzing, editing, sanitizing, and reporting file metadata with a configurable YAML privacy risk engine and forensic-support heuristics.
 - **Nexis** ([GitHub](https://github.com/Tanmay-Bhatnagar22/Nexis)) — Lightweight, self-contained Java CLI tool for SHA-256 baseline generation, file integrity verification, real-time top-level directory monitoring, and security event reporting.
 - **Aesora** ([GitHub](https://github.com/Tanmay-Bhatnagar22/Aesora)) — Interactive C++17 CLI file encryption and decryption utility backed by OpenSSL `libcrypto` (`EVP`), using PBKDF2-HMAC-SHA256 and AES-256-GCM authenticated encryption.
-- **Explainable Autism Detection** ([GitHub](https://github.com/Tanmay-Bhatnagar22/Explainable-Autism-Detection)) — Academic research web application prototype (React and FastAPI) demonstrating an explainable multimodal workflow in strict synthetic/mock-only mode (`MODEL_MODE=mock`; not clinically validated).
+- **Explainable Autism Detection** ([GitHub](https://github.com/Tanmay-Bhatnagar22/Explainable-Autism-Detection)) — Academic research web application prototype (React and FastAPI) demonstrating an explainable multimodal workflow using simulated inference outputs (not clinically validated).
 
 ## Approved Technology Stack
 

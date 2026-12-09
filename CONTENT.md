@@ -35,13 +35,15 @@ The following content decisions are finalized (`OWNER-CONFIRMED`) and must not b
 | Resume Delivery | Static PDF (`Tanmay_Bhatnagar_Resume.pdf`) supporting both viewing and downloading | OWNER-CONFIRMED |
 | Contact Channels | Professional email, GitHub, and LinkedIn | OWNER-CONFIRMED |
 | Contact Form | Excluded (no contact form or backend submission) | EXCLUDED |
-| Certifications Presentation | Compact text overview on `/` with dedicated `/credentials` visual gallery (9 owner-approved sanitized previews + 5 verification links) | OWNER-CONFIRMED (Batch 4.4.3) |
+| Certifications Presentation | Compact text overview on `/` with dedicated `/credentials` visual gallery (6 owner-approved sanitized previews + 5 verification links; 3 NPTEL credentials excluded in Batch 5.2) | OWNER-CONFIRMED (Batch 5.2) |
 | Project Imagery | Actual application screenshots and existing original project logos | OWNER-CONFIRMED |
 | Testimonials | Excluded | EXCLUDED |
 | GitHub Activity Graphs | Excluded | EXCLUDED |
 | GitHub Resume Automation | Excluded from initial release | EXCLUDED |
 | Vityarthi and MATLAB Certifications | Excluded | EXCLUDED |
 | Emojis | Prohibited across all website content, UI, and documentation | EXCLUDED |
+| Case Study Interactive Architecture & Decision Records (Batch 5.5) | Evidence-backed interactive component-topology nodes (`src/data/project-architecture.ts`) and 12 Engineering Decision Records (`src/data/engineering-decisions.ts`, 3 per project) distinguishing documented choices from objective architectural analysis; Metadata Privacy Lab reserved for Batch 5.6; Engineering Notes/Journal excluded | OWNER-CONFIRMED (Batch 5.5) |
+| TraceLens Metadata Privacy Lab (Batch 5.6) | Educational synthetic metadata simulation exclusive to `/projects/tracelens#metadata-privacy-lab` (`Image`, `Document`, `Audio` synthetic samples, derived counters, `<noscript>` fallback, zero real-file processing or uploads); Engineering Notes/Journal, blogs, command palettes, and contact forms excluded | OWNER-CONFIRMED (Batch 5.6) |
 
 ---
 
@@ -136,7 +138,7 @@ TraceLens is the primary project showcase and must receive greater visual promin
 | 15. Actual application screenshot inventory | **20 staged screenshots** in `projects/TraceLens/Screenshots/` (`9` GUI + `11` CLI), plus `1` logo (`Metadata.png`, `21` PNGs total). Primary GUI views are clean; `gui_history_tab.png` and CLI captures with PowerShell prompts require sanitization. | SOURCE-VERIFIED (staged image inspection) |
 | 16. Repository URL | `https://github.com/Tanmay-Bhatnagar22/TraceLens` | OWNER-CONFIRMED / SOURCE-VERIFIED |
 | 17. Live demonstration URL | Not applicable (local desktop GUI and CLI toolkit). | SOURCE-VERIFIED (`README.md`) |
-| 18. Download or release URL | `https://github.com/Tanmay-Bhatnagar22/TraceLens/releases/tag/v2.0.0-cli` | SOURCE-VERIFIED (`/releases/latest` redirect) |
+| 18. Download or release URL | `https://github.com/Tanmay-Bhatnagar22/TraceLens/releases` (all-releases destination per Batch 5.3; historical `v2.0.0-cli` tag verified via `/releases/latest`) | SOURCE-VERIFIED (`/releases/latest` redirect; Batch 5.3) |
 | 19. License information | MIT License (`Copyright (c) 2026 Tanmay Bhatnagar`). | SOURCE-VERIFIED (`LICENSE`) |
 | 20. Source references and verification status | `README.md`, `pyproject.toml`, `LICENSE` on `main` (`48cf9141746e0c10aa7fa862c229eddca43b3069`); `version-2` branch (`6d1deb73c273e5aa616b2e50db3a205417d8c07e`) also present. | SOURCE-VERIFIED (committed `main`); asset privacy review PENDING |
 
@@ -212,7 +214,7 @@ Editorial and accuracy constraints (`PRD.md` `FR-006`):
 |---|---|---|
 | 1. Display name | Explainable Autism Detection | OWNER-CONFIRMED / SOURCE-VERIFIED (`README.md`) |
 | 2. Stable content identifier | `explainable-autism-detection` | OWNER-CONFIRMED |
-| 3. Short project summary | Academic research web application prototype (React 19 + FastAPI) demonstrating an explainable multimodal workflow (facial emotion and behavioural movement branches) in strict synthetic/mock-only mode (`MODEL_MODE=mock`). | OWNER-CONFIRMED / SOURCE-VERIFIED (`README.md`, `render.yaml`) |
+| 3. Short project summary | Academic research web application prototype (React 19 + FastAPI) demonstrating an explainable multimodal workflow (facial emotion and behavioural movement branches) using simulated inference outputs. | OWNER-CONFIRMED / SOURCE-VERIFIED (`README.md`, `render.yaml`, Batch 5.3) |
 | 4. Problem statement | Demonstrate an explainable, privacy-conscious web interface for multimodal autism screening research workflows without exposing sensitive user media or fabricating clinical/explainability claims prior to validated model integration. | SOURCE-VERIFIED (`README.md`) |
 | 5. Purpose and motivation | Serve as an interactive research and engineering demonstration separating UI/API engineering, upload validation, and security boundaries from future trained model integration. | SOURCE-VERIFIED (`README.md`) |
 | 6. Owner contribution and role | Developer (`personal-details.md`): built and deployed React/FastAPI/Docker research web application, mock inference demo endpoints, media validation, automated tests, container hardening, and Render deployment (`LICENSE` attributes `Explainable-Autism-Detection Contributors`). | OWNER-CONFIRMED (`personal-details.md`) / SOURCE-VERIFIED (`LICENSE`) |
@@ -282,9 +284,9 @@ Professional Experience is a **mandatory** section under `PRD.md` (`FR-001`). Pe
 
 ## 11. Certifications
 
-Certifications is a **mandatory** section under `PRD.md` (`FR-001`). Exclusions: **Vityarthi** and **MATLAB** certifications are explicitly `EXCLUDED` (none are present in the staged credentials). Original certificate PDFs must **not** be published or copied into the website (`EXCLUDED` as public assets). Per owner decision (Batch 4.4.3), the 9 individually sanitized, metadata-stripped certificate previews in `src/assets/credentials/*.png` (redacting raw credential IDs, NPTEL roll numbers, passport photos, and verification QR codes) are approved for the `/credentials` visual gallery and native `<dialog>` viewer, while official public verification URLs are preserved for the 5 issuer-verifiable credentials.
+Certifications is a **mandatory** section under `PRD.md` (`FR-001`). Exclusions: **Vityarthi**, **MATLAB**, and (per Batch 5.2 owner revision) **NPTEL** certifications are `EXCLUDED` from public portfolio presentation. Original certificate PDFs must **not** be published or copied into the website (`EXCLUDED` as public assets). Per owner decision (Batch 4.4.3 & Batch 5.2), the 6 individually sanitized, metadata-stripped certificate previews in `src/assets/credentials/*.png` (redacting raw credential IDs and verification QR codes) are approved for the `/credentials` visual gallery (`3×2` desktop / `2×3` tablet / `1×6` mobile) with clickable preview images and `View Certificate` native `<dialog>` viewer, while official public verification URLs are preserved for the 5 issuer-verifiable credentials.
 
-### Verified Credential Inventory (`credentials.md` + 9 Inspected PDFs)
+### Verified Credential Inventory (`credentials.md` + 6 Retained Public Entries)
 
 | # | Official Credential Title (from PDF) | Issuing Organization | Issue Date | Credential Type | Public Verification URL | Domain | Verification Status |
 |---|---|---|---|---|---|---|---|
@@ -294,9 +296,8 @@ Certifications is a **mandatory** section under `PRD.md` (`FR-001`). Exclusions:
 | 4 | The Bits and Bytes of Computer Networking | Google (via Coursera) | February 7, 2026 | Course Completion Certificate | `https://coursera.org/verify/TWPFA2E7GTWM` (HTTP `200`) | Computer Networking | OWNER-CONFIRMED / SOURCE-VERIFIED (PDF + HTTP `200`) |
 | 5 | Cybersecurity Fundamentals | IBM SkillsBuild | May 16, 2025 | Digital Badge / Training Credential | `https://www.credly.com/badges/1bb0f5c6-936e-4082-b000-49b9d1c8a924` (HTTP `200`) | Cybersecurity | OWNER-CONFIRMED / SOURCE-VERIFIED (PDF + HTTP `200`) |
 | 6 | Virtual Internship Program | ServiceNow University (with AICTE & SmartBridge) | May 25, 2026 | Virtual Internship / Training Certificate of Completion | None provided | Enterprise Workflows / IT | OWNER-CONFIRMED / SOURCE-VERIFIED (PDF; also listed under Professional Experience) |
-| 7 | Blockchain and its Applications | NPTEL (IIT Kharagpur / SWAYAM) | Jan–Apr 2026 | Academic Course Completion Certificate | None provided | Blockchain | OWNER-CONFIRMED / SOURCE-VERIFIED (PDF) |
-| 8 | CYBER SECURITY AND PRIVACY | NPTEL (IIT Madras / SWAYAM) | Jul–Oct 2026 | Academic Course Completion Certificate | None provided | Cybersecurity & Privacy | OWNER-CONFIRMED / SOURCE-VERIFIED (PDF) |
-| 9 | ENTREPRENEURSHIP | NPTEL (IIT Madras / SWAYAM) | Jul–Oct 2026 | Academic Course Completion Certificate | None provided | Entrepreneurship | OWNER-CONFIRMED / SOURCE-VERIFIED (PDF) |
+
+*Historical Note (Batch 5.2):* Three NPTEL academic course certificates (*Blockchain and its Applications*, *CYBER SECURITY AND PRIVACY*, *ENTREPRENEURSHIP*) were previously staged and sanitized in Batch 4.4.3 and removed from public portfolio content and `src/assets/credentials/` in Batch 5.2 per owner scope revision. All 9 original PDFs remain private in `../Portfolio-Assets/`.
 
 *Note:* HTTP `200` on ShareBadge/Credly/Coursera URLs confirms endpoint reachability only, not independent cryptographic/account authentication. NPTEL PDFs contain passport-style personal photos and Roll Numbers; original PDFs remain `EXCLUDED` from publication.
 

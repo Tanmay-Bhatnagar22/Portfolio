@@ -1,0 +1,1169 @@
+---
+import type { ArchitectureNode, ProjectArchitecture } from '../../data/types';
+import Icons from '../ui/Icons.astro';
+
+interface Props {
+  readonly projectName: string;
+  readonly architecture: ProjectArchitecture;
+}
+
+const { projectName, architecture } = Astro.props;
+
+const nodeById = new Map<string, ArchitectureNode>(
+  architecture.nodes.map((node) => [node.id, node]),
+);
+
+const defaultNode = architecture.nodes[0];
+
+// Pre-build serialized JSON payload for the single shared inspector panel (escaped safely)
+const nodesPayload = architecture.nodes.map((node) => ({
+  id: node.id,
+  name: node.name,
+  role: node.role,
+  group: node.group,
+  summary: node.summary,
+  responsibilities: node.responsibilities,
+  technologies: node.technologies,
+  inputs: node.inputs ?? [],
+  outputs: node.outputs ?? [],
+  connections: node.connections.map((conn) => ({
+    targetId: conn.targetId,
+    targetName: nodeById.get(conn.targetId)?.name ?? conn.targetId,
+    label: conn.label,
+    direction: conn.direction ?? 'to',
+  })),
+  securityBoundary: node.securityBoundary ?? '',
+  sourceRef: node.sourceRef ?? '',
+}));
+
+function getNode(id: string): ArchitectureNode {
+  const found = nodeById.get(id);
+  if (!found) {
+    throw new Error(`Missing architecture node "${id}" in ${architecture.slug}`);
+  }
+  return found;
+}
+
+const isTraceLens = architecture.layoutKind === 'branched-hub';
+const isNexis = architecture.layoutKind === 'dual-mode';
+const isAesora = architecture.layoutKind === 'split-crypto';
+const isEad = architecture.layoutKind === 'policy-gateway';
+---
+
+<div
+  role="region"
+  aria-label={`${projectName} interactive software architecture`}
+  data-architecture-root
+  data-arch-layout={architecture.layoutKind}
+  data-arch-nodes={JSON.stringify(nodesPayload)}
+  class="mt-5 rounded-[8px] border border-subtle bg-surface p-4 md:p-5"
+>
+  <p class="m-0 text-sm leading-[1.6] text-secondary prose-editorial">
+    {architecture.overviewNote}
+  </p>
+
+  <!-- Progressive-enhancement interactive connected diagram + single shared inspector -->
+  <div class="js-arch-interactive mt-4 flex flex-col gap-4">
+    <div class="rounded-[8px] border border-subtle bg-canvas p-3.5 md:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h3 class="text-xs font-mono uppercase tracking-wider text-secondary m-0">
+          Connected Architecture Diagram — Select a node to inspect
+        </h3>
+        <div class="flex flex-wrap items-center gap-3 font-mono text-[11px] text-secondary">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="inline-block w-4 h-0.5 bg-interactive" aria-hidden="true"></span>
+            Active flow
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="inline-block w-4 border-t border-dashed border-secondary" aria-hidden="true"></span>
+            Inactive / conditional
+          </span>
+          <span>{architecture.nodes.length} nodes</span>
+        </div>
+      </div>
+
+      {/* =====================================================================
+          1. TRACELENS — Branched Hub (10 nodes)
+         ===================================================================== */}
+      {isTraceLens && (
+        <div class="arch-diagram-canvas flex flex-col gap-2" data-arch-diagram="branched-hub">
+          {/* Tier 1: Parallel Presentation */}
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {[getNode('tl-gui'), getNode('tl-cli')].map((node) => (
+              <button
+                type="button"
+                data-arch-node-btn={node.id}
+                aria-pressed={node.id === defaultNode.id ? 'true' : 'false'}
+                class="arch-node-btn"
+              >
+                <span class="arch-node-meta">{node.group} · {node.role}</span>
+                <span class="arch-node-title">{node.name}</span>
+              </button>
+            ))}
+          </div>
+
+          {/* Connectors: GUI + CLI -> ServiceContainer */}
+          <div class="arch-svg-connector" aria-hidden="true">
+            <svg viewBox="0 0 800 44" class="hidden sm:block w-full h-11" fill="none">
+              <defs>
+                <marker id="tl-arrow-1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
+                </marker>
+              </defs>
+              <path d="M 200 0 L 200 20 L 400 20 L 400 40" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#tl-arrow-1)" />
+              <path d="M 600 0 L 600 20 L 400 20" stroke="#7AA2F7" stroke-width="1.75" />
+            </svg>
+            <svg viewBox="0 0 320 28" class="block sm:hidden w-full h-7" fill="none">
+              <defs>
+                <marker id="tl-arrow-1m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
+                </marker>
+              </defs>
+              <path d="M 160 0 L 160 24" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#tl-arrow-1m)" />
+            </svg>
+          </div>
+
+          {/* Tier 2: ServiceContainer Hub + Unimplemented TraceAi Stub */}
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+            <div class="md:col-span-7 md:col-start-1">
+              {(() => {
+                const hub = getNode('tl-container');
+                return (
+                  <button
+                    type="button"
+                    data-arch-node-btn={hub.id}
+                    aria-pressed={hub.id === defaultNode.id ? 'true' : 'false'}
+                    class="arch-node-btn w-full"
+                  >
+                    <span class="arch-node-meta">{hub.group} · {hub.role}</span>
+                    <span class="arch-node-title">{hub.name}</span>
+                  </button>
+                );
+              })()}
+            </div>
+
+            <div class="hidden md:flex md:col-span-2 items-center justify-center" aria-hidden="true">
+              <svg viewBox="0 0 100 32" class="w-full h-8" fill="none">
+                <line x1="0" y1="16" x2="96" y2="16" stroke="#8B98A9" stroke-width="1.5" stroke-dasharray="4 4" />
+              </svg>
+            </div>
+
+            <div class="md:col-span-3 rounded-[6px] border border-dashed border-interactive-border/60 bg-surface/40 p-2">
+              <span class="block font-mono text-[10px] uppercase tracking-wider text-secondary mb-1.5">
+                Reserved Scope (Inactive)
+              </span>
+              {(() => {
+                const stub = getNode('tl-ai-stub');
+                return (
+                  <button
+                    type="button"
+                    data-arch-node-btn={stub.id}
+                    aria-pressed={stub.id === defaultNode.id ? 'true' : 'false'}
+                    class="arch-node-btn arch-node-stub w-full"
+                  >
+                    <span class="arch-node-meta">{stub.role}</span>
+                    <span class="arch-node-title">{stub.name}</span>
+                  </button>
+                );
+              })()}
+            </div>
+          </div>
+
+          {/* Connectors: ServiceContainer -> 4 Core Engines */}
+          <div class="arch-svg-connector" aria-hidden="true">
+            <svg viewBox="0 0 800 48" class="hidden md:block w-full h-12" fill="none">
+              <defs>
+                <marker id="tl-arrow-2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
+                </marker>
+              </defs>
+              <path d="M 240 0 L 240 20 L 100 20 L 100 44" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#tl-arrow-2)" />
+              <path d="M 240 20 L 300 20 L 300 44" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#tl-arrow-2)" />
+              <path d="M 240 20 L 500 20 L 500 44" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#tl-arrow-2)" />
+              <path d="M 240 20 L 700 20 L 700 44" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#tl-arrow-2)" />
+            </svg>
+            <svg viewBox="0 0 320 28" class="block md:hidden w-full h-7" fill="none">
+              <defs>
+                <marker id="tl-arrow-2m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
+                </marker>
+              </defs>
+              <path d="M 160 0 L 160 24" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#tl-arrow-2m)" />
+            </svg>
+          </div>
+
+          {/* Tier 3: Core Engines (Extractor -> Risk -> Reporter, Editor) */}
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5 items-stretch">
+            {[getNode('tl-extractor'), getNode('tl-risk'), getNode('tl-reporter'), getNode('tl-editor')].map((node, idx) => (
+              <div class="relative flex flex-col">
+                <button
+                  type="button"
+                  data-arch-node-btn={node.id}
+                  aria-pressed={node.id === defaultNode.id ? 'true' : 'false'}
+                  class="arch-node-btn h-full"
+                >
+                  <span class="arch-node-meta">{node.group}</span>
+                  <span class="arch-node-title">{node.name}</span>
+                  <span class="arch-node-role">{node.role}</span>
+                </button>
+                {idx < 2 && (
+                  <span class="hidden md:flex items-center justify-center absolute -right-3 top-1/2 -translate-y-1/2 z-10 text-interactive font-mono text-xs bg-canvas px-0.5" aria-hidden="true">
+                    →
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+
+          {/* Connectors: Core Engines -> Persistence & Local Filesystem */}
+          <div class="arch-svg-connector" aria-hidden="true">
+            <svg viewBox="0 0 800 48" class="hidden md:block w-full h-12" fill="none">
+              <defs>
+                <marker id="tl-arrow-3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
+                </marker>
+                <marker id="tl-arrow-3-rev" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 9 1 L 0 5 L 9 9 z" fill="#8B98A9" />
+                </marker>
+              </defs>
+              {/* Extractor -> DB */}
+              <path d="M 100 0 L 100 22 L 200 22 L 200 44" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#tl-arrow-3)" />
+              {/* Filesystem -> Extractor (read) */}
+              <path d="M 130 4 L 130 30 L 560 30 L 560 44" stroke="#8B98A9" stroke-width="1.5" marker-start="url(#tl-arrow-3-rev)" />
+              {/* Reporter -> Filesystem */}
+              <path d="M 500 0 L 500 22 L 600 22 L 600 44" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#tl-arrow-3)" />
+              {/* Editor -> Filesystem */}
+              <path d="M 700 0 L 700 22 L 640 22 L 640 44" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#tl-arrow-3)" />
+            </svg>
+            <svg viewBox="0 0 320 28" class="block md:hidden w-full h-7" fill="none">
+              <defs>
+                <marker id="tl-arrow-3m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
+                </marker>
+              </defs>
+              <path d="M 160 0 L 160 24" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#tl-arrow-3m)" />
+            </svg>
+          </div>
+
+          {/* Tier 4: Local Persistence & Host Boundary */}
+          <div class="rounded-[6px] border border-subtle bg-surface/50 p-3">
+            <span class="block font-mono text-[10px] uppercase tracking-wider text-secondary mb-2">
+              100% Local Host Trust Boundary (Zero Network Calls in v2.0.0)
+            </span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center relative">
+              {[getNode('tl-db'), getNode('tl-filesystem')].map((node, idx) => (
+                <div class="relative">
+                  <button
+                    type="button"
+                    data-arch-node-btn={node.id}
+                    aria-pressed={node.id === defaultNode.id ? 'true' : 'false'}
+                    class="arch-node-btn w-full"
+                  >
+                    <span class="arch-node-meta">{node.group} · {node.role}</span>
+                    <span class="arch-node-title">{node.name}</span>
+                  </button>
+                  {idx === 0 && (
+                    <span class="hidden sm:flex items-center justify-center absolute -right-3.5 top-1/2 -translate-y-1/2 z-10 text-interactive font-mono text-xs bg-surface px-0.5" aria-hidden="true">
+                      →
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =====================================================================
+          2. NEXIS — Dual Mode (7 nodes)
+         ===================================================================== */}
+      {isNexis && (
+        <div class="arch-diagram-canvas flex flex-col gap-2" data-arch-diagram="dual-mode">
+          {/* Tier 1: CLI Entrypoint */}
+          <div class="max-w-md mx-auto w-full">
+            {(() => {
+              const cli = getNode('nx-cli');
+              return (
+                <button
+                  type="button"
+                  data-arch-node-btn={cli.id}
+                  aria-pressed={cli.id === defaultNode.id ? 'true' : 'false'}
+                  class="arch-node-btn w-full"
+                >
+                  <span class="arch-node-meta">{cli.group} · {cli.role}</span>
+                  <span class="arch-node-title">{cli.name}</span>
+                </button>
+              );
+            })()}
+          </div>
+
+          {/* Connectors: CLI -> Batch Path (left) + Watch Path (right) */}
+          <div class="arch-svg-connector" aria-hidden="true">
+            <svg viewBox="0 0 800 44" class="hidden md:block w-full h-11" fill="none">
+              <defs>
+                <marker id="nx-arrow-1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
+                </marker>
+              </defs>
+              <path d="M 400 0 L 400 18 L 200 18 L 200 40" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#nx-arrow-1)" />
+              <path d="M 400 18 L 600 18 L 600 40" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#nx-arrow-1)" />
+            </svg>
+            <svg viewBox="0 0 320 28" class="block md:hidden w-full h-7" fill="none">
+              <defs>
+                <marker id="nx-arrow-1m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
+                </marker>
+              </defs>
+              <path d="M 160 0 L 160 24" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#nx-arrow-1m)" />
+            </svg>
+          </div>
+
+          {/* Tier 2: Parallel Dual Modes */}
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+            {/* Batch Recursive Path */}
+            <div class="rounded-[6px] border border-subtle bg-surface/50 p-3 flex flex-col gap-2">
+              <span class="font-mono text-[10px] uppercase tracking-wider text-interactive">
+                Batch Mode (Recursive · NOFOLLOW_LINKS)
+              </span>
+              {[getNode('nx-scanner'), getNode('nx-hasher'), getNode('nx-comparator')].map((node, idx) => (
+                <div class="flex flex-col items-center gap-1.5">
+                  <button
+                    type="button"
+                    data-arch-node-btn={node.id}
+                    aria-pressed={node.id === defaultNode.id ? 'true' : 'false'}
+                    class="arch-node-btn w-full"
+                  >
+                    <span class="arch-node-meta">{node.role}</span>
+                    <span class="arch-node-title">{node.name}</span>
+                  </button>
+                  {idx < 2 && (
+                    <span class="font-mono text-xs text-interactive" aria-hidden="true">↓</span>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {/* Real-Time Top-Level Watch Path */}
+            <div class="rounded-[6px] border border-subtle bg-surface/50 p-3 flex flex-col justify-between gap-3">
+              <div>
+                <span class="block font-mono text-[10px] uppercase tracking-wider text-secondary mb-2">
+                  Watch Mode (Top-Level Only · Non-Recursive)
+                </span>
+                {(() => {
+                  const mon = getNode('nx-monitor');
+                  return (
+                    <button
+                      type="button"
+                      data-arch-node-btn={mon.id}
+                      aria-pressed={mon.id === defaultNode.id ? 'true' : 'false'}
+                      class="arch-node-btn w-full"
+                    >
+                      <span class="arch-node-meta">{mon.role}</span>
+                      <span class="arch-node-title">{mon.name}</span>
+                    </button>
+                  );
+                })()}
+              </div>
+
+              <div class="rounded-[6px] border border-dashed border-subtle bg-canvas/70 p-2.5 text-xs text-secondary font-mono">
+                <p class="m-0">← Hashes changed top-level files via HashCalculator</p>
+                <p class="m-0 mt-1">↓ Routes real-time events to Alert &amp; Audit Logger</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Connectors: Both Modes -> Alerting & Persistence */}
+          <div class="arch-svg-connector" aria-hidden="true">
+            <svg viewBox="0 0 800 44" class="hidden md:block w-full h-11" fill="none">
+              <defs>
+                <marker id="nx-arrow-2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
+                </marker>
+              </defs>
+              <path d="M 200 0 L 200 40" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#nx-arrow-2)" />
+              <path d="M 600 0 L 600 20 L 240 20 L 240 40" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#nx-arrow-2)" />
+              <path d="M 320 0 L 320 12 L 600 12 L 600 40" stroke="#8B98A9" stroke-width="1.5" marker-end="url(#nx-arrow-2)" />
+            </svg>
+            <svg viewBox="0 0 320 28" class="block md:hidden w-full h-7" fill="none">
+              <defs>
+                <marker id="nx-arrow-2m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
+                </marker>
+              </defs>
+              <path d="M 160 0 L 160 24" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#nx-arrow-2m)" />
+            </svg>
+          </div>
+
+          {/* Tier 3: Alerting & Local Persistence */}
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch relative">
+            {[getNode('nx-alert'), getNode('nx-persistence')].map((node, idx) => (
+              <div class="relative flex flex-col">
+                <button
+                  type="button"
+                  data-arch-node-btn={node.id}
+                  aria-pressed={node.id === defaultNode.id ? 'true' : 'false'}
+                  class="arch-node-btn h-full"
+                >
+                  <span class="arch-node-meta">{node.group} · {node.role}</span>
+                  <span class="arch-node-title">{node.name}</span>
+                </button>
+                {idx === 0 && (
+                  <span class="hidden sm:flex items-center justify-center absolute -right-3.5 top-1/2 -translate-y-1/2 z-10 text-interactive font-mono text-xs bg-canvas px-0.5" aria-hidden="true">
+                    →
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* =====================================================================
+          3. AESORA — Split Cryptographic Workflow (5 nodes)
+         ===================================================================== */}
+      {isAesora && (
+        <div class="arch-diagram-canvas flex flex-col gap-2" data-arch-diagram="split-crypto">
+          {/* Tier 1: Interactive CLI */}
+          <div class="max-w-md mx-auto w-full">
+            {(() => {
+              const cli = getNode('ae-cli');
+              return (
+                <button
+                  type="button"
+                  data-arch-node-btn={cli.id}
+                  aria-pressed={cli.id === defaultNode.id ? 'true' : 'false'}
+                  class="arch-node-btn w-full"
+                >
+                  <span class="arch-node-meta">{cli.group} · {cli.role}</span>
+                  <span class="arch-node-title">{cli.name}</span>
+                </button>
+              );
+            })()}
+          </div>
+
+          {/* Connectors: CLI -> Encrypt + Decrypt */}
+          <div class="arch-svg-connector" aria-hidden="true">
+            <svg viewBox="0 0 800 44" class="hidden sm:block w-full h-11" fill="none">
+              <defs>
+                <marker id="ae-arrow-1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
+                </marker>
+              </defs>
+              <path d="M 400 0 L 400 18 L 200 18 L 200 40" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#ae-arrow-1)" />
+              <path d="M 400 18 L 600 18 L 600 40" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#ae-arrow-1)" />
+            </svg>
+            <svg viewBox="0 0 320 28" class="block sm:hidden w-full h-7" fill="none">
+              <defs>
+                <marker id="ae-arrow-1m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
+                </marker>
+              </defs>
+              <path d="M 160 0 L 160 24" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#ae-arrow-1m)" />
+            </svg>
+          </div>
+
+          {/* Tier 2: Split Operation Orchestrators */}
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {[getNode('ae-encrypt'), getNode('ae-decrypt')].map((node) => (
+              <button
+                type="button"
+                data-arch-node-btn={node.id}
+                aria-pressed={node.id === defaultNode.id ? 'true' : 'false'}
+                class="arch-node-btn"
+              >
+                <span class="arch-node-meta">{node.group} · {node.role}</span>
+                <span class="arch-node-title">{node.name}</span>
+              </button>
+            ))}
+          </div>
+
+          {/* Connectors: Both Orchestrators -> Crypto & File I/O */}
+          <div class="arch-svg-connector" aria-hidden="true">
+            <svg viewBox="0 0 800 52" class="hidden sm:block w-full h-13" fill="none">
+              <defs>
+                <marker id="ae-arrow-2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
+                </marker>
+                <marker id="ae-arrow-2b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 9 5 L 0 9 z" fill="#8B98A9" />
+                </marker>
+              </defs>
+              {/* Encrypt -> Crypto & FileIO */}
+              <path d="M 180 0 L 180 48" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#ae-arrow-2)" />
+              <path d="M 220 0 L 220 20 L 580 20 L 580 48" stroke="#8B98A9" stroke-width="1.5" marker-end="url(#ae-arrow-2b)" />
+              {/* Decrypt -> Crypto & FileIO */}
+              <path d="M 580 0 L 580 32 L 220 32 L 220 48" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#ae-arrow-2)" />
+              <path d="M 620 0 L 620 48" stroke="#8B98A9" stroke-width="1.5" marker-end="url(#ae-arrow-2b)" />
+            </svg>
+            <svg viewBox="0 0 320 28" class="block sm:hidden w-full h-7" fill="none">
+              <defs>
+                <marker id="ae-arrow-2m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
+                </marker>
+              </defs>
+              <path d="M 160 0 L 160 24" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#ae-arrow-2m)" />
+            </svg>
+          </div>
+
+          {/* Tier 3: Shared Cryptography & Binary File I/O */}
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {[getNode('ae-crypto'), getNode('ae-fileio')].map((node) => (
+              <button
+                type="button"
+                data-arch-node-btn={node.id}
+                aria-pressed={node.id === defaultNode.id ? 'true' : 'false'}
+                class="arch-node-btn"
+              >
+                <span class="arch-node-meta">{node.group} · {node.role}</span>
+                <span class="arch-node-title">{node.name}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* =====================================================================
+          4. EXPLAINABLE AUTISM DETECTION — Policy Gateway (7 nodes)
+         ===================================================================== */}
+      {isEad && (
+        <div class="arch-diagram-canvas flex flex-col gap-2" data-arch-diagram="policy-gateway">
+          {/* Tier 1: Frontend SPA */}
+          <div class="max-w-md mx-auto w-full">
+            {(() => {
+              const spa = getNode('ead-frontend');
+              return (
+                <button
+                  type="button"
+                  data-arch-node-btn={spa.id}
+                  aria-pressed={spa.id === defaultNode.id ? 'true' : 'false'}
+                  class="arch-node-btn w-full"
+                >
+                  <span class="arch-node-meta">{spa.group} · {spa.role}</span>
+                  <span class="arch-node-title">{spa.name}</span>
+                </button>
+              );
+            })()}
+          </div>
+
+          {/* Connector: Frontend -> FastAPI Gateway */}
+          <div class="arch-svg-connector" aria-hidden="true">
+            <svg viewBox="0 0 320 32" class="w-full h-8" fill="none">
+              <defs>
+                <marker id="ead-arrow-1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
+                </marker>
+              </defs>
+              <path d="M 160 0 L 160 28" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#ead-arrow-1)" />
+            </svg>
+          </div>
+
+          {/* Container Runtime Trust Boundary */}
+          <div class="rounded-[8px] border border-subtle bg-surface/40 p-3 md:p-4 flex flex-col gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <span class="font-mono text-[10px] uppercase tracking-wider text-secondary">
+                Deployment &amp; Policy Boundary (Non-Clinical · MODEL_MODE=mock)
+              </span>
+              {(() => {
+                const container = getNode('ead-container');
+                return (
+                  <button
+                    type="button"
+                    data-arch-node-btn={container.id}
+                    aria-pressed={container.id === defaultNode.id ? 'true' : 'false'}
+                    class="arch-node-btn arch-node-compact"
+                  >
+                    <span class="arch-node-meta">{container.group}</span>
+                    <span class="arch-node-title text-xs">{container.name}</span>
+                  </button>
+                );
+              })()}
+            </div>
+
+            {/* Tier 2: FastAPI Gateway */}
+            <div class="max-w-md mx-auto w-full">
+              {(() => {
+                const gw = getNode('ead-gateway');
+                return (
+                  <button
+                    type="button"
+                    data-arch-node-btn={gw.id}
+                    aria-pressed={gw.id === defaultNode.id ? 'true' : 'false'}
+                    class="arch-node-btn w-full"
+                  >
+                    <span class="arch-node-meta">{gw.group} · {gw.role}</span>
+                    <span class="arch-node-title">{gw.name}</span>
+                  </button>
+                );
+              })()}
+            </div>
+
+            {/* Connectors: Gateway -> Upload Policy + Rate Limit */}
+            <div class="arch-svg-connector" aria-hidden="true">
+              <svg viewBox="0 0 800 44" class="hidden sm:block w-full h-11" fill="none">
+                <defs>
+                  <marker id="ead-arrow-2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
+                  </marker>
+                </defs>
+                <path d="M 400 0 L 400 18 L 200 18 L 200 40" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#ead-arrow-2)" />
+                <path d="M 400 18 L 600 18 L 600 40" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#ead-arrow-2)" />
+              </svg>
+              <svg viewBox="0 0 320 28" class="block sm:hidden w-full h-7" fill="none">
+                <defs>
+                  <marker id="ead-arrow-2m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
+                  </marker>
+                </defs>
+                <path d="M 160 0 L 160 24" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#ead-arrow-2m)" />
+              </svg>
+            </div>
+
+            {/* Tier 3: Security Middleware */}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {[getNode('ead-upload-policy'), getNode('ead-rate-limit')].map((node) => (
+                <button
+                  type="button"
+                  data-arch-node-btn={node.id}
+                  aria-pressed={node.id === defaultNode.id ? 'true' : 'false'}
+                  class="arch-node-btn"
+                >
+                  <span class="arch-node-meta">{node.group} · {node.role}</span>
+                  <span class="arch-node-title">{node.name}</span>
+                </button>
+              ))}
+            </div>
+
+            {/* Connectors: Upload Policy -> Dev Validation (dashed), Rate Limit -> Mock Service */}
+            <div class="arch-svg-connector" aria-hidden="true">
+              <svg viewBox="0 0 800 44" class="hidden sm:block w-full h-11" fill="none">
+                <defs>
+                  <marker id="ead-arrow-3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
+                  </marker>
+                  <marker id="ead-arrow-3d" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M 0 1 L 9 5 L 0 9 z" fill="#8B98A9" />
+                  </marker>
+                </defs>
+                {/* Upload Policy -> Dev Validation (APP_ENV=development only) */}
+                <path d="M 200 0 L 200 40" stroke="#8B98A9" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#ead-arrow-3d)" />
+                {/* Rate Limit -> Mock Service */}
+                <path d="M 600 0 L 600 40" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#ead-arrow-3)" />
+              </svg>
+              <svg viewBox="0 0 320 28" class="block sm:hidden w-full h-7" fill="none">
+                <defs>
+                  <marker id="ead-arrow-3m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
+                  </marker>
+                </defs>
+                <path d="M 160 0 L 160 24" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#ead-arrow-3m)" />
+              </svg>
+            </div>
+
+            {/* Tier 4: Dev Validation (conditional) & Mock Inference Service */}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch relative">
+              <div class="relative flex flex-col">
+                {(() => {
+                  const devVal = getNode('ead-dev-validation');
+                  return (
+                    <button
+                      type="button"
+                      data-arch-node-btn={devVal.id}
+                      aria-pressed={devVal.id === defaultNode.id ? 'true' : 'false'}
+                      class="arch-node-btn arch-node-stub h-full"
+                    >
+                      <span class="arch-node-meta">Dev Only (APP_ENV=development)</span>
+                      <span class="arch-node-title">{devVal.name}</span>
+                    </button>
+                  );
+                })()}
+                <span class="hidden sm:flex items-center justify-center absolute -right-3.5 top-1/2 -translate-y-1/2 z-10 text-secondary font-mono text-xs bg-surface px-0.5" aria-hidden="true">
+                  ⇢
+                </span>
+              </div>
+              {(() => {
+                const mock = getNode('ead-mock-service');
+                return (
+                  <button
+                    type="button"
+                    data-arch-node-btn={mock.id}
+                    aria-pressed={mock.id === defaultNode.id ? 'true' : 'false'}
+                    class="arch-node-btn h-full"
+                  >
+                    <span class="arch-node-meta">{mock.group} · {mock.role}</span>
+                    <span class="arch-node-title">{mock.name}</span>
+                  </button>
+                );
+              })()}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+
+    {/* Single Compact Shared Component-Inspection Panel */}
+    <div
+      data-arch-inspector
+      role="region"
+      aria-label="Selected architecture component details"
+      aria-live="polite"
+      class="rounded-[8px] border border-interactive/60 bg-canvas p-4 md:p-5 flex flex-col gap-3.5"
+    >
+      <div class="flex flex-wrap items-start justify-between gap-2 border-b border-subtle pb-3">
+        <div class="min-w-0">
+          <span
+            data-inspector-meta
+            class="block font-mono text-[11px] uppercase tracking-wider text-interactive"
+          >
+            {defaultNode.group} · {defaultNode.role}
+          </span>
+          <h4
+            data-inspector-title
+            class="m-0 mt-0.5 text-base md:text-lg font-semibold text-primary break-words"
+          >
+            {defaultNode.name}
+          </h4>
+        </div>
+        <span
+          data-inspector-source
+          class:list={[
+            'font-mono text-[11px] text-secondary',
+            !defaultNode.sourceRef && 'hidden',
+          ]}
+        >
+          {defaultNode.sourceRef ? `Source: ${defaultNode.sourceRef}` : ''}
+        </span>
+      </div>
+
+      <p data-inspector-summary class="m-0 text-sm leading-[1.6] text-primary prose-editorial">
+        {defaultNode.summary}
+      </p>
+
+      <div>
+        <h5 class="font-mono text-xs uppercase tracking-wider text-secondary m-0 mb-1.5">
+          Responsibilities
+        </h5>
+        <ul
+          data-inspector-responsibilities
+          class="m-0 pl-5 flex flex-col gap-1 text-sm leading-[1.6] text-secondary prose-editorial"
+        >
+          {defaultNode.responsibilities.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+
+      <dl
+        data-inspector-io
+        class:list={[
+          'm-0 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs',
+          !(defaultNode.inputs?.length || defaultNode.outputs?.length) && 'hidden',
+        ]}
+      >
+        <div
+          data-inspector-inputs-wrap
+          class:list={[
+            'rounded-[6px] border border-subtle bg-surface p-2.5',
+            !defaultNode.inputs?.length && 'hidden',
+          ]}
+        >
+          <dt class="font-mono text-[11px] uppercase tracking-wider text-secondary">Inputs</dt>
+          <dd data-inspector-inputs class="m-0 mt-1 text-primary leading-[1.5]">
+            {defaultNode.inputs?.join(' · ') ?? ''}
+          </dd>
+        </div>
+        <div
+          data-inspector-outputs-wrap
+          class:list={[
+            'rounded-[6px] border border-subtle bg-surface p-2.5',
+            !defaultNode.outputs?.length && 'hidden',
+          ]}
+        >
+          <dt class="font-mono text-[11px] uppercase tracking-wider text-secondary">Outputs</dt>
+          <dd data-inspector-outputs class="m-0 mt-1 text-primary leading-[1.5]">
+            {defaultNode.outputs?.join(' · ') ?? ''}
+          </dd>
+        </div>
+      </dl>
+
+      <div
+        data-inspector-connections-wrap
+        class:list={[defaultNode.connections.length === 0 && 'hidden']}
+      >
+        <h5 class="font-mono text-xs uppercase tracking-wider text-secondary m-0 mb-1.5">
+          Component Relationships
+        </h5>
+        <ul
+          data-inspector-connections
+          class="list-none p-0 m-0 flex flex-col gap-1.5 text-xs md:text-[13px]"
+        >
+          {defaultNode.connections.map((conn) => {
+            const target = nodeById.get(conn.targetId);
+            const arrow = conn.direction === 'from' ? '←' : conn.direction === 'bidirectional' ? '↔' : '→';
+            return (
+              <li class="flex flex-wrap items-baseline gap-1.5 text-secondary">
+                <span class="font-mono text-interactive" aria-hidden="true">{arrow}</span>
+                <span>{conn.label}</span>
+                <button
+                  type="button"
+                  data-arch-select-target={conn.targetId}
+                  class="font-mono text-primary underline decoration-interactive/60 underline-offset-2 hover:text-interactive bg-transparent border-0 p-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus rounded-[4px]"
+                >
+                  {target?.name ?? conn.targetId}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      <ul
+        data-inspector-tech
+        aria-label="Selected component technologies"
+        class:list={[
+          'flex flex-wrap gap-1.5 list-none p-0 m-0',
+          defaultNode.technologies.length === 0 && 'hidden',
+        ]}
+      >
+        {defaultNode.technologies.map((tech) => (
+          <li class="font-mono text-xs px-2 py-0.5 rounded-[6px] border border-subtle bg-surface text-secondary break-words">
+            {tech}
+          </li>
+        ))}
+      </ul>
+
+      <div
+        data-inspector-boundary-wrap
+        role="note"
+        class:list={[
+          'rounded-[6px] border border-subtle bg-surface p-3 text-xs md:text-[13px] leading-[1.55] text-primary flex items-start gap-2',
+          !defaultNode.securityBoundary && 'hidden',
+        ]}
+      >
+        <Icons name="info" size={15} class="text-interactive mt-0.5 shrink-0" />
+        <div>
+          <span class="font-mono text-[11px] uppercase tracking-wider text-secondary block mb-0.5">
+            Boundary &amp; Scope Note
+          </span>
+          <span data-inspector-boundary>{defaultNode.securityBoundary ?? ''}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- No-JavaScript Fallback: accessible static disclosures for every component -->
+  <noscript>
+    <div class="mt-4 flex flex-col gap-2.5" data-arch-nodes-list>
+      {architecture.nodes.map((node, index) => (
+        <details
+          id={`arch-node-${node.id}`}
+          data-arch-node={node.id}
+          open={index === 0}
+          class="arch-node-details rounded-[6px] border border-subtle bg-canvas"
+        >
+          <summary class="arch-node-summary list-none cursor-pointer px-4 py-3 min-h-[44px] flex items-center justify-between gap-3 rounded-[6px]">
+            <div class="min-w-0 flex flex-col gap-0.5">
+              <span class="font-mono text-[11px] text-interactive uppercase tracking-wider">
+                {node.group} · {node.role}
+              </span>
+              <span class="text-sm md:text-base font-semibold text-primary break-words">
+                {node.name}
+              </span>
+            </div>
+          </summary>
+
+          <div class="px-4 pb-4 pt-3 border-t border-subtle flex flex-col gap-3">
+            <p class="m-0 text-sm leading-[1.6] text-primary prose-editorial">{node.summary}</p>
+            <ul class="m-0 pl-5 flex flex-col gap-1 text-sm leading-[1.6] text-secondary prose-editorial">
+              {node.responsibilities.map((item) => <li>{item}</li>)}
+            </ul>
+            {node.connections.length > 0 && (
+              <ul class="list-none p-0 m-0 flex flex-col gap-1 text-xs text-secondary">
+                {node.connections.map((conn) => {
+                  const target = nodeById.get(conn.targetId);
+                  const arrow = conn.direction === 'from' ? '←' : conn.direction === 'bidirectional' ? '↔' : '→';
+                  return (
+                    <li>
+                      <span class="font-mono text-interactive">{arrow}</span> {conn.label}{' '}
+                      <span class="font-mono text-primary">{target?.name ?? conn.targetId}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            {node.securityBoundary && (
+              <p class="m-0 text-xs text-primary">
+                <strong>Boundary &amp; Scope Note:</strong> {node.securityBoundary}
+              </p>
+            )}
+          </div>
+        </details>
+      ))}
+    </div>
+  </noscript>
+
+  <div class="mt-4 pt-4 border-t border-subtle">
+    <h3 class="text-sm font-semibold text-primary m-0">Data &amp; Execution Flow</h3>
+    <p class="mt-1.5 mb-0 text-sm leading-[1.65] text-secondary prose-editorial">
+      {architecture.flowSummary}
+    </p>
+  </div>
+</div>
+
+<style>
+  .arch-node-btn {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 0.125rem;
+    min-height: 48px;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    border: 1px solid color-mix(in srgb, var(--color-border-interactive) 55%, transparent);
+    background-color: var(--color-bg-surface);
+    text-align: left;
+    cursor: pointer;
+    position: relative;
+    transition:
+      border-color var(--duration-hover) var(--ease-standard),
+      background-color var(--duration-hover) var(--ease-standard),
+      box-shadow var(--duration-hover) var(--ease-standard);
+  }
+
+  .arch-node-btn:hover {
+    border-color: var(--color-accent-interactive);
+  }
+
+  .arch-node-btn:focus-visible {
+    outline: 2px solid var(--color-border-focus);
+    outline-offset: 2px;
+  }
+
+  .arch-node-btn[aria-pressed='true'] {
+    border-color: var(--color-accent-interactive);
+    border-width: 1.5px;
+    background-color: color-mix(in srgb, var(--color-accent-interactive) 12%, var(--color-bg-surface));
+    box-shadow: inset 3px 0 0 var(--color-accent-interactive);
+  }
+
+  .arch-node-btn[aria-pressed='true']::after {
+    content: 'Selected';
+    position: absolute;
+    top: 0.375rem;
+    right: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-accent-interactive);
+  }
+
+  .arch-node-stub {
+    border-style: dashed;
+    background-color: var(--color-bg-page);
+  }
+
+  .arch-node-compact {
+    min-height: 44px;
+    padding: 0.375rem 0.625rem;
+  }
+
+  .arch-node-meta {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1.3;
+    color: var(--color-text-secondary);
+    padding-right: 3.25rem;
+    word-break: break-word;
+  }
+
+  .arch-node-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--color-text-primary);
+    word-break: break-word;
+  }
+
+  .arch-node-role {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1.3;
+    color: var(--color-text-secondary);
+    word-break: break-word;
+  }
+
+  .arch-node-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .arch-node-btn {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  interface InspectorConn {
+    targetId: string;
+    targetName: string;
+    label: string;
+    direction: 'to' | 'from' | 'bidirectional';
+  }
+
+  interface InspectorNode {
+    id: string;
+    name: string;
+    role: string;
+    group: string;
+    summary: string;
+    responsibilities: string[];
+    technologies: string[];
+    inputs: string[];
+    outputs: string[];
+    connections: InspectorConn[];
+    securityBoundary: string;
+    sourceRef: string;
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-architecture-root]').forEach((root) => {
+    const rawData = root.dataset.archNodes;
+    if (!rawData) return;
+
+    let nodes: InspectorNode[] = [];
+    try {
+      nodes = JSON.parse(rawData) as InspectorNode[];
+    } catch {
+      return;
+    }
+
+    const nodeMap = new Map<string, InspectorNode>(nodes.map((n) => [n.id, n]));
+    const nodeButtons = root.querySelectorAll<HTMLButtonElement>('[data-arch-node-btn]');
+    const inspector = root.querySelector<HTMLElement>('[data-arch-inspector]');
+    if (!inspector) return;
+
+    const metaEl = inspector.querySelector<HTMLElement>('[data-inspector-meta]');
+    const titleEl = inspector.querySelector<HTMLElement>('[data-inspector-title]');
+    const sourceEl = inspector.querySelector<HTMLElement>('[data-inspector-source]');
+    const summaryEl = inspector.querySelector<HTMLElement>('[data-inspector-summary]');
+    const respList = inspector.querySelector<HTMLUListElement>('[data-inspector-responsibilities]');
+    const ioWrap = inspector.querySelector<HTMLElement>('[data-inspector-io]');
+    const inputsWrap = inspector.querySelector<HTMLElement>('[data-inspector-inputs-wrap]');
+    const inputsEl = inspector.querySelector<HTMLElement>('[data-inspector-inputs]');
+    const outputsWrap = inspector.querySelector<HTMLElement>('[data-inspector-outputs-wrap]');
+    const outputsEl = inspector.querySelector<HTMLElement>('[data-inspector-outputs]');
+    const connsWrap = inspector.querySelector<HTMLElement>('[data-inspector-connections-wrap]');
+    const connsList = inspector.querySelector<HTMLUListElement>('[data-inspector-connections]');
+    const techList = inspector.querySelector<HTMLUListElement>('[data-inspector-tech]');
+    const boundaryWrap = inspector.querySelector<HTMLElement>('[data-inspector-boundary-wrap]');
+    const boundaryEl = inspector.querySelector<HTMLElement>('[data-inspector-boundary]');
+
+    function selectNode(nodeId: string): void {
+      const node = nodeMap.get(nodeId);
+      if (!node) return;
+
+      nodeButtons.forEach((btn) => {
+        btn.setAttribute('aria-pressed', btn.dataset.archNodeBtn === nodeId ? 'true' : 'false');
+      });
+
+      if (metaEl) metaEl.textContent = `${node.group} · ${node.role}`;
+      if (titleEl) titleEl.textContent = node.name;
+
+      if (sourceEl) {
+        if (node.sourceRef) {
+          sourceEl.textContent = `Source: ${node.sourceRef}`;
+          sourceEl.classList.remove('hidden');
+        } else {
+          sourceEl.textContent = '';
+          sourceEl.classList.add('hidden');
+        }
+      }
+
+      if (summaryEl) summaryEl.textContent = node.summary;
+
+      if (respList) {
+        respList.replaceChildren(
+          ...node.responsibilities.map((item) => {
+            const li = document.createElement('li');
+            li.textContent = item;
+            return li;
+          }),
+        );
+      }
+
+      if (ioWrap && inputsWrap && inputsEl && outputsWrap && outputsEl) {
+        const hasInputs = node.inputs.length > 0;
+        const hasOutputs = node.outputs.length > 0;
+        ioWrap.classList.toggle('hidden', !hasInputs && !hasOutputs);
+        inputsWrap.classList.toggle('hidden', !hasInputs);
+        outputsWrap.classList.toggle('hidden', !hasOutputs);
+        inputsEl.textContent = node.inputs.join(' · ');
+        outputsEl.textContent = node.outputs.join(' · ');
+      }
+
+      if (connsWrap && connsList) {
+        connsWrap.classList.toggle('hidden', node.connections.length === 0);
+        connsList.replaceChildren(
+          ...node.connections.map((conn) => {
+            const li = document.createElement('li');
+            li.className = 'flex flex-wrap items-baseline gap-1.5 text-secondary';
+
+            const arrowSpan = document.createElement('span');
+            arrowSpan.className = 'font-mono text-interactive';
+            arrowSpan.setAttribute('aria-hidden', 'true');
+            arrowSpan.textContent =
+              conn.direction === 'from' ? '←' : conn.direction === 'bidirectional' ? '↔' : '→';
+
+            const labelSpan = document.createElement('span');
+            labelSpan.textContent = conn.label;
+
+            const targetBtn = document.createElement('button');
+            targetBtn.type = 'button';
+            targetBtn.dataset.archSelectTarget = conn.targetId;
+            targetBtn.className =
+              'font-mono text-primary underline decoration-interactive/60 underline-offset-2 hover:text-interactive bg-transparent border-0 p-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus rounded-[4px]';
+            targetBtn.textContent = conn.targetName;
+            targetBtn.addEventListener('click', () => selectNode(conn.targetId));
+
+            li.append(arrowSpan, labelSpan, targetBtn);
+            return li;
+          }),
+        );
+      }
+
+      if (techList) {
+        techList.classList.toggle('hidden', node.technologies.length === 0);
+        techList.replaceChildren(
+          ...node.technologies.map((tech) => {
+            const li = document.createElement('li');
+            li.className =
+              'font-mono text-xs px-2 py-0.5 rounded-[6px] border border-subtle bg-surface text-secondary break-words';
+            li.textContent = tech;
+            return li;
+          }),
+        );
+      }
+
+      if (boundaryWrap && boundaryEl) {
+        boundaryWrap.classList.toggle('hidden', !node.securityBoundary);
+        boundaryEl.textContent = node.securityBoundary;
+      }
+    }
+
+    nodeButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.archNodeBtn;
+        if (id) selectNode(id);
+      });
+    });
+
+    // Wire initial SSR relationship buttons
+    inspector
+      .querySelectorAll<HTMLButtonElement>('[data-arch-select-target]')
+      .forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.dataset.archSelectTarget;
+          if (targetId) selectNode(targetId);
+        });
+      });
+  });
+</script>

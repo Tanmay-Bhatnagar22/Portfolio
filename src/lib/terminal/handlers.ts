@@ -71,11 +71,11 @@ function formatProjectDetailLines(project: TerminalProjectSummary): TerminalLine
     }
   }
 
-  const sectionHref = `/projects#${project.slug}`;
-  if (isSafeNavigationHref(sectionHref)) {
+  const caseStudyHref = `/projects/${project.slug}`;
+  if (isSafeNavigationHref(caseStudyHref)) {
     lines.push({
-      text: `Projects Overview: ${sectionHref}`,
-      link: { label: 'View on /projects', href: sectionHref, external: false },
+      text: `Case Study: ${caseStudyHref}`,
+      link: { label: 'View Case Study', href: caseStudyHref, external: false },
     });
   }
   if (isSafeHttpsUrl(project.repoUrl)) {
@@ -402,11 +402,11 @@ export function executeTerminalCommand(
 
       const project = findProject(payload, arg0);
       if (project) {
-        const href = `/projects#${project.slug}`;
+        const href = `/projects/${project.slug}`;
         return {
           handled: true,
           lines: [
-            { text: `Opening ${project.name} on ${href}...`, kind: 'accent' },
+            { text: `Opening ${project.name} (${href})...`, kind: 'accent' },
             {
               text: `Repository: ${project.repoUrl}`,
               link: { label: project.repoUrl, href: project.repoUrl, external: true },

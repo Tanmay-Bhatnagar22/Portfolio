@@ -32,7 +32,7 @@ This file defines the binding operating rules for AI coding agents working in th
 This repository builds Tanmay Bhatnagar's professional developer portfolio (`v1.0.0`):
 - **Architecture:** Static-first Astro site with selective React islands (`InteractiveTerminal.tsx`), strict TypeScript, and Tailwind CSS (`ARCHITECTURE.md`).
 - **Tooling & Hosting:** `npm` with committed `package-lock.json`, Vitest, Playwright, GitHub Actions CI, and Cloudflare Pages Direct Upload via Wrangler.
-- **Fixed Initial-Release Scope:** Exactly **4 approved projects** (`tracelens`, `nexis`, `aesora`, `explainable-autism-detection`), **9 approved credentials**, and the **15-command** allowlisted interactive terminal (`PRD.md`, `CONTENT.md`).
+- **Fixed Initial-Release Scope:** Exactly **4 approved projects** (`tracelens`, `nexis`, `aesora`, `explainable-autism-detection`), **6 approved public credentials** (reduced from 9 in Batch 5.2 by excluding the 3 NPTEL entries; all 9 original PDFs remain private in `../Portfolio-Assets/`), and the **15-command** allowlisted interactive terminal (`PRD.md`, `CONTENT.md`).
 
 Do not duplicate detailed copy, design tokens, or security policies here; consult the authoritative documents directly.
 

@@ -9,14 +9,14 @@
 | Status | `Approved — Active Implementation Roadmap` |
 | Portfolio Owner | Tanmay Bhatnagar |
 | Target Launch Date | December 6, 2026 |
-| Current Phase | Phase 5 Complete (Next: Phase 6 Formal Closure / Phase 7 — Security, Privacy and SEO) |
-| Phase 5 Progress | `6 of 6` mandatory tasks completed (`100%`; Phase 5 Complete; Completed phases: `5 / 10`; Overall: `37 / 60` mandatory tasks, `61.67%`, `23` remaining) |
+| Current Phase | Phase 6 Complete (Next: Phase 7 — Security, Privacy and SEO; Git checkpoint pending owner authorization) |
+| Phase 6 Progress | `5 of 5` mandatory tasks completed (`100%`; Phase 6 Complete; Completed phases: `6 / 10`; Overall: `42 / 60` mandatory tasks, `70.00%`, `18` remaining) |
 | Authoritative Specs | `PRD.md`, `CONTENT.md`, `DESIGN.md`, `ARCHITECTURE.md`, `SECURITY.md`, `AGENTS.md` |
 
 ### Current Repository & Environment State
 
-- Application implementation has not started; no application dependencies are installed.
-- Local Git repository on branch `main` has initial commit `b99b37c7bd84a739637fa45caf4faeb021a4d89d` (10 approved documentation and configuration files) synchronized with private GitHub remote `origin` (`git@github.com:Tanmay-Bhatnagar22/Portfolio.git`; ahead/behind `0/0`).
+- Phases 1–6 implementation is complete and verified (`201` passing automated tests: `29` unit, `5` integration, `167` E2E across `7` Chromium viewports, `71` intentional viewport-scoped skips, `0` failures; `12` static HTML pages built). Phase 6 terminal design and feature scope are frozen; Phase 7 (Security, Privacy and SEO) has not started.
+- Local Git repository on branch `main` is at commit `d63c0e51fe54d0903dd8420b58e41c5c7064fa4b` synchronized with private GitHub remote `origin` (`0/0` ahead/behind), with verified Phase 6 modifications in the working tree awaiting separate owner-authorized Batch 6.5.2 Git checkpoint.
 - External original asset staging directory (`../Portfolio-Assets/`) remains outside the repository and untouched.
 
 ---
@@ -46,12 +46,12 @@
 | Phase 3 | Content and Asset Preparation | 8 / 8 (100%) | Complete |
 | Phase 4 | Core Website Implementation | 7 / 7 (100%) | Complete |
 | Phase 5 | Project Case Studies | 6 / 6 (100%) | Complete |
-| Phase 6 | Interactive Terminal | 0 / 5 | Pending |
+| Phase 6 | Interactive Terminal | 5 / 5 (100%) | Complete |
 | Phase 7 | Security, Privacy and SEO | 0 / 5 | Pending |
 | Phase 8 | Testing and Quality Assurance | 0 / 5 | Pending |
 | Phase 9 | CI/CD and Deployment | 0 / 4 | Pending |
 | Phase 10 | Production Verification and Closure | 0 / 4 | Pending |
-| **Total** | **All Phases (`v1.0.0`)** | **37 / 60 (61.67%; 23 remaining; 5 / 10 phases complete)** | **In progress** |
+| **Total** | **All Phases (`v1.0.0`)** | **42 / 60 (70.00%; 18 remaining; 6 / 10 phases complete)** | **In progress** |
 
 ---
 
@@ -394,35 +394,47 @@
 
 ### Phase 6 — Interactive Terminal
 
+> **Owner Revision — Batch 6.1 & 6.2 (`Audit & Specification Reconciliation`):**
+> - **Batch 6.1 Audit:** Read-only requirements and implementation audit completed; identified 15-vs-19 command spec conflict, `isValidPersistedCommand()` cross-command validation gap, and `InteractiveTerminal.tsx` accessibility/progressive-enhancement gaps (`aria-expanded`, `aria-live` scope, `aria-describedby`/helper text, pre-hydration input guard).
+> - **Batch 6.2 Owner Decisions:** Authorized retaining the **19-command** allowlist (`15` mandatory + `about`, `cd`, `pwd`, `projects`) and supported virtual-directory/file/route forms (Decision A); preserving the terminal-specific palette, macOS-inspired header bar, and `tanmay@portfolio — zsh` simulated title (Decision B); preserving `26rem`/`416px` mobile compact, `30rem`/`480px` desktop, and `34rem`/`544px` mobile expanded heights (Decision C); and preserving immediate initial output without typing animation, existing error format, and native `Shift+Tab` (Decision D). Interface/accessibility fixes (`aria-expanded`, dedicated `aria-live` status region, `aria-describedby`/hint, pre-hydration guard, reflow CSS) are scoped to Batch 6.3.
+> - **Batch 6.3.1 Corrective Checkpoint:** Owner approved updating terminal input placeholder to `#94A3B8` (`7.26:1` against `#0E131B`) and interactive terminal control borders (`terminal-height-toggle`, suggestion chips, quick-command buttons) to `#64748B` (`>= 3.48:1` against adjacent `#0B0F14`/`#111722`/`#161F2E`), while preserving decorative borders at `#1E293B` and reconciling Playwright teardown/coverage evidence.
+> - **Batch 6.3.2 Final Refinements:** Owner approved simplifying `certifications` terminal output to a concise text-only inventory of the 6 verified credentials followed by the single `Open /credentials` button (preserving verification URLs in data and on `/credentials`), and visually hiding the terminal output scrollbar (`.terminal-scrollback`) while preserving wheel, touch, and keyboard scrolling (`tabIndex={0}`).
+> - **Batch 6.4 & 6.5.1 Closure:** Owner visually accepted the final terminal design (terminal design freeze active). Consolidated Batch 6.4 verification passed (`npm run check`: `77` files, `0` errors; `29` unit + `5` integration + `167` E2E = `201` passing, `71` intentional skips, `0` failures; `12` pages built). All 5 mandatory Phase 6 tasks (`P6-T01`–`P6-T05`) are formally closed below (`42/60`, `70.00%`, `6/10` phases complete). Manual AT/SR checks (`NVDA`/`VoiceOver`), physical-device touch scrolling, 200% zoom, and Lighthouse remain deferred to Phase 8; Git checkpoint (`Batch 6.5.2`) awaits separate owner authorization.
+
 - **`P6-T01`: Terminal Types and Shared Public Content Payload** `[Mandatory]`
-  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P3-T01`–`P3-T04`
+  - **Status:** `Complete` | **Priority:** Critical | **Dependencies:** `P3-T01`–`P3-T04`
   - **Scope:** Implement `src/lib/terminal/types.ts` and `buildTerminalPayload()` stripping `_verification` and full prose so terminal and UI share one content source (`ARCHITECTURE.md` Sections 9–10).
   - **Acceptance Criteria:** Only public fields serialized to `InteractiveTerminal.tsx`; strict TypeScript types.
-  - **Verification:** Proposed `npm run check` + payload inspection.
+  - **Verification:** `npm run check`, `npm run test:unit`, and fresh `dist/index.html` `<astro-island>` payload inspection.
+  - **Evidence / Blockers:** Strict TypeScript checks passed (`77` files, `0` errors); `buildTerminalPayload()` verified against shared `src/data/*` sources; fresh `dist/index.html` inspected (`1` homepage `client:idle` island, `4` approved projects, `6` approved public credentials, zero `_verification` metadata, zero unnecessary case-study prose, zero private records/local paths/secrets). Zero blockers.
 
-- **`P6-T02`: Deterministic Parser, 15-Command Registry, Handlers, and Safe Navigation** `[Mandatory]`
-  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P6-T01`
-  - **Scope:** Implement `parser.ts` (trim, collapse spaces, lowercase match, `128`-char max, strip `[\x00-\x1F\x7F]`), `registry.ts` (15 commands only via `Map` / `Object.hasOwn()`), `handlers.ts` (all 15 commands + safe error messages), and validated navigation mapping (`/projects/<slug>` + static external links) (`PRD.md` `TERM-005`, `SECURITY.md` Section 7).
-  - **Acceptance Criteria:** Exactly 15 commands supported; prototype keys rejected; zero `eval`/`Function`/`fetch`/shell execution.
-  - **Verification:** Proposed `npm run test:unit`.
+- **`P6-T02`: Deterministic Parser, 19-Command Registry, Handlers, and Safe Navigation** `[Mandatory]`
+  - **Status:** `Complete` | **Priority:** Critical | **Dependencies:** `P6-T01`
+  - **Scope:** Implement `parser.ts` (trim, collapse spaces, lowercase match, `128`-char max, strip `[\x00-\x1F\x7F]`), `registry.ts` (19 owner-approved commands via `ReadonlyMap`), `handlers.ts` (all 19 commands + safe error messages), and validated navigation mapping (`/projects/<slug>`, approved internal routes, and static external links) (`PRD.md` `TERM-005`, `SECURITY.md` Section 7).
+  - **Acceptance Criteria:** Exactly 19 top-level commands supported; prototype keys rejected; zero `eval`/`Function`/`fetch`/shell execution.
+  - **Verification:** `npm run test:unit` (`tests/unit/terminal.test.ts`), `tests/e2e/smoke.spec.ts`, and `tests/e2e/terminal-accessibility.spec.ts`.
+  - **Evidence / Blockers:** Exact `19`-command `ReadonlyMap` allowlist (`15` mandatory capabilities + `about`, `cd`, `pwd`, `projects`) verified; prototype keys (`__proto__`, `constructor`, `toString`, `valueOf`, `hasOwnProperty`) rejected; whitespace/control-char normalization, `128`-char cap, overlength execution/persistence rejection, command-specific argument validation, virtual navigation, safe link validation, and zero arbitrary shell/JS execution verified. Zero blockers.
 
 - **`P6-T03`: Autocomplete Logic and Validated Session History Storage** `[Mandatory]`
-  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P6-T02`
-  - **Scope:** Implement `autocomplete.ts` (prefix matching for commands and 4 slugs) and `sessionStorage` (`portfolio_term_history`, max `50` validated normalized commands, `try/catch` + schema validation, in-memory fallback) (`SECURITY.md` Section 8).
-  - **Acceptance Criteria:** Invalid/malformed inputs never persisted; corrupted storage resets cleanly without throwing.
-  - **Verification:** Proposed `npm run test:unit`.
+  - **Status:** `Complete` | **Priority:** High | **Dependencies:** `P6-T02`
+  - **Scope:** Implement `autocomplete.ts` (prefix matching for 19 commands, 4 slugs, virtual files/dirs, and approved `open` targets) and `sessionStorage` (`portfolio_term_history`, max `50` validated normalized commands, command-specific `isValidPersistedCommand()`, `try/catch` + schema validation, in-memory fallback) (`SECURITY.md` Section 8).
+  - **Acceptance Criteria:** Invalid/malformed inputs and invalid cross-command combinations never persisted; corrupted storage resets cleanly without throwing.
+  - **Verification:** `npm run test:unit` (`tests/unit/terminal.test.ts`) and `tests/e2e/terminal-accessibility.spec.ts`.
+  - **Evidence / Blockers:** Bounded command/project-prefix autocomplete verified; `portfolio_term_history` `50`-command FIFO cap, command-specific persistence validation (rejecting invalid inputs and cross-command combinations), corrupted JSON/wrong-schema/non-string/oversized/tampered handling, throwing `window.sessionStorage` getter handling, and graceful in-memory fallback verified. Zero blockers.
 
 - **`P6-T04`: React Terminal Interface (`InteractiveTerminal.tsx`)** `[Mandatory]`
-  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P4-T03`, `P6-T02`, `P6-T03`
-  - **Scope:** Implement `InteractiveTerminal.tsx` with single SSR initial output (`whoami`, `ls projects/`), `client:idle` hydration, `200`-block FIFO scrollback, mobile compact/expand toggle (`aria-expanded`), non-trapping keyboard (`Tab` / `ArrowRight` / clickable chips, `Shift+Tab`, `Escape`, `Up/Down`), no auto-focus, `aria-live="polite"`, and `prefers-reduced-motion` (`< 1.8s` intro bypass) (`DESIGN.md` Section 8.4, `ARCHITECTURE.md` Sections 10–12).
+  - **Status:** `Complete` | **Priority:** Critical | **Dependencies:** `P4-T03`, `P6-T02`, `P6-T03`
+  - **Scope:** Implement `InteractiveTerminal.tsx` with single SSR initial output (`whoami`, `ls projects/`), `client:idle` hydration, `200`-block FIFO scrollback, mobile compact/expand toggle (`aria-expanded`, `26rem`/`34rem`/`30rem`), non-trapping keyboard (`Tab` / `ArrowRight` / clickable chips, `Shift+Tab`, `Escape`, `Up/Down`), no auto-focus, dedicated `aria-live="polite"` status region, `aria-describedby` + visible shortcut hint, pre-hydration input guard, and immediate initial render (`DESIGN.md` Section 8.4, `ARCHITECTURE.md` Sections 10–12).
   - **Acceptance Criteria:** Plain-text React rendering only (no `dangerouslySetInnerHTML`); zero horizontal overflow; accessible without trapping `Tab`.
-  - **Verification:** Proposed `npm run check`, `npm run build`, Playwright keyboard/mobile tests.
+  - **Verification:** `npm run check`, `npm run build`, `tests/e2e/terminal-accessibility.spec.ts`, and `tests/e2e/smoke.spec.ts`.
+  - **Evidence / Blockers:** Initial SSR `whoami`/`ls projects/` output, homepage-only `client:idle` island, immediate render without typing animation, `200`-block FIFO eviction, pre-hydration disabled guard, no initial autofocus, mobile `aria-expanded`/`aria-controls` (`416px`/`544px` mobile, `480px` desktop), dedicated `sr-only` `aria-live="polite"` status region, visible keyboard hint + `aria-describedby`, non-trapping keyboard (`Tab`/`Shift+Tab`/`Escape`/`ArrowRight`/chips/`Up`/`Down`), approved contrast (`#94A3B8` placeholder, `#64748B` interactive borders, `#1E293B` decorative borders), concise 6-item `certifications` output + `Open /credentials` button, hidden `.terminal-scrollback` scrollbar with preserved scrolling, no-JS fallback, and `320px`–`1440px` zero-overflow verified; owner visual acceptance recorded. Manual `NVDA`/`VoiceOver`, physical-device touch scrolling, and 200% zoom remain deferred to Phase 8. Zero blockers.
 
 - **`P6-T05`: Terminal Unit, Integration, and Browser Verification** `[Mandatory]`
-  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P6-T02`–`P6-T04`
-  - **Scope:** Write and run Vitest unit tests (15 commands, bounds, prototype keys, storage corruption) and Playwright E2E tests (keyboard non-trapping, `Escape`/`Shift+Tab`, XSS inertness, reduced motion, mobile expand/collapse) (`SECURITY.md` Section 22).
+  - **Status:** `Complete` | **Priority:** Critical | **Dependencies:** `P6-T02`–`P6-T04`
+  - **Scope:** Write and run Vitest unit tests (19 commands, bounds, prototype keys, persistence validation, storage corruption) and Playwright E2E tests (keyboard non-trapping, `Escape`/`Shift+Tab`, XSS inertness, reduced motion, mobile expand/collapse) (`SECURITY.md` Section 22).
   - **Acceptance Criteria:** All terminal functional, accessibility, and security tests pass.
-  - **Verification:** Proposed `npm run test:unit` and `npm run test:e2e`.
+  - **Verification:** `npm run check`, `npm run test:unit`, `npm run build`, `npm run test:integration`, and `npm run test:e2e`.
+  - **Evidence / Blockers:** Consolidated Batch 6.4 suite passed with `Exit 0`: `29` passing unit tests (`6` files), `5` passing integration tests (`1` file), `167` passing E2E tests (`71` intentional viewport-scoped skips, `0` failed, `0` interrupted, natural Playwright exit across `238` discovered combinations) = `201` total passing automated tests on a fresh `12`-page production build. Zero blockers.
 
 ---
 

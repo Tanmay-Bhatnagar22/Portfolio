@@ -99,6 +99,26 @@ function formatProjectDetailLines(project: TerminalProjectSummary): TerminalLine
   return lines;
 }
 
+const CAT_VIRTUAL_FILES = new Set(['about.txt', 'skills.txt', 'contact.txt']);
+const OPEN_EXTERNAL_TARGETS = new Set(['resume', 'github', 'linkedin']);
+const ZERO_ARG_COMMANDS = new Set([
+  'help',
+  'whoami',
+  'about',
+  'pwd',
+  'projects',
+  'skills',
+  'experience',
+  'education',
+  'certifications',
+  'resume',
+  'github',
+  'linkedin',
+  'contact',
+  'history',
+  'clear',
+]);
+
 export function isValidPersistedCommand(
   commandString: string,
   payload: TerminalPayload,
@@ -110,13 +130,18 @@ export function isValidPersistedCommand(
   if (parsed.command === 'clear' || parsed.command === 'history') {
     return parsed.args.length === 0;
   }
-  if (parsed.command === 'cat' || parsed.command === 'open') {
+  if (parsed.command === 'cat') {
+    if (parsed.args.length !== 1) return false;
+    const arg = parsed.args[0] ?? '';
+    return CAT_VIRTUAL_FILES.has(arg) || Boolean(findProject(payload, arg));
+  }
+  if (parsed.command === 'open') {
     if (parsed.args.length !== 1) return false;
     const arg = parsed.args[0] ?? '';
     return (
       Boolean(findProject(payload, arg)) ||
       ROUTE_TARGETS.has(arg) ||
-      ['about.txt', 'skills.txt', 'contact.txt', 'resume', 'github', 'linkedin'].includes(arg)
+      OPEN_EXTERNAL_TARGETS.has(arg)
     );
   }
   if (parsed.command === 'cd') {
@@ -179,6 +204,19 @@ export function executeTerminalCommand(
   }
 
   const arg0 = parsed.args[0];
+
+  if (ZERO_ARG_COMMANDS.has(parsed.command) && parsed.args.length > 0) {
+    return {
+      handled: false,
+      lines: [
+        {
+          text: `Usage: ${parsed.command} (unexpected arguments; takes no arguments)`,
+          kind: 'error',
+        },
+      ],
+      recordInHistory: false,
+    };
+  }
 
   switch (parsed.command) {
     case 'help': {
@@ -532,15 +570,6 @@ export function executeTerminalCommand(
       for (const cred of payload.credentials) {
         lines.push({
           text: `  - ${cred.title} · ${cred.issuer} (${cred.issueDate})`,
-          ...(cred.verificationUrl && isSafeHttpsUrl(cred.verificationUrl)
-            ? {
-                link: {
-                  label: 'Verify',
-                  href: cred.verificationUrl,
-                  external: true,
-                },
-              }
-            : {}),
         });
       }
       lines.push({

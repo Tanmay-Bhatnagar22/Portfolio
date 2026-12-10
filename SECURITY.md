@@ -213,13 +213,13 @@ flowchart LR
 
 ## 7. Interactive Terminal Security
 
-The interactive terminal (`InteractiveTerminal.tsx` and `src/lib/terminal/`) must preserve all **15 approved commands** (`PRD.md` `TERM-005`):
+The interactive terminal (`InteractiveTerminal.tsx` and `src/lib/terminal/`) must preserve all **19 owner-approved top-level commands** (the 15 original mandatory commands from `PRD.md` `TERM-005` plus 4 approved shell-style extensions per Batch 6.2 Decision A):
 
 1. `help`
 2. `whoami`
-3. `ls projects/`
-4. `cat projects/<project>`
-5. `open <project>`
+3. `ls` (including `ls projects/`, `ls .`, `ls ~`)
+4. `cat` (`cat projects/<project>`, `cat <slug>` in `~/projects`, `cat about.txt`, `cat skills.txt`, `cat contact.txt`)
+5. `open` (`open <project>` and approved static targets `home`, `/`, `about`, `projects`, `skills`, `experience`, `credentials`, `certifications`, `contact`, `resume`, `github`, `linkedin`)
 6. `skills`
 7. `experience`
 8. `education`
@@ -230,17 +230,22 @@ The interactive terminal (`InteractiveTerminal.tsx` and `src/lib/terminal/`) mus
 13. `contact`
 14. `history`
 15. `clear`
+16. `about` *(approved extension)*
+17. `cd` (`cd`, `cd ~`, `cd /`, `cd ..`, `cd projects`, `cd projects/`) *(approved extension)*
+18. `pwd` *(approved extension)*
+19. `projects` *(approved extension)*
 
 ### 7.1 Mandatory Terminal Security Controls
 
-- **Explicit Command Allowlisting:** `registry.ts` must map only the 15 approved commands using a `Map` or `Object.create(null)` object with `Object.hasOwn()` checks. Inherited `Object.prototype` keys (`__proto__`, `constructor`, `toString`, `valueOf`) must never resolve as commands.
+- **Explicit Command Allowlisting:** `registry.ts` must map only the 19 approved top-level commands using a `ReadonlyMap` (`ALLOWED_COMMAND_MAP`) or `Object.create(null)` object with `Object.hasOwn()` checks. Inherited `Object.prototype` keys (`__proto__`, `constructor`, `toString`, `valueOf`, `hasOwnProperty`) must never resolve as commands.
 - **Deterministic Parsing & Case Rules:** `parser.ts` must trim leading/trailing whitespace, collapse internal whitespace, strip ASCII control characters (`[\x00-\x1F\x7F]`), and match commands and project slugs **case-sensitively in lowercase** (`ARCHITECTURE.md` Section 10.2).
-- **Strict Project Identifier Validation:** `cat projects/<project>` (normalizing optional trailing `/`) and `open <project>` must validate `<project>` strictly against the 4 approved slugs (`tracelens`, `nexis`, `aesora`, `explainable-autism-detection`).
+- **Strict Project Identifier & Argument Validation:** `cat` and `open` must validate arguments strictly against their respective command-specific allowlists (the 4 approved slugs `tracelens`, `nexis`, `aesora`, `explainable-autism-detection`, plus `cat`'s 3 virtual `.txt` files or `open`'s approved static route/profile targets). Virtual paths (`~`, `~/projects`, `.txt` names) are static application identifiers, never OS filesystem paths.
+- **Command-Specific History Validation:** `isValidPersistedCommand()` must enforce command-specific argument rules consistent with execution (e.g., rejecting cross-command combinations such as `cat resume` or `open about.txt`) so invalid inputs are never persisted or replayed from `sessionStorage`.
 - **Bounded Input, Output, and History:**
-  - Maximum input length: **`128` characters** (enforced both on `<input maxLength={128}>` and inside `parser.ts`).
+  - Maximum input length: **`128` characters** (enforced both on `<input maxLength={128}>` and inside `parser.ts`; truncated inputs are rejected rather than executed or persisted).
   - Maximum output scrollback: **`200` blocks** (FIFO eviction in React state).
   - Maximum command history: **`50` commands**.
-- **Bounded Autocomplete:** `autocomplete.ts` must only suggest from the static allowlist of 15 commands and 4 project slugs, returning bounded suggestion lists without regex backtracking or dynamic evaluation.
+- **Bounded Autocomplete:** `autocomplete.ts` must only suggest from the static allowlist of 19 commands, 4 project slugs, virtual files/directories, and approved `open` targets, returning bounded suggestion lists without regex backtracking or dynamic evaluation.
 - **Plain-Text Rendering & Safe Errors:** All echoed commands and terminal outputs must render through React's default text escaping (`{line.text}`). Unknown commands, missing arguments, and oversized/malformed inputs must return safe plain-text error messages without throwing uncaught exceptions or executing/persisting the invalid input.
 
 ### 7.2 Explicit Prohibitions
@@ -572,7 +577,7 @@ All tests below are **pending implementation** within the approved Vitest + Play
 - [x] `SAC-SPEC-01`: Proportionate STRIDE threat model and qualitative risk matrix defined (`Section 5`).
 - [x] `SAC-SPEC-02`: Trust boundaries and security data-flow diagram documented (`Section 6`).
 - [x] `SAC-SPEC-03`: Asset classification model (`Public`, `Internal`, `Private/Restricted`) established (`Section 4`).
-- [x] `SAC-SPEC-04`: Interactive terminal security controls and 15-command allowlist documented (`Sections 7–8`).
+- [x] `SAC-SPEC-04`: Interactive terminal security controls and 15-command allowlist documented (`Sections 7–8`; expanded to 19 owner-approved commands in Batch 6.2).
 - [x] `SAC-SPEC-05`: Privacy requirements for assets, resume, and 9 credentials documented (`Sections 13–15`).
 - [x] `SAC-SPEC-06`: Secret management, Git, and Wrangler Direct Upload CI/CD controls documented (`Sections 17–19`).
 - [x] `SAC-SPEC-07`: Security testing strategy (Vitest, Playwright, manual checks) established (`Section 22`).

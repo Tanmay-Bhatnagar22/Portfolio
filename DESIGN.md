@@ -350,8 +350,8 @@ Individual Project Case Studies (`/projects/<slug>`) and the Custom 404 Page (`/
   - Supporting copy (`Geist Sans`, `18px`, `#8B98A9`): `Computer Science and Engineering undergraduate specializing in Cybersecurity and Digital Forensics.`
   - Actions: Primary button `Explore Projects` (`#projects`, `#7AA2F7` bg / `#0B0F14` text) + Secondary button `View Resume` (`/Tanmay_Bhatnagar_Resume.pdf`, `#0B0F14` bg / `#E6EDF3` text / `1px solid #8B98A9`).
 - **Right Column (Interactive Terminal):**
-  - Surface: `#121821` background, `1px solid #1F2A37` outer frame, `8px` radius.
-  - Header bar: Compact `36px` bar (`1px solid #1F2A37` bottom border) with static label `tanmay@portfolio — simulated shell` (`IBM Plex Mono`, `12px`, `#8B98A9`). No fake macOS traffic-light dots required, or if omitted, keeps the Technical Editorial tone cleaner.
+  - Surface (Owner-Approved Terminal Palette Exception — Batch 6.2 Decision B & Batch 6.3.1 Contrast Corrections): `#111722` terminal body background, `#0B0F14` header/input/quick-bar background, `1px solid #1E293B` decorative outer frame and dividers, `1px solid #64748B` interactive control boundaries (mobile toggle, suggestion chips, quick-command buttons), `8px` radius, `#38BDF8` prompt/focus accent, `#7CC4FA` accent output, `#94A3B8` muted text and input placeholder (`7.26:1` against `#0E131B`), `#E2E8F0` primary output, `#EAB308` warning, `#EF4444` error.
+  - Header bar: Compact bar (`1px solid #1E293B` bottom border) with decorative macOS-inspired dots (`aria-hidden="true"`), centered static label `tanmay@portfolio — zsh` (`IBM Plex Mono`, `12px`, `#94A3B8`), and mobile `Expand`/`Compact` toggle. The `zsh` label is purely simulated UI and never implies real `zsh` or OS shell execution.
 
 ### 8.2 Initial Output (`CONTENT.md` `Section 14.1`)
 
@@ -370,17 +370,17 @@ $
 
 ### 8.3 Allowlisted Commands (`PRD.md` `TERM-005`)
 
-All 15 allowlisted commands must be supported and backed by the same shared TypeScript/JSON content modules used by the static Astro pages:
-`help`, `whoami`, `ls projects/`, `cat projects/<project>`, `open <project>`, `skills`, `experience`, `education`, `certifications`, `resume`, `github`, `linkedin`, `contact`, `history`, `clear`.
+All 19 owner-approved allowlisted commands (the 15 original mandatory commands plus `about`, `cd`, `pwd`, `projects` per Batch 6.2 Decision A) must be supported and backed by the same shared TypeScript modules used by the static Astro pages:
+`help`, `whoami`, `ls`, `cat`, `open`, `skills`, `experience`, `education`, `certifications`, `resume`, `github`, `linkedin`, `contact`, `history`, `clear`, `about`, `cd`, `pwd`, `projects`.
 
-- **Unknown / Invalid Command Feedback:** Echo `$ <sanitized-input>` as plain text (never `innerHTML`), followed by `[error]` in `#F7768E` and guidance: `Command not found: '<input>'. Type 'help' to list available commands.`
+- **Unknown / Invalid Command Feedback:** Echo `$ <sanitized-input>` as plain text (never `innerHTML`), followed by guidance in `#EF4444` (`error` kind): `Command not found: <command>. Type "help" to list supported commands.` (Batch 6.2 Decision D).
 - **Open / External Links in Terminal:** `open <project>` navigates client-side to `/projects/<slug>`; `github`, `linkedin`, and `resume` print the verified URL as a clickable `<a>` link (and optionally open on explicit user confirmation or click so popup blockers are avoided).
 
 ### 8.4 Keyboard, Autocomplete, and Assistive Technology Behavior (`TERM-006` – `TERM-012`)
 
 - **No Auto-Focus:** Terminal `<input>` must never have `autofocus` or programmatic `.focus()` on page load.
-- **Mobile Compact & Expand/Collapse:** On `< 768px`, render the initial `whoami` + `ls projects/` output in a compact preview (`max-height: 220px`) with an explicit `Expand terminal` / `Collapse terminal` button (`aria-expanded`) and an `Activate command input` interaction only when the user taps the input or expands.
-- **No Horizontal Overflow:** Apply `overflow-wrap: anywhere` / `word-break: break-word` on terminal output lines and `overflow-x: auto` within the terminal body (`max-width: 100%`) so long URLs or tokens never widen the viewport.
+- **Mobile Compact & Expand/Collapse (Batch 6.2 Decision C):** On mobile (`< 640px` / below `sm:`), render a fixed-height `26rem` (`416px`) compact terminal with an explicit `Expand` / `Compact` button (`aria-expanded`, expanding to `34rem` / `544px`); on desktop (`>= 640px`), render a fixed `30rem` (`480px`) height (superseding earlier `220px` compact height documentation).
+- **No Horizontal Overflow:** Apply `overflow-wrap: anywhere` / `word-break: break-word` on terminal output lines and `overflow-x: auto` within the terminal body (`max-width: 100%`) so long URLs or tokens never widen the viewport. The terminal output scrollback visually hides its scrollbar (`.terminal-scrollback`) while preserving vertical, wheel, touch, and keyboard scrolling (`tabIndex={0}`).
 - **History Navigation:** `ArrowUp` / `ArrowDown` cycles through session command history.
 - **Non-Trapping Autocompletion:**
   - When typing a partial command or `cat projects/` / `open ` slug, display inline ghost suggestion or a compact row of clickable completion chips beneath the prompt (e.g., `tracelens`, `nexis`, `aesora`, `explainable-autism-detection`).
@@ -389,7 +389,7 @@ All 15 allowlisted commands must be supported and backed by the same shared Type
   - **Mandatory Escape Paths:** `Shift+Tab` always moves focus backward out of the terminal input. `Escape` immediately dismisses any active completion state and restores normal `Tab` navigation.
   - **Visible Hint:** Render a concise `12px` `#8B98A9` helper line below the input: `Tab or Right Arrow to complete · Esc to dismiss · Up/Down for history`.
 - **Screen Reader Announcements:** Pair `<input>` with `<label class="sr-only">Terminal command input</label>` and `aria-describedby` pointing to the helper text. Use a dedicated `aria-live="polite"` status region that announces concise execution summaries (e.g., `"Executed whoami"`, `"Navigated to TraceLens"`, `"Command not found"`) rather than reading the entire scrollback buffer on every keystroke.
-- **Intro Animation:** Optional initial line-reveal animation must complete in `< 1.8s`, run at most once per page load/session, and be completely bypassed (`0ms`, immediate render) when `prefers-reduced-motion: reduce` is active.
+- **Initial Output (Batch 6.2 Decision D):** Initial output (`whoami` and `ls projects/`) renders immediately in static SSR HTML with zero typing animation (`0ms`, inherently `prefers-reduced-motion` compliant).
 
 ---
 
@@ -523,7 +523,7 @@ Every case study route renders the following structured sections (allowing Trace
 | **Credential / Experience Row** | Transparent bg, `1px solid #1F2A37` bottom divider | Subtle `#121821` tint on credential row with link | — | Focus on `Verify` link | — |
 | **Screenshot Figure** | `#121821` bg, `1px solid #1F2A37` border, `8px` radius, `figcaption` in `#8B98A9` | Zoom button border `#7AA2F7` | — | `2px solid #7AA2F7` on `View full size` button | Lightbox `<dialog>` open: `Escape` closes, backdrop `#0B0F14` at 90% |
 | **Code Block** | `#121821` bg, `1px solid #1F2A37`, `IBM Plex Mono` `13px–14px`, `overflow-x: auto` | — | — | Focusable `Copy` button if present (`2px solid #7AA2F7`) | — |
-| **Terminal Interface** | `#121821` bg, `1px solid #1F2A37`, `8px` radius; `#4ADE80` prompt, `#E6EDF3` output | Input border/caret active on focus | Command submitted on `Enter` | `2px solid #7AA2F7` on terminal input container | Mobile collapsed: `max-height: 220px`; Expanded: `max-height: 420px` |
+| **Terminal Interface** | `#111722` bg, `#0B0F14` header/input bg, `1px solid #1E293B` decorative frame, `1px solid #64748B` interactive borders, `8px` radius; `#38BDF8` prompt, `#E2E8F0` output, `#94A3B8` placeholder (approved terminal palette exception) | Input border/caret active on focus | Command submitted on `Enter` | `2px solid #38BDF8` on controls | Mobile compact: `26rem` (`416px`); Mobile expanded: `34rem` (`544px`); Desktop (`sm:`+): `30rem` (`480px`) |
 | **Custom 404 Page** | Centered `68ch` editorial block on `#0B0F14` with `404` (`IBM Plex Mono`, `#F7768E`), clear message, and links to `/` & `/#projects` | Link hover `#E6EDF3` | — | `2px solid #7AA2F7` | — |
 
 ---
@@ -619,7 +619,7 @@ Every case study route renders the following structured sections (allowing Trace
 | [Explore Projects]  [View Resume]                |
 |                                                  |
 | +----------------------------------------------+ |
-| | tanmay@portfolio — simulated shell           | |
+| | tanmay@portfolio — zsh                     | |
 | | $ whoami / $ ls projects/ / $ _              | |
 | +----------------------------------------------+ |
 +--------------------------------------------------+

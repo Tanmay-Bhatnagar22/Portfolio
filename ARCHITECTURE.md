@@ -456,7 +456,7 @@ src/data/*.ts (Single Source of Truth)
 ```
 
 - **Zero Duplication:** Conventional UI and terminal commands (`whoami`, `ls projects/`, `cat projects/<project>`, `skills`, `experience`, `education`, `certifications`, `resume`, `github`, `linkedin`, `contact`) read from the exact same `src/data/` records.
-- **Minimal Serialization Boundary:** `Hero.astro` calls a pure helper `buildTerminalPayload()` that strips `_verification` metadata, full screenshot galleries, and long-form case study prose, passing only the concise fields needed by the 15 terminal commands as JSON props to `InteractiveTerminal.tsx`.
+- **Minimal Serialization Boundary:** `Hero.astro` calls a pure helper `buildTerminalPayload()` that strips `_verification` metadata, full screenshot galleries, and long-form case study prose, passing only the concise fields needed by the 19 terminal commands as JSON props to `InteractiveTerminal.tsx`.
 
 ---
 
@@ -466,21 +466,25 @@ src/data/*.ts (Single Source of Truth)
 
 | Module | Responsibility |
 |---|---|
-| `types.ts` | `TerminalCommandName` union (15 commands), `TerminalLine`, `TerminalOutputItem`, `TerminalPayload` |
-| `parser.ts` | Pure input normalization (trim, collapse internal whitespace, max-length check) and token splitting (`command`, `args`) |
-| `registry.ts` | Static `Record<TerminalCommandName, CommandSpec>` allowlist and help metadata |
-| `handlers.ts` | Pure deterministic functions mapping `(parsedCommand, payload, sessionHistory)` -> `{ lines, action? }` |
-| `autocomplete.ts` | Pure prefix matcher for command names and `cat projects/<slug>` / `open <slug>` arguments |
+| `types.ts` | `TerminalCommandName` union (19 commands), `TerminalLine`, `TerminalOutputBlock`, `TerminalPayload` |
+| `parser.ts` | Pure input normalization (trim, collapse internal whitespace, control-char stripping, `128`-char max-length check) and token splitting (`command`, `args`) |
+| `registry.ts` | Static `ReadonlyMap<string, TerminalCommandSpec>` allowlist and help metadata |
+| `handlers.ts` | Pure deterministic functions mapping `(parsedCommand, payload, { cwd, history })` -> `TerminalExecutionResult` and `isValidPersistedCommand()` |
+| `autocomplete.ts` | Pure prefix matcher for command names, `ls`/`cd` virtual targets, `cat` slugs/virtual files, and `open` targets |
+| `storage.ts` | Defensive `sessionStorage` (`portfolio_term_history`) read/write helpers with `try/catch`, schema validation, and command re-validation |
 | `InteractiveTerminal.tsx` | React UI state, keyboard bindings, `aria-live` status updates, mobile expand/collapse, safe text/link rendering |
 
 ### 10.2 Grammar, Bounds, and Execution Rules (`PRD.md` `TERM-005`–`TERM-012`)
 
-- **Allowlisted Commands (Exactly 15):** `help`, `whoami`, `ls projects/`, `cat projects/<project>`, `open <project>`, `skills`, `experience`, `education`, `certifications`, `resume`, `github`, `linkedin`, `contact`, `history`, `clear`. No additional commands may be added without approval.
-- **Whitespace & Case Sensitivity (Recommended Default):** Trim leading/trailing whitespace and collapse multiple spaces between tokens (`cat   projects/tracelens` -> `cat projects/tracelens`). Command names and project slugs are matched **case-sensitively in lowercase** (with optional helpful hint if uppercase matches a known command, e.g., `Command not found: 'HELP'. Commands are lowercase; type 'help'`).
+- **Allowlisted Commands (Exactly 19 — Batch 6.2 Decision A):**
+  - **15 Original Mandatory Commands:** `help`, `whoami`, `ls` (`ls projects/`), `cat` (`cat projects/<project>`), `open` (`open <project>`), `skills`, `experience`, `education`, `certifications`, `resume`, `github`, `linkedin`, `contact`, `history`, `clear`.
+  - **4 Approved Shell-Style Extensions:** `about`, `cd` (`cd`, `cd ~`, `cd /`, `cd ..`, `cd projects`, `cd projects/`), `pwd`, `projects`.
+  - **Extended Argument Grammar (Static Identifiers Only):** `ls` also accepts no args, `.`, `~`, `projects`; `cat` also accepts `<slug>` (with optional `~/projects/`, `projects/`, `.md`, or `/` normalization) and virtual files `about.txt`, `skills.txt`, `contact.txt`; `open` also accepts `home`, `/`, `about`, `projects`, `skills`, `experience`, `credentials`, `certifications`, `contact`, `resume`, `github`, `linkedin`. Virtual directories (`~`, `~/projects`) and `.txt` names are static in-memory application identifiers, never OS filesystem paths. No additional commands or aliases may be added without owner approval.
+- **Whitespace & Case Sensitivity (Recommended Default):** Trim leading/trailing whitespace and collapse multiple spaces between tokens (`cat   projects/tracelens` -> `cat projects/tracelens`). Command names and project slugs are matched **case-sensitively in lowercase**.
 - **Canonical Project Ordering & `ls projects/`:** Use the canonical project inventory order from `CONTENT.md` Section 7 (`1. tracelens`, `2. nexis`, `3. aesora`, `4. explainable-autism-detection`). `ls projects/` derives its output directly from the shared ordered `PROJECTS` records; alternative ordering in earlier illustrative examples (`PRD.md` Section 9.2, `CONTENT.md` Section 14.1) is treated as non-normative. Also accept a trailing `/` on `cat projects/<slug>/` by normalizing the trailing slash.
 - **Unknown / Invalid Input Handling:**
   - Empty/whitespace-only submit: appends a clean prompt line without error.
-  - Unknown command: echoes `$ <sanitized-input>` as plain text and outputs `[error] Command not found: '<input>'. Type 'help' to list available commands.`
+  - Unknown command: echoes `$ <sanitized-input>` as plain text and outputs `Command not found: <command>. Type "help" to list supported commands.` in terminal error styling.
   - Missing/invalid argument (e.g., `cat projects/foo`, `open`, `whoami extra`): returns clear usage guidance without throwing.
 - **Bounds (Recommended Default):**
   - **Max input length:** `128` characters (`maxLength={128}` on `<input>` + parser truncation/rejection guard) to prevent oversized token rendering or DoS.
@@ -490,9 +494,9 @@ src/data/*.ts (Single Source of Truth)
 - **Navigation Behavior:**
   - `open <project>` validates the slug against the 4 approved slugs and navigates via `window.location.assign('/projects/' + slug)`.
   - `github`, `linkedin`, and `resume` print the verified URL as an accessible `<a>` link in the terminal output (avoiding unexpected popup-blocker failures while remaining one-click/Enter accessible).
-- **Mobile Expansion & Intro Animation:**
-  - `< 768px`: Renders compact preview (`max-height: 220px`) with `Expand terminal` / `Collapse terminal` toggle (`aria-expanded`).
-  - Optional intro typing reveal: Runs at most once per session (`< 1.8s`), skipped immediately (`0ms`) when `prefers-reduced-motion: reduce` is active.
+- **Mobile Expansion & Intro Animation (Batch 6.2 Decisions C & D):**
+  - Mobile (`< 640px` / below Tailwind `sm:`): Renders `26rem` (`416px`) compact height with `Expand` / `Compact` toggle (`aria-expanded`, expanding to `34rem` / `544px`); Desktop (`>= 640px` / `sm:`+): fixed `30rem` (`480px`) height (superseding earlier `220px` proposal).
+  - Initial output (`whoami`, `ls projects/`): Renders immediately in SSR HTML with zero typing animation (`0ms`, inherently `prefers-reduced-motion` compliant).
 
 ---
 
@@ -639,7 +643,7 @@ All testing tools are proposed for the implementation phase; **no tools are inst
 
 | Layer | Recommended Tooling | Verification Scope |
 |---|---|---|
-| **Unit Tests** | **Vitest** (fast, native TS/ESM) | `src/data/validate.ts` (4 projects, 9 credentials, slug uniqueness, excluded terms, URL schemes); `src/lib/terminal/` (parser, 15-command allowlist, all handlers, invalid/missing args, autocomplete, history bounds, `128`-char max input, control-char stripping). |
+| **Unit Tests** | **Vitest** (fast, native TS/ESM) | `src/data/validate.ts` (4 projects, 6 public credentials, slug uniqueness, excluded terms, URL schemes); `src/lib/terminal/` (parser, 19-command allowlist, all handlers, invalid/missing args, autocomplete, history persistence/storage bounds, `128`-char max input, control-char stripping). |
 | **Integration Tests** | **Vitest** against built `dist/` | Verify all 6 static HTML routes exist; 11 homepage sections and 12 case study fields render; shared content matches across HTML and terminal payload; `Tanmay_Bhatnagar_Resume.pdf` present; zero `TODO`/`PENDING` or `dangerouslySetInnerHTML` in output. |
 | **Browser & E2E Tests** | **Playwright** | Desktop/mobile navigation, all 4 case studies, terminal command execution, `Tab`/`ArrowRight`/`Shift+Tab`/`Escape` non-trapping keyboard flow, `prefers-reduced-motion`, JS-disabled fallback, custom `404`, responsive overflow (`scrollWidth <= clientWidth` at `320px`, `360px`, `390px`, `768px`, `1280px+`). |
 | **Manual Verification** | Human + Screen Reader + Browser DevTools | Screenshot & resume privacy inspection, visual fidelity to `DESIGN.md`, screen-reader (`NVDA`/`VoiceOver`) live-region restraint, credential & EAD prototype framing, live production HTTP security headers. |
@@ -766,7 +770,7 @@ Detailed threat modeling and verification checklists are reserved for `SECURITY.
 - [x] Approved stack (Astro, React, TypeScript, Tailwind CSS, GitHub Actions, Cloudflare Pages) preserved with clear boundaries.
 - [x] Complete route inventory (`/`, 4 `/projects/<slug>` routes, `/404`) and all 11 homepage sections specified.
 - [x] Shared typed content layer covers exactly 4 projects, 9 credentials, ServiceNow Virtual Internship classification, limitations, historical test qualifications, and EAD mock-inference disclosure.
-- [x] Terminal architecture preserves all 15 allowlisted commands, canonical project ordering (`tracelens`, `nexis`, `aesora`, `explainable-autism-detection`), single SSR + `client:idle` hydration, non-trapping keyboard rules, and safe plain-text/history boundaries.
+- [x] Terminal architecture preserves all 15 original allowlisted commands (expanded to 19 owner-approved commands in Batch 6.2), canonical project ordering (`tracelens`, `nexis`, `aesora`, `explainable-autism-detection`), single SSR + `client:idle` hydration, non-trapping keyboard rules, and safe plain-text/history boundaries.
 - [x] Primary deployment strategy finalized as GitHub Actions + Cloudflare Pages Direct Upload (Wrangler) with dependency-ordered CI verification.
 - [x] Privacy-safe asset pipeline and `Tanmay_Bhatnagar_Resume.pdf` release gate defined without modifying `../Portfolio-Assets/`.
 - [x] Zero unapproved backends, databases, dependencies, or production-readiness claims introduced.
@@ -774,7 +778,7 @@ Detailed threat modeling and verification checklists are reserved for `SECURITY.
 ### 27.2 Implementation Verification Criteria (Pending Implementation)
 - [ ] `package.json`, `tsconfig.json` (strict), `astro.config.mjs`, and `package-lock.json` configured with verified compatible versions.
 - [ ] `src/data/` modules and `src/data/validate.ts` pass all unit and integration checks.
-- [ ] `InteractiveTerminal.tsx` and `src/lib/terminal/` pass all 15-command, security, and Playwright keyboard/no-JS tests.
+- [ ] `InteractiveTerminal.tsx` and `src/lib/terminal/` pass all 19-command, security, and Playwright keyboard/no-JS tests.
 - [ ] Selected screenshots sanitized in `src/assets/`, `WOFF2` fonts + `OFL.txt` verified, and `public/_headers` / CSP validated against built `dist/`.
 - [ ] `SECURITY.md` threat model and CSP directives completed and verified.
 

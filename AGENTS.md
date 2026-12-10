@@ -32,7 +32,7 @@ This file defines the binding operating rules for AI coding agents working in th
 This repository builds Tanmay Bhatnagar's professional developer portfolio (`v1.0.0`):
 - **Architecture:** Static-first Astro site with selective React islands (`InteractiveTerminal.tsx`), strict TypeScript, and Tailwind CSS (`ARCHITECTURE.md`).
 - **Tooling & Hosting:** `npm` with committed `package-lock.json`, Vitest, Playwright, GitHub Actions CI, and Cloudflare Pages Direct Upload via Wrangler.
-- **Fixed Initial-Release Scope:** Exactly **4 approved projects** (`tracelens`, `nexis`, `aesora`, `explainable-autism-detection`), **6 approved public credentials** (reduced from 9 in Batch 5.2 by excluding the 3 NPTEL entries; all 9 original PDFs remain private in `../Portfolio-Assets/`), and the **15-command** allowlisted interactive terminal (`PRD.md`, `CONTENT.md`).
+- **Fixed Initial-Release Scope:** Exactly **4 approved projects** (`tracelens`, `nexis`, `aesora`, `explainable-autism-detection`), **6 approved public credentials** (reduced from 9 in Batch 5.2 by excluding the 3 NPTEL entries; all 9 original PDFs remain private in `../Portfolio-Assets/`), and the **19-command** allowlisted interactive terminal (15 mandatory core commands + 4 owner-approved shell-style extensions; `PRD.md`, `CONTENT.md`).
 
 Do not duplicate detailed copy, design tokens, or security policies here; consult the authoritative documents directly.
 
@@ -110,7 +110,7 @@ Do not duplicate `DESIGN.md` or `CONTENT.md`; enforce their boundaries:
 
 Follow `SECURITY.md` strictly:
 - Treat all visitor input and `sessionStorage` data as untrusted.
-- Preserve the 15-command terminal allowlist (`Map` / `Object.hasOwn()`), plain-text React rendering (no `dangerouslySetInnerHTML`), input/scrollback/history bounds, and zero arbitrary execution.
+- Preserve the 19-command terminal allowlist (`Map` / `Object.hasOwn()`), plain-text React rendering (no `dangerouslySetInnerHTML`), input/scrollback/history bounds, and zero arbitrary execution.
 - Validate navigation destinations (`https:` / `mailto:` only; `rel="noopener noreferrer"` on external links).
 - Persist only approved, normalized terminal commands in `sessionStorage` (no invalid inputs or tracking).
 - Protect private development records (`../Portfolio-Assets/`, `CONTENT.md`, `_verification` metadata) from leaking into `public/` or `dist/`.

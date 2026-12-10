@@ -217,22 +217,26 @@ $
 
 ### 9.3 Controlled Command System
 
-- **TERM-005 (Mandatory):** The terminal must implement an explicit allowlist supporting the following commands:
+- **TERM-005 (Mandatory):** The terminal must implement an explicit allowlist supporting the **19 owner-approved top-level commands** (the 15 original mandatory command capabilities plus 4 approved shell-style navigation extensions per Batch 6.2 Decision A; see `ARCHITECTURE.md` Section 10.2 for full argument grammar):
   - `help` — Lists available commands and brief usage descriptions.
   - `whoami` — Displays verified owner identity and focus summary.
-  - `ls projects/` — Lists verified project slugs.
-  - `cat projects/<project>` — Displays a structured summary of the specified verified project.
-  - `open <project>` — Navigates to the specified project's case study page.
+  - `ls` (including `ls projects/`, `ls .`, `ls ~`) — Lists virtual portfolio entries or approved project slugs.
+  - `cat` (`cat projects/<project>`, `cat <slug>` in `~/projects`, and virtual files `about.txt`, `skills.txt`, `contact.txt`) — Displays a structured summary of the specified verified project or section.
+  - `open` (`open <project>` and approved static targets `home`, `/`, `about`, `projects`, `skills`, `experience`, `credentials`, `certifications`, `contact`, `resume`, `github`, `linkedin`) — Navigates to the specified project's case study page or approved portfolio target.
   - `skills` — Displays verified technical skills grouped by category.
   - `experience` — Displays verified professional experience summary.
   - `education` — Displays verified education details.
-  - `certifications` — Displays verified certifications (excluding Vityarthi and MATLAB).
+  - `certifications` — Displays verified certifications (excluding Vityarthi, MATLAB, and NPTEL).
   - `resume` — Provides resume access or triggers navigation to the resume resource.
   - `github` — Opens or displays the verified GitHub profile link.
   - `linkedin` — Opens or displays the verified LinkedIn profile link.
   - `contact` — Displays verified contact information and navigation link.
   - `history` — Displays previously executed commands in the current session.
   - `clear` — Clears the terminal output buffer.
+  - `about` — Displays extended background and focus areas (approved extension).
+  - `cd` (`cd`, `cd ~`, `cd /`, `cd ..`, `cd projects`, `cd projects/`) — Changes the simulated virtual working directory (`~` or `~/projects`) (approved extension).
+  - `pwd` — Prints the current simulated virtual working directory (approved extension).
+  - `projects` — Lists approved projects with summaries and `/projects` link (approved extension).
 - **TERM-006 (Mandatory):** The terminal must support:
   - Command history navigation via Up/Down arrow keys.
   - Tab-based command and project-slug autocompletion when the terminal input has an active completable token, paired with accessible completion instructions and an alternative completion mechanism (such as selectable completion suggestions or Right Arrow acceptance) so completion does not depend exclusively on Tab.
@@ -251,8 +255,8 @@ $
   - `Escape` must dismiss any active completion state and return the terminal to standard focus behavior.
   - When autocompletion is not applicable (e.g., empty input, no matching completion, or completion dismissed), `Tab` must retain normal browser focus navigation out of the terminal.
   - Completion mode must provide a predictable exit mechanism so keyboard-only users can always move past the terminal.
-- **TERM-011 (Mandatory):** Any initial typing animation must run at most once per page load and complete in under 2 seconds.
-- **TERM-012 (Mandatory):** When `prefers-reduced-motion: reduce` is active, typing animations must be bypassed and initial output must render immediately.
+- **TERM-011 (Mandatory):** Any initial typing animation must run at most once per page load and complete in under 2 seconds. *(Batch 6.2 Decision D: The approved implementation renders initial output immediately with zero typing animation, satisfying this requirement.)*
+- **TERM-012 (Mandatory):** When `prefers-reduced-motion: reduce` is active, typing animations must be bypassed and initial output must render immediately (already immediate in the approved implementation).
 
 ### 9.5 Terminal Security Constraints
 
@@ -383,7 +387,7 @@ Passing automated Lighthouse scores alone must not be treated as proof of access
 
 - **AC-001 (Lighthouse Targets):** Production build achieves target Lighthouse scores of Performance >= 90, Accessibility >= 95, Best Practices >= 95, and SEO >= 95 across representative desktop and mobile runs (target benchmarks, not existing measurements).
 - **AC-002 (Conventional Navigation):** Every navigation link, section anchor, project card, and custom 404 recovery link resolves cleanly with zero console errors, including when terminal JavaScript is disabled.
-- **AC-003 (Terminal Command Execution and Keyboard Accessibility):** All 15 allowlisted commands execute accurately against shared content sources, with working Up/Down history, Tab autocompletion, `open <project>` routing, and accessible completion instructions/alternatives. Manual keyboard testing must verify that `Escape` dismisses any active completion state, `Shift+Tab` moves focus backward cleanly, `Tab` retains normal focus navigation when completion is not applicable, and no keyboard trap occurs.
+- **AC-003 (Terminal Command Execution and Keyboard Accessibility):** All 19 allowlisted commands (the 15 original mandatory capabilities and 4 approved extensions) execute accurately against shared content sources, with working Up/Down history, Tab autocompletion, `open <project>` routing, and accessible completion instructions/alternatives. Manual keyboard testing must verify that `Escape` dismisses any active completion state, `Shift+Tab` moves focus backward cleanly, `Tab` retains normal focus navigation when completion is not applicable, and no keyboard trap occurs.
 - **AC-004 (Invalid Command Handling):** Unknown commands, empty inputs, and malformed arguments return safe, non-executing text responses without crashes or HTML injection.
 - **AC-005 (Mobile Responsiveness):** Zero horizontal overflow (`scrollWidth <= clientWidth`) at common mobile (360px–390px), tablet (768px), and desktop (1280px+) viewports; compact terminal preview expands/collapses cleanly without auto-opening the mobile keyboard.
 - **AC-006 (Resume Accessibility):** Resume is reachable within one click from conventional navigation and via the `resume` terminal command, with verified file integrity and accessible link labeling.

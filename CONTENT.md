@@ -354,7 +354,7 @@ $
 
 | Command | Content Source | Expected Output Structure | Navigation Target | Verification Requirements |
 |---|---|---|---|---|
-| `help` | Terminal command registry | List of all 15 allowlisted commands and concise usage syntax | None | Verify all commands match `TERM-005` |
+| `help` | Terminal command registry | List of all 19 allowlisted commands (15 mandatory + 4 approved extensions) and concise usage syntax | None | Verify all commands match `TERM-005` |
 | `whoami` | Section 6.1 & 6.2 Identity & Approved Copy | Owner name, degree/specialization, and approved Hero focus line | None | Owner-confirmed |
 | `ls projects/` | Section 7 Project Inventory | List of verified project slugs (`tracelens/`, `nexis/`, `aesora/`, `explainable-autism-detection/`) | None | Owner-confirmed |
 | `cat projects/<project>` | Section 7 Project Record (`<slug>`) | Title, approved summary, verified stack, status, repository URL, and known limitations note | None | Owner-confirmed (`explainable-autism-detection` discloses prototype/mock inference) |
@@ -362,7 +362,7 @@ $
 | `skills` | Section 8 Technical Skills | Categorized list of verified personal skills (no percentages; Astro/TS omitted until verified) | None (or `#skills`) | Owner-confirmed & source-verified |
 | `experience` | Section 9 Experience | `ServiceNow Virtual Intern` (`ServiceNow` / `ServiceNow University` / `AICTE` / `SmartBridge`, May 2026), clearly labeled as a virtual internship/training program | None (or `#experience`) | Owner-confirmed |
 | `education` | Section 10 Education | `B.Tech in Computer Science Engineering (Cybersecurity and Digital Forensics)`, `Vellore Institute of Technology, Bhopal`, `Sep 2024 – 2028` | None (or `#education`) | Owner-confirmed |
-| `certifications` | Section 11 Certifications | Verified credential titles, issuers, issue dates, and public verification URLs (no raw credential IDs, NPTEL roll numbers, or Vityarthi/MATLAB) | None (or `#certifications`) | Owner-confirmed |
+| `certifications` | Section 11 Certifications | Concise inventory of verified credential titles, issuers, and issue dates (no raw credential IDs, NPTEL roll numbers, or Vityarthi/MATLAB; detailed verification links on `/credentials`) | `/credentials` | Owner-confirmed (Batch 6.3.2) |
 | `resume` | Section 12 Resume Inventory | Resume filename, last-updated date (from future approved PDF), and accessible view/download action | `/Tanmay_Bhatnagar_Resume.pdf` | Pending delivery & integrity check of sanitized PDF |
 | `github` | Section 13 Contact Inventory | Verified GitHub URL and link action | `https://github.com/Tanmay-Bhatnagar22` | Confirmed |
 | `linkedin` | Section 13 Contact Inventory | Verified LinkedIn URL and link action | `https://www.linkedin.com/in/tanmay-bhatnagar-vit` | Confirmed |

@@ -6,9 +6,12 @@ import {
   isValidPersistedCommand,
   MAX_TERMINAL_HISTORY,
   MAX_TERMINAL_OUTPUT_BLOCKS,
-  TERMINAL_HISTORY_STORAGE_KEY,
 } from '../../lib/terminal/handlers';
 import { MAX_TERMINAL_INPUT_LENGTH, parseTerminalCommand } from '../../lib/terminal/parser';
+import {
+  readSafeSessionHistory,
+  writeSafeSessionHistory,
+} from '../../lib/terminal/storage';
 import type {
   TerminalLine,
   TerminalOutputBlock,
@@ -49,38 +52,6 @@ function buildInitialBlocks(payload: TerminalPayload): TerminalOutputBlock[] {
   ];
 }
 
-function readSafeSessionHistory(payload: TerminalPayload): string[] {
-  if (typeof window === 'undefined') return [];
-  try {
-    const raw = window.sessionStorage.getItem(TERMINAL_HISTORY_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    const valid: string[] = [];
-    for (const item of parsed) {
-      if (typeof item === 'string' && isValidPersistedCommand(item, payload)) {
-        valid.push(item);
-      }
-      if (valid.length >= MAX_TERMINAL_HISTORY) break;
-    }
-    return valid;
-  } catch {
-    return [];
-  }
-}
-
-function writeSafeSessionHistory(history: readonly string[]): void {
-  if (typeof window === 'undefined') return;
-  try {
-    window.sessionStorage.setItem(
-      TERMINAL_HISTORY_STORAGE_KEY,
-      JSON.stringify(history.slice(-MAX_TERMINAL_HISTORY)),
-    );
-  } catch {
-    // Ignore storage quota or private-mode restrictions cleanly.
-  }
-}
-
 function lineColorClass(kind: TerminalLine['kind']): string {
   switch (kind) {
     case 'accent':
@@ -99,6 +70,9 @@ function lineColorClass(kind: TerminalLine['kind']): string {
 export default function InteractiveTerminal({ payload }: InteractiveTerminalProps) {
   const inputId = useId();
   const labelId = useId();
+  const outputId = useId();
+  const hintId = useId();
+  const [isHydrated, setIsHydrated] = useState<boolean>(false);
   const [cwd, setCwd] = useState<VirtualCwd>('~');
   const [blocks, setBlocks] = useState<TerminalOutputBlock[]>(() => buildInitialBlocks(payload));
   const [history, setHistory] = useState<string[]>([]);
@@ -106,6 +80,7 @@ export default function InteractiveTerminal({ payload }: InteractiveTerminalProp
   const [input, setInput] = useState<string>('');
   const [suggestionsDismissed, setSuggestionsDismissed] = useState<boolean>(false);
   const [isExpandedMobile, setIsExpandedMobile] = useState<boolean>(false);
+  const [liveAnnouncement, setLiveAnnouncement] = useState<string>('');
 
   const outputRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -120,6 +95,10 @@ export default function InteractiveTerminal({ payload }: InteractiveTerminalProp
     if (suggestionsDismissed) return [];
     return getAutocompleteSuggestions(input, projectSlugs, cwd);
   }, [input, projectSlugs, cwd, suggestionsDismissed]);
+
+  useEffect(() => {
+    setIsHydrated(true);
+  }, []);
 
   useEffect(() => {
     setHistory(readSafeSessionHistory(payload));
@@ -152,6 +131,7 @@ export default function InteractiveTerminal({ payload }: InteractiveTerminalProp
       setBlocks([]);
       setInput('');
       setSuggestionsDismissed(false);
+      setLiveAnnouncement('Terminal output cleared');
       return;
     }
 
@@ -164,6 +144,16 @@ export default function InteractiveTerminal({ payload }: InteractiveTerminalProp
         lines: result.lines,
       };
       setBlocks((prev) => [...prev, newBlock].slice(-MAX_TERMINAL_OUTPUT_BLOCKS));
+
+      if (parsed.truncated) {
+        setLiveAnnouncement('Input exceeded 128-character limit and was rejected');
+      } else if (!result.handled) {
+        setLiveAnnouncement(`Error executing ${parsed.command || 'command'}`);
+      } else if (result.navigation) {
+        setLiveAnnouncement(`Navigated to ${result.navigation.label}`);
+      } else {
+        setLiveAnnouncement(`Executed ${parsed.command}`);
+      }
     }
 
     setInput('');
@@ -182,9 +172,14 @@ export default function InteractiveTerminal({ payload }: InteractiveTerminalProp
   }
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>): void {
+    if (e.nativeEvent.isComposing) {
+      return;
+    }
+
     if (e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'l') {
       e.preventDefault();
       setBlocks([]);
+      setLiveAnnouncement('Terminal output cleared');
       return;
     }
 
@@ -257,6 +252,17 @@ export default function InteractiveTerminal({ payload }: InteractiveTerminalProp
       }`}
       data-testid="interactive-terminal"
     >
+      {/* Dedicated polite live-status region (restrained announcements only) */}
+      <div
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="sr-only"
+        data-testid="terminal-status"
+      >
+        {liveAnnouncement}
+      </div>
+
       {/* macOS-inspired window title bar */}
       <div className="shrink-0 grid grid-cols-[minmax(3.5rem,1fr)_auto_minmax(3.5rem,1fr)] items-center gap-2 border-b border-[#1E293B] bg-[#0B0F14] px-4 py-2.5">
         <div className="justify-self-start flex items-center gap-1.5 shrink-0" aria-hidden="true">
@@ -274,8 +280,12 @@ export default function InteractiveTerminal({ payload }: InteractiveTerminalProp
         <div className="justify-self-end flex items-center">
           <button
             type="button"
+            disabled={!isHydrated}
+            aria-expanded={isExpandedMobile}
+            aria-controls={outputId}
+            aria-label={isExpandedMobile ? 'Compact terminal' : 'Expand terminal'}
             onClick={() => setIsExpandedMobile((prev) => !prev)}
-            className="sm:hidden rounded-[6px] border border-[#1E293B] px-2 py-0.5 font-mono text-[11px] text-[#94A3B8] hover:border-[#38BDF8] hover:text-[#E2E8F0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38BDF8]"
+            className="sm:hidden rounded-[6px] border border-[#64748B] px-2 py-0.5 font-mono text-[11px] text-[#94A3B8] hover:border-[#38BDF8] hover:text-[#E2E8F0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38BDF8] disabled:opacity-60"
             data-testid="terminal-height-toggle"
           >
             {isExpandedMobile ? 'Compact' : 'Expand'}
@@ -285,25 +295,32 @@ export default function InteractiveTerminal({ payload }: InteractiveTerminalProp
 
       {/* Scrollable terminal output */}
       <div
+        id={outputId}
         ref={outputRef}
-        onClick={() => inputRef.current?.focus()}
-        aria-live="polite"
-        className="flex-1 min-h-0 overflow-y-auto px-4 py-3.5 font-mono text-[13px] leading-relaxed text-[#E2E8F0] space-y-3 cursor-text"
+        role="region"
+        aria-label="Terminal output"
+        tabIndex={0}
+        onClick={() => {
+          if (isHydrated) {
+            inputRef.current?.focus();
+          }
+        }}
+        className="terminal-scrollback flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-auto px-4 py-3.5 font-mono text-[13px] leading-relaxed text-[#E2E8F0] space-y-3 cursor-text focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#38BDF8]"
         data-testid="terminal-output"
       >
         {blocks.map((block) => (
-          <div key={block.id} className="space-y-1">
-            <div className="flex items-baseline gap-2 text-[#94A3B8] break-words">
+          <div key={block.id} className="space-y-1 min-w-0">
+            <div className="flex flex-wrap items-baseline gap-2 text-[#94A3B8] [overflow-wrap:anywhere]">
               <span className="text-[#38BDF8] shrink-0">
                 {payload.handle}@portfolio {block.cwd} %
               </span>
-              <span className="text-[#E2E8F0]">{block.command}</span>
+              <span className="text-[#E2E8F0] min-w-0 [overflow-wrap:anywhere]">{block.command}</span>
             </div>
-            <div className="space-y-0.5 pl-0">
+            <div className="space-y-0.5 pl-0 min-w-0">
               {block.lines.map((line, idx) => (
                 <div
                   key={`${block.id}-line-${idx}`}
-                  className={`${lineColorClass(line.kind)} whitespace-pre-wrap break-words`}
+                  className={`${lineColorClass(line.kind)} whitespace-pre-wrap [overflow-wrap:anywhere]`}
                 >
                   {line.link && isSafeNavigationHref(line.link.href) ? (
                     <span>
@@ -344,7 +361,7 @@ export default function InteractiveTerminal({ payload }: InteractiveTerminalProp
                 setSuggestionsDismissed(false);
                 inputRef.current?.focus();
               }}
-              className="rounded-[6px] border border-[#1E293B] bg-[#161F2E] px-2 py-0.5 text-[#7CC4FA] hover:border-[#38BDF8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38BDF8]"
+              className="rounded-[6px] border border-[#64748B] bg-[#161F2E] px-2 py-0.5 text-[#7CC4FA] hover:border-[#38BDF8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38BDF8]"
             >
               {suggestion}
             </button>
@@ -356,21 +373,29 @@ export default function InteractiveTerminal({ payload }: InteractiveTerminalProp
       <form
         onSubmit={(e) => {
           e.preventDefault();
+          if (!isHydrated) return;
           runCommand(input);
         }}
         className="shrink-0 flex items-center gap-2 border-t border-[#1E293B] bg-[#0B0F14]/50 px-4 py-2.5 font-mono text-[13px]"
       >
-        <label htmlFor={inputId} className="text-[#38BDF8] shrink-0 select-none">
-          {promptPrefix}
+        <label htmlFor={inputId} className="sr-only">
+          Portfolio terminal command input
         </label>
+        <span aria-hidden="true" className="text-[#38BDF8] shrink-0 select-none">
+          {promptPrefix}
+        </span>
         <input
           id={inputId}
           ref={inputRef}
           type="text"
+          disabled={!isHydrated}
           value={input}
           onChange={(e) => {
             setInput(e.target.value.slice(0, MAX_TERMINAL_INPUT_LENGTH));
             setSuggestionsDismissed(false);
+            if (liveAnnouncement) {
+              setLiveAnnouncement('');
+            }
           }}
           onKeyDown={handleKeyDown}
           maxLength={MAX_TERMINAL_INPUT_LENGTH}
@@ -379,11 +404,20 @@ export default function InteractiveTerminal({ payload }: InteractiveTerminalProp
           autoCapitalize="none"
           autoCorrect="off"
           spellCheck={false}
-          aria-label="Portfolio terminal command input"
-          className="min-w-0 flex-1 bg-transparent text-[#E2E8F0] placeholder:text-[#64748B] focus:outline-none"
+          aria-describedby={hintId}
+          className="min-w-0 flex-1 bg-transparent text-[#E2E8F0] placeholder:text-[#94A3B8] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
           data-testid="terminal-input"
         />
       </form>
+
+      {/* Accessible keyboard shortcut instructions */}
+      <p
+        id={hintId}
+        className="shrink-0 border-t border-[#1E293B] bg-[#0B0F14]/50 px-4 py-1.5 font-mono text-[11px] leading-snug text-[#94A3B8] [overflow-wrap:anywhere] m-0"
+        data-testid="terminal-keyboard-hint"
+      >
+        Tab or Right Arrow to complete · Esc to dismiss · Up/Down for history
+      </p>
 
       {/* Quick command bar */}
       <div className="shrink-0 flex flex-wrap items-center gap-1.5 border-t border-[#1E293B] bg-[#0B0F14] px-4 py-2 font-mono text-[11px]">
@@ -392,11 +426,12 @@ export default function InteractiveTerminal({ payload }: InteractiveTerminalProp
           <button
             key={cmd}
             type="button"
+            disabled={!isHydrated}
             onClick={() => {
               runCommand(cmd);
               inputRef.current?.focus();
             }}
-            className="rounded-[6px] border border-[#1E293B] bg-[#111722] px-2 py-0.5 text-[#94A3B8] hover:border-[#38BDF8] hover:text-[#E2E8F0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38BDF8]"
+            className="rounded-[6px] border border-[#64748B] bg-[#111722] px-2 py-0.5 text-[#94A3B8] hover:border-[#38BDF8] hover:text-[#E2E8F0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38BDF8] disabled:opacity-60"
           >
             {cmd}
           </button>

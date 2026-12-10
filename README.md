@@ -4,16 +4,16 @@ This repository contains the development of a professional developer portfolio f
 
 ## Development Status
 
-- **Current Stage:** Active implementation (`v1.0.0` — Phases 1–5 + Batch 5.2–5.6 refinements complete, 12 static HTML pages verified).
+- **Current Stage:** Phases 1–6 completed (`42/60` mandatory tasks, `70%`; `12` static HTML pages built; `201` passing automated tests: `29` unit, `5` integration, `167` E2E across `7` Chromium viewports, `71` intentional skips, `0` failures).
 - **Specifications:** Product, content, design, architecture, security, agent operating rules, and roadmap specifications are maintained in the repository.
-- **Implementation:** Static-first Astro site (`/`, `/about`, `/projects`, `/skills`, `/experience`, `/credentials`, `/contact`, `/projects/tracelens`, `/projects/nexis`, `/projects/aesora`, `/projects/explainable-autism-detection`, `/404`) with a hydrated macOS-inspired React interactive terminal (`InteractiveTerminal.tsx`, `client:idle`). Phase 6 formal closure and Phase 7 (Security, Privacy and SEO) are next.
+- **Implementation:** Static-first Astro site (`/`, `/about`, `/projects`, `/skills`, `/experience`, `/credentials`, `/contact`, `/projects/tracelens`, `/projects/nexis`, `/projects/aesora`, `/projects/explainable-autism-detection`, `/404`) with a completed, frozen macOS-inspired React interactive terminal (`InteractiveTerminal.tsx`, `client:idle`). Phase 7 (Security, Privacy and SEO) is pending next.
 - **Deployment:** Production deployment has not occurred.
 - **Target Initial Launch:** December 6, 2026, subject to mandatory verification and release gates.
 
 ## Implemented & Planned Features
 
 - Responsive static-first homepage and dedicated routes (`/about`, `/projects`, `/skills`, `/experience`, `/credentials`, `/contact`) using the `Midnight Terminal` visual identity and `Technical Editorial` layout.
-- Client-side macOS-inspired interactive terminal (`client:idle`) supporting 15 mandatory allowlisted commands plus safe shell-style navigation (`about`, `ls`, `cd`, `pwd`, `projects`).
+- Client-side macOS-inspired interactive terminal (`client:idle`) supporting 19 owner-approved allowlisted commands (15 mandatory capabilities plus `about`, `cd`, `pwd`, `projects`), validated `sessionStorage` history (`50`-command FIFO), `200`-block output cap, dedicated `aria-live` status region, hidden `.terminal-scrollback` scrollbar, and non-trapping keyboard navigation.
 - Conventional navigation that operates independently of JavaScript and the interactive terminal.
 - Four individual project case study pages (`/projects/tracelens`, `/projects/nexis`, `/projects/aesora`, `/projects/explainable-autism-detection`) with interactive component-topology architecture explorers, evidence-backed engineering decision records, responsive `On This Page` quick navigation, a TraceLens-exclusive synthetic Metadata Privacy Lab simulation, 17 approved screenshots, clickable zoomable `<dialog>` inspection, and disclosed limitations.
 - Audited technical skills, experience (with internship certificate link), and education sections.

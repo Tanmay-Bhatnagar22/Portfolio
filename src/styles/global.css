@@ -370,6 +370,16 @@
   background-color: var(--color-bg-surface);
 }
 
+/* Visually hide terminal output scrollbar while preserving scrollback */
+.terminal-scrollback {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.terminal-scrollback::-webkit-scrollbar {
+  display: none;
+}
+
 /* Native <dialog> entrance/exit transitions (Batch 5.2) */
 dialog.modal-dialog {
   opacity: 0;

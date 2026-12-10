@@ -1,0 +1,179 @@
+name: CI Verification
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+
+jobs:
+  verify:
+    name: Verify Build, Tests, Audit, and Artifact Privacy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js from .nvmrc
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Verify exact Node.js and npm versions
+        run: |
+          node_ver="$(node --version)"
+          npm_ver="$(npm --version)"
+          expected_node="v$(tr -d '[:space:]' < .nvmrc)"
+          if [ "$node_ver" != "$expected_node" ]; then
+            echo "Node.js version mismatch: expected $expected_node, got $node_ver" >&2
+            exit 1
+          fi
+          if [ "$npm_ver" != "11.19.1" ]; then
+            echo "npm version mismatch: expected 11.19.1, got $npm_ver" >&2
+            exit 1
+          fi
+
+      - name: Resolve build mode (fail-safe preview default; trusted-main production path)
+        env:
+          VAR_BUILD_MODE: ${{ vars.PORTFOLIO_BUILD_MODE }}
+          VAR_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
+        run: |
+          mode="preview"
+          site_url=""
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            if [ -n "$VAR_BUILD_MODE" ]; then
+              mode="$VAR_BUILD_MODE"
+            fi
+            if [ "$mode" = "production" ]; then
+              site_url="$VAR_SITE_URL"
+              if [ -z "$site_url" ]; then
+                echo "PUBLIC_SITE_URL variable is required when PORTFOLIO_BUILD_MODE=production." >&2
+                exit 1
+              fi
+              validated_url="$(node -e '
+                const raw = process.env.RAW_SITE_URL ?? "";
+                if (/[\r\n\u0000-\u001f\u007f]/.test(raw)) {
+                  console.error("PUBLIC_SITE_URL contains control characters or newlines.");
+                  process.exit(1);
+                }
+                const trimmed = raw.trim();
+                let parsed;
+                try {
+                  parsed = new URL(trimmed);
+                } catch {
+                  console.error("PUBLIC_SITE_URL is not a valid URL.");
+                  process.exit(1);
+                }
+                if (
+                  parsed.protocol !== "https:" ||
+                  !parsed.hostname ||
+                  parsed.username !== "" ||
+                  parsed.password !== "" ||
+                  parsed.pathname !== "/" ||
+                  parsed.search !== "" ||
+                  parsed.hash !== ""
+                ) {
+                  console.error("PUBLIC_SITE_URL must be a bare https: origin without path, query, fragment, or credentials.");
+                  process.exit(1);
+                }
+                process.stdout.write(parsed.origin);
+              ' RAW_SITE_URL="$site_url")"
+              site_url="$validated_url"
+            elif [ "$mode" != "preview" ]; then
+              echo "Invalid PORTFOLIO_BUILD_MODE=$mode; expected preview or production." >&2
+              exit 1
+            fi
+          fi
+          echo "PORTFOLIO_BUILD_MODE=$mode" >> "$GITHUB_ENV"
+          if [ -n "$site_url" ]; then
+            echo "PUBLIC_SITE_URL=$site_url" >> "$GITHUB_ENV"
+          fi
+
+      # 1. Reproducible dependency installation
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts --strict-peer-deps --engine-strict
+
+      # 2. Type checking
+      - name: Type check
+        run: npm --ignore-scripts run check
+
+      # 3. Unit tests
+      - name: Run unit tests
+        run: npm --ignore-scripts run test:unit
+
+      # 4. Static application build
+      - name: Build static site
+        run: npm --ignore-scripts run build
+
+      # 5. Integration tests against built dist/
+      - name: Run integration tests
+        run: npm --ignore-scripts run test:integration
+
+      # 6. Install Playwright Chromium and Linux system dependencies
+      - name: Install Playwright Chromium and system dependencies
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '0'
+        run: npx --no-install playwright install --with-deps chromium
+
+      # 7. Full Playwright E2E suite
+      - name: Run Playwright E2E tests
+        run: npm --ignore-scripts run test:e2e
+
+      # 8. High/critical dependency vulnerability audit
+      - name: Run npm dependency audit
+        run: npm audit --audit-level=high
+
+      # 9. Automated artifact privacy and integrity verification (metadata outside dist/)
+      - name: Verify dist/ privacy and generate SHA-256 manifest
+        run: node scripts/verify-dist.mjs --dist dist --out-dir verification-artifacts
+
+      # 10. Upload verified dist/ and separate verification metadata on trusted main only
+      - name: Upload verified dist/ artifact
+        id: upload-dist
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: portfolio-dist-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dist/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload separate verification metadata artifact
+        id: upload-meta
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: portfolio-verification-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: verification-artifacts/
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Record artifact evidence
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          {
+            echo "## CI Verification Artifact Evidence"
+            echo "- Commit: \`${{ github.sha }}\`"
+            echo "- Build Mode: \`$PORTFOLIO_BUILD_MODE\`"
+            echo "- Dist Artifact: \`portfolio-dist-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}\` (ID: \`${{ steps.upload-dist.outputs.artifact-id }}\`, Digest: \`${{ steps.upload-dist.outputs.artifact-digest }}\`)"
+            echo "- Metadata Artifact: \`portfolio-verification-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}\` (ID: \`${{ steps.upload-meta.outputs.artifact-id }}\`, Digest: \`${{ steps.upload-meta.outputs.artifact-digest }}\`)"
+          } >> "$GITHUB_STEP_SUMMARY"

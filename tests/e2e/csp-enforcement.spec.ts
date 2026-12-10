@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { resolveSeoBuildConfig } from '../../src/lib/seo/config';
 import { startCspVerificationServer, type CspVerificationServer } from './helpers/csp-server';
 
 interface CspViolationRecord {
@@ -180,6 +181,7 @@ async function collectViolations(page: Page, telemetry: PageTelemetry): Promise<
 
 test('verifies enforced HTTP security and cache headers on all 12 HTML routes and representative assets', async () => {
   expect(expectedCsp.length).toBeGreaterThan(0);
+  const seoConfig = resolveSeoBuildConfig(process.env);
 
   for (const route of ALL_HTML_ROUTES) {
     const res = await fetch(`${server.baseUrl}${route}`);
@@ -189,7 +191,11 @@ test('verifies enforced HTTP security and cache headers on all 12 HTML routes an
     expect(res.headers.get('x-frame-options')).toBe('DENY');
     expect(res.headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin');
     expect(res.headers.get('permissions-policy')).toBe('camera=(), microphone=(), geolocation=()');
-    expect(res.headers.get('x-robots-tag')).toBe('noindex, nofollow');
+    if (seoConfig.indexable) {
+      expect(res.headers.get('x-robots-tag')).toBeNull();
+    } else {
+      expect(res.headers.get('x-robots-tag')).toBe('noindex, nofollow');
+    }
     expect(res.headers.get('cache-control')).toBeNull();
   }
 

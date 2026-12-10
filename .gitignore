@@ -10,6 +10,7 @@ dist/
 .astro/
 .vite/
 *.tsbuildinfo
+/verification-artifacts/
 
 # ==============================================================================
 # Testing Artifacts (Vitest & Playwright)

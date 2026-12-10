@@ -65,7 +65,7 @@ Throughout this specification, items are explicitly labeled as:
 | Excluded Capability | Rationale |
 |---|---|
 | **Backend application server** | All portfolio content is static and known at build time; a server introduces unnecessary attack surface, maintenance, and hosting cost. |
-| **Database** | Four projects and nine credentials fit cleanly in typed version-controlled modules; a database adds operational complexity without benefit. |
+| **Database** | Four projects and six public credentials fit cleanly in typed version-controlled modules; a database adds operational complexity without benefit. |
 | **User authentication** | The portfolio is a public read-only showcase with no user accounts or private user sessions. |
 | **Contact form** | Explicitly excluded (`CONTENT.md` Section 3); avoids spam/abuse vectors, PII storage, and backend/third-party form dependencies. |
 | **Unnecessary API endpoints** | No server-side state or dynamic mutations exist in `v1.0.0`. |
@@ -294,7 +294,7 @@ Static Astro components (`.astro`) are used everywhere except the interactive te
 **Recommendation (Recommended Implementation Default):** Store all portfolio content in centralized, strictly typed TypeScript modules (`src/data/profile.ts`, `projects.ts`, `credentials.ts`, `background.ts`) validated at build/test time by `src/data/validate.ts`.
 
 **Justification:**
-- For a fixed inventory of 4 projects and 9 credentials, typed `.ts` modules provide compile-time TypeScript checking, zero runtime parsing overhead, direct IDE refactoring, and seamless sharing between Astro `.astro` pages and the React terminal island without maintaining a parallel Astro Content Collection Markdown layer and a separate JSON export for the terminal.
+- For a fixed inventory of 4 projects and 6 public credentials, typed `.ts` modules provide compile-time TypeScript checking, zero runtime parsing overhead, direct IDE refactoring, and seamless sharing between Astro `.astro` pages and the React terminal island without maintaining a parallel Astro Content Collection Markdown layer and a separate JSON export for the terminal.
 - Avoids overlapping content storage systems (`CONTENT.md` remains the human-readable verification ledger; `src/data/` is the single code source of truth). `CONTENT.md` is never copied to `public/` or `dist/`.
 
 ### 8.2 Core TypeScript Interfaces (`src/data/types.ts`)
@@ -585,7 +585,7 @@ All client-side state is local to its component—no Redux, Zustand, or React Co
 ### 15.3 Astro-Processed (`src/assets/`) vs. Direct-Copy (`public/`) Assets
 
 - **`src/assets/` (Astro-Processed):** Curated project screenshots and 3 project logos. Astro hashes filenames, generates responsive `AVIF`/`WebP` variants, and injects explicit `width` and `height` attributes.
-- **`public/` (Direct-Copy):** Self-hosted `WOFF2` fonts (`public/fonts/` + `OFL.txt`), `public/Tanmay_Bhatnagar_Resume.pdf`, `public/favicon.*`, `public/robots.txt`, and `public/_headers`. Copied verbatim to `dist/`.
+- **`public/` (Direct-Copy):** Self-hosted `WOFF2` fonts (`public/fonts/` + `OFL.txt`) and `public/Tanmay_Bhatnagar_Resume.pdf`. Copied verbatim to `dist/`. (`dist/_headers` and `dist/robots.txt` are generated deterministically at build time by `src/lib/security/headers.ts` and `src/lib/seo/config.ts` via `astro:build:done` in `astro.config.mjs`.)
 
 ---
 
@@ -611,12 +611,11 @@ All client-side state is local to its component—no Redux, Zustand, or React Co
 
 ## 18. SEO and Metadata Architecture
 
-- **Per-Page Metadata (`BaseLayout.astro`):** Unique `<title>` (`Page | Tanmay Bhatnagar`), `<meta name="description">`, `<link rel="canonical">`, and Open Graph / Twitter summary tags derived strictly from `src/data/` without invented metrics or claims.
-- **Sitemap & `robots.txt`:** `@astrojs/sitemap` generates `dist/sitemap-index.xml` (excluding `/404`); `public/robots.txt` references the sitemap.
+- **Per-Page Metadata (`BaseLayout.astro`):** Unique `<title>`, `<meta name="description">`, conditional `<link rel="canonical">` (`trailingSlash: 'never'`), conditional `<meta name="robots" content="noindex, nofollow">`, and Open Graph tags (`og:title`, `og:description`, `og:type`, `og:site_name`, conditional `og:url`) derived strictly from `src/data/` and `src/lib/seo/config.ts` without invented metrics or claims.
+- **Sitemap & `robots.txt`:** `@astrojs/sitemap@3.7.7` generates `dist/sitemap-index.xml` and `dist/sitemap-0.xml` (covering the 11 indexable HTML routes and excluding `/404`) only when `PORTFOLIO_BUILD_MODE=production` with a valid `https:` `PUBLIC_SITE_URL`. `src/lib/seo/config.ts` generates `dist/robots.txt` via `astro:build:done` (referencing `Sitemap:` only in production mode).
 - **Indexing Controls:**
-  - Production: Standard indexing enabled.
-  - Preview Deployments (`*.pages.dev` preview branches): Emit `X-Robots-Tag: noindex, nofollow` via Cloudflare Pages `_headers` or build-time `CF_PAGES_BRANCH` meta `<meta name="robots" content="noindex, nofollow">` check. (`noindex` is a search-engine directive, not an access control.)
-  - `404.astro`: Includes `<meta name="robots" content="noindex">`.
+  - **Default / Preview Builds (`PORTFOLIO_BUILD_MODE` unset or `'preview'`):** Fail-safe non-indexable; emits `<meta name="robots" content="noindex, nofollow">` on all 12 HTML pages, `X-Robots-Tag: noindex, nofollow` in `dist/_headers`, omits canonical URLs and sitemap, and uses `User-agent: * / Allow: /` in `dist/robots.txt` so crawlers can observe the explicit `noindex` directives. (`noindex` is a search-engine directive, not an access control.)
+  - **Production-Mode Builds (`PORTFOLIO_BUILD_MODE=production`):** Requires a valid bare `https:` origin in `PUBLIC_SITE_URL` (no credentials, path, query, or fragment) and rejects non-`main` `CF_PAGES_BRANCH`; enables indexing for the 11 regular HTML routes while keeping `404.astro` `noindex, nofollow`. Local production-mode verification used a reserved `https://portfolio.example` test origin; the final production hostname remains pending `P9-T03`.
 - **Structured Data (`Person` JSON-LD):** Deferred from `v1.0.0` (do not introduce a structured-data dependency for initial release).
 - **Open Graph Image:** Optional `1200 × 630px` preview image remains a non-blocking enhancement (not created or required for `v1.0.0` launch).
 - **Public Domain Configuration:** Keep the final Cloudflare Pages hostname (`<project>.pages.dev`) or custom domain pending deployment configuration—do not invent or hardcode an unverified hostname. Production canonical URLs and sitemap generation must be configured with the verified domain before launch.
@@ -644,8 +643,8 @@ All testing tools are proposed for the implementation phase; **no tools are inst
 | Layer | Recommended Tooling | Verification Scope |
 |---|---|---|
 | **Unit Tests** | **Vitest** (fast, native TS/ESM) | `src/data/validate.ts` (4 projects, 6 public credentials, slug uniqueness, excluded terms, URL schemes); `src/lib/terminal/` (parser, 19-command allowlist, all handlers, invalid/missing args, autocomplete, history persistence/storage bounds, `128`-char max input, control-char stripping). |
-| **Integration Tests** | **Vitest** against built `dist/` | Verify all 6 static HTML routes exist; 11 homepage sections and 12 case study fields render; shared content matches across HTML and terminal payload; `Tanmay_Bhatnagar_Resume.pdf` present; zero `TODO`/`PENDING` or `dangerouslySetInnerHTML` in output. |
-| **Browser & E2E Tests** | **Playwright** | Desktop/mobile navigation, all 4 case studies, terminal command execution, `Tab`/`ArrowRight`/`Shift+Tab`/`Escape` non-trapping keyboard flow, `prefers-reduced-motion`, JS-disabled fallback, custom `404`, responsive overflow (`scrollWidth <= clientWidth` at `320px`, `360px`, `390px`, `768px`, `1280px+`). |
+| **Integration Tests** | **Vitest** against built `dist/` | Verify all 12 static HTML pages (11 regular routes + `/404`) exist; 11 homepage sections and 12 case study fields render; shared content matches across HTML and terminal payload; `Tanmay_Bhatnagar_Resume.pdf` present; `dist/_headers` CSP/security/cache rules and `dist/robots.txt` / SEO metadata match build mode; zero `TODO`/`PENDING` or `dangerouslySetInnerHTML` in output. |
+| **Browser & E2E Tests** | **Playwright** | Desktop/mobile navigation, all 4 case studies, terminal command execution, `Tab`/`ArrowRight`/`Shift+Tab`/`Escape` non-trapping keyboard flow, `prefers-reduced-motion`, JS-disabled fallback, custom `404`, responsive overflow (`scrollWidth <= clientWidth` at `320px`, `360px`, `390px`, `768px`, `1280px+`), and enforced-CSP verification via loopback test server (`tests/e2e/helpers/csp-server.ts`, development test infrastructure only). |
 | **Manual Verification** | Human + Screen Reader + Browser DevTools | Screenshot & resume privacy inspection, visual fidelity to `DESIGN.md`, screen-reader (`NVDA`/`VoiceOver`) live-region restraint, credential & EAD prototype framing, live production HTTP security headers. |
 
 ---
@@ -671,7 +670,7 @@ All testing tools are proposed for the implementation phase; **no tools are inst
 ### 21.2 Environment Boundaries
 
 - **Zero Secrets Required:** Normal local development, testing, and `astro build` require **no** API keys, database credentials, or private tokens.
-- **Public Build-Time Variables Only:** If used, only non-sensitive variables such as `PUBLIC_SITE_URL` or Cloudflare's built-in `CF_PAGES_BRANCH` (to detect preview vs. production indexing) are read at build time.
+- **Public Build-Time Variables Only:** `PORTFOLIO_BUILD_MODE` (`'preview'` default vs. `'production'`), `PUBLIC_SITE_URL` (required bare `https:` origin in production mode), and optional `CF_PAGES_BRANCH` validation (rejecting non-`main` production builds) are read strictly at build time in `src/lib/seo/config.ts` and never shipped to browser JS.
 - **Artifact Hygiene:** `.gitignore` excludes `node_modules/`, `dist/`, `.astro/`, and `.env*`; `CONTENT.md` and `../Portfolio-Assets/` are never placed in `public/` or `src/`.
 
 ---
@@ -717,7 +716,7 @@ Triggered on relevant `pull_request` events and `push` to `main`, following a st
 - **Deployment Mechanism:** Direct Upload of the CI-verified `dist/` artifact via Wrangler from `.github/workflows/deploy.yml` (Cloudflare Git auto-build disabled to avoid duplicate deployments).
 - **Build Command (CI):** `npm run build` | **Output Directory:** `dist`
 - **No Serverless Runtime:** Zero Cloudflare Workers or Pages Functions in `v1.0.0`.
-- **HTTPS & Headers:** Automatic Cloudflare HTTPS; `public/_headers` configures `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY` (or `frame-ancestors 'none'` in CSP), and cache policies (`/fonts/*` and `/_astro/*` long-lived immutable; `*.html` short/revalidated). Exact Cloudflare `_headers` syntax and Direct Upload limits must be verified against official Cloudflare Pages docs during implementation.
+- **HTTPS & Headers:** Automatic Cloudflare HTTPS; build-generated `dist/_headers` (`src/lib/security/headers.ts`) configures `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`, `X-Frame-Options: DENY`, mode-dependent `X-Robots-Tag: noindex, nofollow`, and cache policies (`/_astro/*` and `/fonts/*` long-lived immutable, `/Tanmay_Bhatnagar_Resume.pdf` `max-age=3600, must-revalidate`, HTML not marked `immutable`). Live Cloudflare edge header behavior remains pending `P10-T01`.
 - **Preview vs. Production:** Preview deployments emit `X-Robots-Tag: noindex, nofollow` (or HTML `noindex`). Preview URLs are **not** confidential access controls.
 - **Custom 404 & Rollback:** `dist/404.html` handles unknown routes; Cloudflare Pages deployment history provides instant one-click rollback to any previous verified build.
 
@@ -730,7 +729,7 @@ Triggered on relevant `pull_request` events and `push` to `main`, following a st
 | **Source Repository** | Zero secrets, zero raw credentials, zero unredacted screenshots or raw resume PDF. |
 | **Private Asset Staging** | `../Portfolio-Assets/` isolated outside Git; read-only source for sanitized copies. |
 | **Build & CI Environment** | `npm ci`, `npm audit`, least-privilege `contents: read`, privacy/exclusion assertions on `dist/`. |
-| **HTTP Security Headers** | Restrictive CSP (`default-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`, `base-uri 'self'`)—exact `script-src`/`style-src` hashes or directives will be finalized against the real Astro/React build output in `SECURITY.md` without weakening CSP for convenience. |
+| **HTTP Security Headers** | Restrictive CSP (`default-src 'self'`, `script-src`/`style-src` deterministic SHA-256 hashes, `img-src 'self'`, `font-src 'self'`, `connect-src 'none'`, `object-src 'none'`, `base-uri 'none'`, `frame-ancestors 'none'`, `form-action 'none'`) generated into `dist/_headers` (`src/lib/security/headers.ts`) and locally browser-verified without weakening CSP. |
 | **Browser Terminal** | Allowlist-only dispatch, plain-text React rendering, no `eval`/`Function`, no `dangerouslySetInnerHTML`, no arbitrary navigation. |
 | **External Destinations** | Validated `https:` / `mailto:` schemes, `rel="noopener noreferrer"`, no user-controlled redirects. |
 
@@ -768,19 +767,19 @@ Detailed threat modeling and verification checklists are reserved for `SECURITY.
 
 ### 27.1 Architecture Specification Approval Criteria (Phase 1)
 - [x] Approved stack (Astro, React, TypeScript, Tailwind CSS, GitHub Actions, Cloudflare Pages) preserved with clear boundaries.
-- [x] Complete route inventory (`/`, 4 `/projects/<slug>` routes, `/404`) and all 11 homepage sections specified.
-- [x] Shared typed content layer covers exactly 4 projects, 9 credentials, ServiceNow Virtual Internship classification, limitations, historical test qualifications, and EAD mock-inference disclosure.
+- [x] Complete route inventory (12 static HTML pages: 11 indexable routes including `/`, 6 top-level pages, and 4 `/projects/<slug>` routes, plus `/404`) and all 11 homepage sections specified.
+- [x] Shared typed content layer covers exactly 4 projects, 6 public credentials (9 original private certificate PDFs remain in `../Portfolio-Assets/`), ServiceNow Virtual Internship classification, limitations, historical test qualifications, and EAD mock-inference disclosure.
 - [x] Terminal architecture preserves all 15 original allowlisted commands (expanded to 19 owner-approved commands in Batch 6.2), canonical project ordering (`tracelens`, `nexis`, `aesora`, `explainable-autism-detection`), single SSR + `client:idle` hydration, non-trapping keyboard rules, and safe plain-text/history boundaries.
 - [x] Primary deployment strategy finalized as GitHub Actions + Cloudflare Pages Direct Upload (Wrangler) with dependency-ordered CI verification.
 - [x] Privacy-safe asset pipeline and `Tanmay_Bhatnagar_Resume.pdf` release gate defined without modifying `../Portfolio-Assets/`.
 - [x] Zero unapproved backends, databases, dependencies, or production-readiness claims introduced.
 
-### 27.2 Implementation Verification Criteria (Pending Implementation)
-- [ ] `package.json`, `tsconfig.json` (strict), `astro.config.mjs`, and `package-lock.json` configured with verified compatible versions.
-- [ ] `src/data/` modules and `src/data/validate.ts` pass all unit and integration checks.
-- [ ] `InteractiveTerminal.tsx` and `src/lib/terminal/` pass all 19-command, security, and Playwright keyboard/no-JS tests.
-- [ ] Selected screenshots sanitized in `src/assets/`, `WOFF2` fonts + `OFL.txt` verified, and `public/_headers` / CSP validated against built `dist/`.
-- [ ] `SECURITY.md` threat model and CSP directives completed and verified.
+### 27.2 Implementation Verification Criteria (Phases 2–7 Local Verification Complete)
+- [x] `package.json`, `tsconfig.json` (strict), `astro.config.mjs`, and `package-lock.json` configured with verified compatible versions (including `@astrojs/sitemap@3.7.7`).
+- [x] `src/data/` modules and `src/data/validate.ts` pass all unit and integration checks.
+- [x] `InteractiveTerminal.tsx` and `src/lib/terminal/` pass all 19-command, security, and Playwright keyboard/no-JS tests.
+- [x] Selected screenshots sanitized in `src/assets/` (`26` PNGs), `WOFF2` fonts + `OFL.txt` verified, and `dist/_headers` / CSP validated against built `dist/` (`tests/e2e/csp-enforcement.spec.ts`).
+- [x] `SECURITY.md` threat model, `links.ts` hardening (`SEC-7.2-01`), and CSP directives completed and verified locally.
 
 ### 27.3 Production Release Criteria (Pending Pre-Launch Verification)
 - [ ] Owner-supplied sanitized `Tanmay_Bhatnagar_Resume.pdf` (phone number removed) placed in `public/` and verified.

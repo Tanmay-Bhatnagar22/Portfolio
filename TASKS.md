@@ -9,14 +9,14 @@
 | Status | `Approved — Active Implementation Roadmap` |
 | Portfolio Owner | Tanmay Bhatnagar |
 | Target Launch Date | December 6, 2026 |
-| Current Phase | Phase 6 Complete (Next: Phase 7 — Security, Privacy and SEO; Git checkpoint pending owner authorization) |
-| Phase 6 Progress | `5 of 5` mandatory tasks completed (`100%`; Phase 6 Complete; Completed phases: `6 / 10`; Overall: `42 / 60` mandatory tasks, `70.00%`, `18` remaining) |
+| Current Phase | Phase 7 Complete (Next: Phase 8 — Testing and Quality Assurance; Phase 7 Git checkpoint pending Batch 7.7.2 owner authorization) |
+| Phase 7 Progress | `5 of 5` mandatory tasks completed (`100%`; Phase 7 Complete; Completed phases: `7 / 10`; Overall: `47 / 60` mandatory tasks, `78.33%`, `13` remaining) |
 | Authoritative Specs | `PRD.md`, `CONTENT.md`, `DESIGN.md`, `ARCHITECTURE.md`, `SECURITY.md`, `AGENTS.md` |
 
 ### Current Repository & Environment State
 
-- Phases 1–6 implementation is complete and verified (`201` passing automated tests: `29` unit, `5` integration, `167` E2E across `7` Chromium viewports, `71` intentional viewport-scoped skips, `0` failures; `12` static HTML pages built). Phase 6 terminal design and feature scope are frozen; Phase 7 (Security, Privacy and SEO) has not started.
-- Local Git repository on branch `main` is at commit `d63c0e51fe54d0903dd8420b58e41c5c7064fa4b` synchronized with private GitHub remote `origin` (`0/0` ahead/behind), with verified Phase 6 modifications in the working tree awaiting separate owner-authorized Batch 6.5.2 Git checkpoint.
+- Phases 1–7 implementation and local security/privacy/SEO verification are complete (`222` passing automated test runs: `34` unit across `8` files, `9` integration across `3` files, `179` E2E across `10` spec files and `7` Chromium viewport configurations, `101` intentional skips, `0` failures; `12` static HTML pages built in safe default `noindex` mode; `npm audit --audit-level=high --json` exited `0` with `0` critical/high and `4` moderate build-time `css-what@7.0.0` residual entries). Phase 6 feature and terminal design freezes remain active; Phase 8 (manual WCAG 2.2 AA, Lighthouse, EAD live check) has not started.
+- Local Git repository on branch `main` is at commit `5aeec1c10c97d7a5dcd80278e76d62491f4731b3` (`0/0` ahead/behind cached `origin/main`), with verified Phase 7 modifications in the working tree awaiting separate owner-authorized Batch 7.7.2 Git checkpoint.
 - External original asset staging directory (`../Portfolio-Assets/`) remains outside the repository and untouched.
 
 ---
@@ -47,11 +47,11 @@
 | Phase 4 | Core Website Implementation | 7 / 7 (100%) | Complete |
 | Phase 5 | Project Case Studies | 6 / 6 (100%) | Complete |
 | Phase 6 | Interactive Terminal | 5 / 5 (100%) | Complete |
-| Phase 7 | Security, Privacy and SEO | 0 / 5 | Pending |
+| Phase 7 | Security, Privacy and SEO | 5 / 5 (100%) | Complete |
 | Phase 8 | Testing and Quality Assurance | 0 / 5 | Pending |
 | Phase 9 | CI/CD and Deployment | 0 / 4 | Pending |
 | Phase 10 | Production Verification and Closure | 0 / 4 | Pending |
-| **Total** | **All Phases (`v1.0.0`)** | **42 / 60 (70.00%; 18 remaining; 6 / 10 phases complete)** | **In progress** |
+| **Total** | **All Phases (`v1.0.0`)** | **47 / 60 (78.33%; 13 remaining; 7 / 10 phases complete)** | **In progress** |
 
 ---
 
@@ -442,39 +442,44 @@
 
 > **Cross-Phase Build & Iterative Verification Policy (Phases 7–9):** Phases 7 and 8 execute iteratively without circular blocking:
 > 1. Initial `astro build` runs are permitted immediately after application implementation (`P4-T07`, `P5-T06`, `P6-T04`) so `dist/` exists for `P7-T02` and `P7-T04`.
-> 2. `P7-T04` inspects generated HTML, CSS, and JS in `dist/` to finalize CSP and `public/_headers`.
+> 2. `P7-T04` inspects generated HTML, CSS, and JS in `dist/` to finalize CSP and build-generated `dist/_headers`.
 > 3. Subsequent rebuilds after security/CSP/SEO changes (`P7-T04`, `P7-T05`, `P9-T03`) are re-verified via `P8-T02` (integration) and `P8-T03` (Playwright browser tests).
 > 4. `P9-T01` and `P9-T03` perform final verification on the exact `dist/` artifact intended for deployment.
 
 - **`P7-T01`: Content, Link Validation, and Terminal Security Review** `[Mandatory]`
-  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P3-T05`, `P6-T05`
+  - **Status:** `Complete` | **Priority:** Critical | **Dependencies:** `P3-T05`, `P6-T05`
   - **Scope:** Verify `src/lib/links.ts` (`https:`/`mailto:` only, `rel="noopener noreferrer"`), `validate.ts`, and `InteractiveTerminal.tsx` against `SECURITY.md` Sections 7–9, 12.
   - **Acceptance Criteria:** Zero unsafe URL schemes, zero `dangerouslySetInnerHTML`/`set:html`, zero open redirects.
-  - **Verification:** Static code review + Vitest security tests.
+  - **Verification:** Static code review + `npm run check` (`85` files, `0` errors) + `npm run test:unit` (`34` passed) + URL probe + `npm run test:e2e` (`179` passed, `101` skips, `0` failed).
+  - **Evidence / Blockers:** Remediated `SEC-7.2-01` in `src/lib/links.ts` (rejecting `/\...` backslashes, `//`, whitespace, and raw/encoded C0/DEL control chars, validating internal paths against `https://portfolio.invalid`) with regression tests in `tests/unit/links.test.ts`; zero blockers.
 
 - **`P7-T02`: Production Artifact, Secret, Resume, and Screenshot Privacy Checks** `[Mandatory]` `[Release Blocker]`
-  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P3-T06`, `P3-T08`, `P4-T07`, `P5-T06` (requires an existing `dist/` build from `astro build`)
+  - **Status:** `Complete` | **Priority:** Critical | **Dependencies:** `P3-T06`, `P3-T08`, `P4-T07`, `P5-T06` (requires an existing `dist/` build from `astro build`)
   - **Scope:** Inspect `dist/` for unexpected extensions, certificate PDFs, `.md`/`.env*`, local `C:\Users\` paths, raw IDs/roll numbers, secrets, `_verification` leaks, and excluded terms (`SECURITY.md` Section 20); confirm resume 11-point check and screenshot sanitization.
   - **Acceptance Criteria:** Zero privacy or secret leaks in repo or `dist/`; `Tanmay_Bhatnagar_Resume.pdf` verified.
-  - **Verification:** Automated `dist/` scan (`test:integration`) + manual visual inspection.
+  - **Verification:** Fresh `npm run build` (`116` files, `8,948,757` bytes) + `npm run test:integration` (`9` passed) + `PyPDF2` resume 11-point check + PNG/WebP/AVIF metadata scan (`0` chunks) + Git blob continuity check (`27/27` assets match `629c6c5` and `2026-12-05` owner visual approvals).
+  - **Evidence / Blockers:** Zero privacy or secret leaks in `dist/` or 7-commit text history; `dist/Tanmay_Bhatnagar_Resume.pdf` matches `public/Tanmay_Bhatnagar_Resume.pdf` (`7E2A95F6...`); visual pixel review relies on recorded `2026-12-05` owner approval on unchanged assets. Zero local blockers.
 
 - **`P7-T03`: Dependency Vulnerability Audit** `[Mandatory]` `[Release Blocker]`
-  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P2-T06`, `P6-T05`
+  - **Status:** `Complete` | **Priority:** Critical | **Dependencies:** `P2-T06`, `P6-T05`
   - **Scope:** Run `npm audit --audit-level=high` across final `package-lock.json` (`PRD.md` `SEC-007`, `AC-009`).
   - **Acceptance Criteria:** Zero unresolved high or critical vulnerabilities.
-  - **Verification:** `npm audit --audit-level=high`.
+  - **Verification:** `npm audit --audit-level=high --json` (`2026-12-10T16:13:04+05:30`, `https://registry.npmjs.org/`, exit `0`).
+  - **Evidence / Blockers:** `0` Critical, `0` High, `4` Moderate build-time entries (`css-what@7.0.0` via `astro@7.4.14 -> svgo@4.1.0 -> css-select@6.0.0` for `GHSA-4x64-245j-54h4`, `GHSA-2xp8-p559-r942`, `GHSA-9j36-46c5-8qff`), `0` Low, `0` Info across `400` locked entries; repeat before production release (`P8-T05`, `P9-T01`).
 
 - **`P7-T04`: Built `dist/` Inspection, Restrictive CSP, and `_headers` Configuration** `[Mandatory]` `[Release Blocker]`
-  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P4-T07`, `P5-T06`, `P6-T04` (requires an initial `dist/` build from `astro build`)
-  - **Scope:** Inspect generated HTML/CSS/JS in `dist/` for inline scripts/styles; test provisional CSP (`SECURITY.md` Section 10.2) against `astro preview` without weakening CSP for convenience; configure `public/_headers` (`CSP`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options: DENY`, cache rules) (`SECURITY.md` Sections 10–11).
-  - **Acceptance Criteria:** Zero CSP violations in browser across `/`, 4 `/projects/<slug>`, and `/404`; terminal hydrates cleanly.
-  - **Verification:** `dist/` inspection + Playwright CSP/console check on `astro preview`.
+  - **Status:** `Complete` | **Priority:** Critical | **Dependencies:** `P4-T07`, `P5-T06`, `P6-T04` (requires an initial `dist/` build from `astro build`)
+  - **Scope:** Inspect generated HTML/CSS/JS in `dist/` for inline scripts/styles; test restrictive CSP (`SECURITY.md` Section 10.2, `base-uri 'none'`) against enforced HTTP headers without weakening CSP; configure build-generated `dist/_headers` (`CSP`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options: DENY`, cache rules) (`SECURITY.md` Sections 10–11).
+  - **Acceptance Criteria:** Zero CSP violations in browser across all 12 static HTML pages (`/`, 6 top-level routes, 4 `/projects/<slug>`, and `/404`); terminal hydrates cleanly.
+  - **Verification:** `tests/unit/security-headers.test.ts` + `tests/integration/security-headers.test.ts` + `tests/e2e/csp-enforcement.spec.ts` (`12/12` runs via loopback `csp-server.ts`) + `npm run test:e2e` (`179` passed).
+  - **Evidence / Blockers:** Implemented deterministic SHA-256 CSP + `_headers` generator in `src/lib/security/headers.ts` via `astro:build:done` (`8` script hashes, `3` style hashes, `A597E1C6...`); verified `0` unexpected CSP violations, framing block, negative controls, and real clipboard `Copy Email`. Live Cloudflare edge verification remains pending `P10-T01`; `net::ERR_ABORTED` filter refinement tracked for Phase 8.
 
 - **`P7-T05`: SEO Metadata, Canonical URLs, Sitemap, `robots.txt`, and Preview `noindex`** `[Mandatory]`
-  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P4-T02`, `P5-T01`, `P7-T04`
-  - **Scope:** Verify unique `<title>`, `<meta name="description">`, Open Graph tags, `<link rel="canonical">`, `404.astro` `noindex`, `@astrojs/sitemap` (`dist/sitemap-index.xml` excluding `/404`), `public/robots.txt`, and preview `noindex` (`X-Robots-Tag` / `CF_PAGES_BRANCH`) (`ARCHITECTURE.md` Section 18). Keep `Person` JSON-LD deferred and OG image optional; keep final hostname pending `P9-T03`.
+  - **Status:** `Complete` | **Priority:** High | **Dependencies:** `P4-T02`, `P5-T01`, `P7-T04`
+  - **Scope:** Verify unique `<title>`, `<meta name="description">`, Open Graph tags, conditional `<link rel="canonical">`, `404.astro` `noindex`, `@astrojs/sitemap@3.7.7` (`dist/sitemap-index.xml` excluding `/404`), generated `dist/robots.txt`, and preview `noindex` (`X-Robots-Tag` + `PORTFOLIO_BUILD_MODE` / `PUBLIC_SITE_URL` / `CF_PAGES_BRANCH`) (`ARCHITECTURE.md` Section 18). Keep `Person` JSON-LD deferred and OG image optional; keep final hostname pending `P9-T03`.
   - **Acceptance Criteria:** All indexable pages have valid SEO metadata; preview `noindex` configured; no unverified hostname hardcoded.
-  - **Verification:** `dist/` HTML/sitemap inspection + `robots.txt` check.
+  - **Verification:** `tests/unit/seo.test.ts` (`3` passed) + `tests/integration/seo.test.ts` (`2` passed) + 4-mode build matrix (Default, Explicit Preview, Local Production Test Origin `https://portfolio.example`, Invalid Production Failure).
+  - **Evidence / Blockers:** Installed `@astrojs/sitemap@3.7.7`, created `src/lib/seo/config.ts`, updated `BaseLayout.astro` and `credentials.astro` (`6` credentials), and left `dist/` in fail-safe non-indexable default mode (`16CEB5EE...` `dist/robots.txt`, `0` test-origin remnants). Final production hostname remains pending `P9-T03`.
 
 ---
 
@@ -488,7 +493,7 @@
 
 - **`P8-T02`: Production Build Integration and Privacy Inspection** `[Mandatory]`
   - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P4-T07`, `P5-T06`, `P8-T01` (initial build); `P7-T02`, `P7-T04` (final `dist/` verification after security/CSP updates)
-  - **Scope:** Run `astro build` and Vitest integration suite (`tests/integration`) against `dist/` verifying all 6 routes, 11 sections, 12 case study fields, shared content parity, resume presence, and privacy/exclusion scans.
+  - **Scope:** Run `astro build` and Vitest integration suite (`tests/integration`) against `dist/` verifying all 12 static HTML pages (11 regular routes + `/404`), 11 homepage sections, 12 case study fields, shared content parity, resume presence, `dist/_headers`/`dist/robots.txt`, and privacy/exclusion scans.
   - **Acceptance Criteria:** All integration and `dist/` privacy assertions pass.
   - **Verification:** Proposed `npm run build` and `npm run test:integration`.
 
@@ -528,7 +533,7 @@
 
 - **`P9-T03`: Finalize Public Hostname, Canonical URLs, Sitemap, and Pre-Release Gates** `[Mandatory]` `[Release Blocker]` `[Owner-Dependent]`
   - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P7-T05`, `P9-T01`, `P9-T02`
-  - **Scope:** Confirm Cloudflare Pages hostname / custom domain; update canonical URLs and sitemap config in `astro.config.mjs` / `public/robots.txt`; **trigger a fresh `ci.yml` build and full verification** because `dist/` changes; confirm all mandatory release blockers (Section 6) are cleared.
+  - **Scope:** Confirm Cloudflare Pages hostname / custom domain; set `PORTFOLIO_BUILD_MODE=production` and `PUBLIC_SITE_URL` in CI for canonical URLs, `dist/sitemap-index.xml`, and `dist/robots.txt`; **trigger a fresh `ci.yml` build and full verification** because `dist/` changes; confirm all mandatory release blockers (Section 6) are cleared.
   - **Acceptance Criteria:** Verified hostname configured; fresh `ci.yml` green on target `main` SHA; all pre-deployment blockers cleared.
   - **Verification:** `ci.yml` run green on final `main` commit SHA.
 
@@ -551,7 +556,7 @@
 
 - **`P10-T02`: Verify Live Production Functionality and Asset Privacy** `[Mandatory]` `[Release Blocker]`
   - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P10-T01`
-  - **Scope:** Verify live terminal hydration and 15 commands, conventional navigation, JS-disabled fallback, `Tanmay_Bhatnagar_Resume.pdf` view & download, external links (`rel="noopener noreferrer"`), 9 credentials presentation, deployment artifact identity, and public asset privacy spot-check (`SECURITY.md` `SAC-REL-09`–`10`).
+  - **Scope:** Verify live terminal hydration and 19 allowlisted commands, conventional navigation, JS-disabled fallback, `Tanmay_Bhatnagar_Resume.pdf` view & download, external links (`rel="noopener noreferrer"`), 6 public credentials presentation, deployment artifact identity, and public asset privacy spot-check (`SECURITY.md` `SAC-REL-09`–`10`).
   - **Acceptance Criteria:** All functional flows and privacy checks pass on live production URL.
   - **Verification:** Live browser walkthrough + URL spot-check.
 
@@ -596,7 +601,7 @@
 | Font license verification | Agent / `P3-T07` | `Geist Sans` and `IBM Plex Mono` `WOFF2` + verified `OFL-1.1` `OFL.txt` |
 | Clean dependency audit | Agent / `P2-T06`, `P7-T03`, `P8-T05` | `npm audit --audit-level=high` reports zero unresolved high/critical vulnerabilities |
 | Restrictive CSP compatibility | Agent / `P7-T04` | CSP tested against built `dist/` with zero console/hydration errors |
-| Security headers configuration | Agent / `P7-T04` | `public/_headers` configured (`CSP`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`) |
+| Security headers configuration | Agent / `P7-T04` | Build-generated `dist/_headers` configured (`CSP`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`) |
 | EAD live demo workflow | Owner + Agent / `P8-T05` | Full browser workflow verified if live demo URL is published |
 | Mandatory accessibility checks | Agent / `P8-T04` | Manual WCAG 2.2 AA keyboard, focus, non-trapping, and screen-reader checks pass |
 | Required performance targets | Agent / `P8-T04` | Built production preview meets Lighthouse `>= 90` Perf, `>= 95` A11y/BP/SEO, `CLS <= 0.1` |

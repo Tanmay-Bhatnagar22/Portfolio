@@ -4,11 +4,11 @@ This repository contains the development of a professional developer portfolio f
 
 ## Development Status
 
-- **Current Stage:** Phases 1–6 completed (`42/60` mandatory tasks, `70%`; `12` static HTML pages built; `201` passing automated tests: `29` unit, `5` integration, `167` E2E across `7` Chromium viewports, `71` intentional skips, `0` failures).
+- **Current Stage:** Phases 1–7 completed locally (`47/60` mandatory tasks, `78.33%`, `7/10` phases complete, `13` remaining; `12` static HTML pages built in safe default `noindex` mode; `222` passing automated test runs: `34` unit across `8` files, `9` integration across `3` files, `179` E2E across `10` spec files and `7` Chromium viewport configurations, `101` intentional skips, `0` failures; `npm audit --audit-level=high` exited `0` with `0` critical/high and `4` moderate build-time `css-what@7.0.0` residual entries).
 - **Specifications:** Product, content, design, architecture, security, agent operating rules, and roadmap specifications are maintained in the repository.
-- **Implementation:** Static-first Astro site (`/`, `/about`, `/projects`, `/skills`, `/experience`, `/credentials`, `/contact`, `/projects/tracelens`, `/projects/nexis`, `/projects/aesora`, `/projects/explainable-autism-detection`, `/404`) with a completed, frozen macOS-inspired React interactive terminal (`InteractiveTerminal.tsx`, `client:idle`). Phase 7 (Security, Privacy and SEO) is pending next.
-- **Deployment:** Production deployment has not occurred.
-- **Target Initial Launch:** December 6, 2026, subject to mandatory verification and release gates.
+- **Implementation:** Static-first Astro site (`/`, `/about`, `/projects`, `/skills`, `/experience`, `/credentials`, `/contact`, `/projects/tracelens`, `/projects/nexis`, `/projects/aesora`, `/projects/explainable-autism-detection`, `/404`) with a completed, frozen macOS-inspired React interactive terminal (`InteractiveTerminal.tsx`, `client:idle`), build-generated restrictive CSP/headers (`dist/_headers`), `@astrojs/sitemap@3.7.7`, and environment-aware SEO/preview `noindex` (`src/lib/seo/config.ts`). Phase 8 (Testing and Quality Assurance) is next.
+- **Deployment:** Production deployment has not occurred; final production hostname remains pending Phase 9 (`P9-T03`).
+- **Release Target Context:** December 6, 2026 was the initial planning target (`TASKS.md` Section 7); actual release remains gated on Phases 8–10 verification and explicit owner approval.
 
 ## Implemented & Planned Features
 
@@ -20,7 +20,7 @@ This repository contains the development of a professional developer portfolio f
 - Certifications and credentials (6 retained public entries) with sanitized certificate previews (clickable image & `View Certificate` native `<dialog>`) and public verification links (`Verify`) for 5 issuer-verifiable credentials.
 - Static resume viewing and downloading (`/Tanmay_Bhatnagar_Resume.pdf`).
 - Direct professional contact links (`Get in touch`: email with `Copy Email`, GitHub, and LinkedIn; no contact form).
-- Accessibility (`WCAG 2.2 AA`), security, and privacy-focused implementation.
+- **Security and Privacy Hardening (Phase 7):** Build-generated restrictive CSP (`base-uri 'none'`, `frame-ancestors 'none'`, `connect-src 'none'`, deterministic SHA-256 script/style hashes) and HTTP security headers in `dist/_headers`, hardened URL validation (`src/lib/links.ts`), fail-safe default/preview `noindex, nofollow` (`X-Robots-Tag` and HTML meta), `@astrojs/sitemap@3.7.7` integration, and privacy-verified public assets (`Tanmay_Bhatnagar_Resume.pdf`, 26 source PNGs, 87 optimized derivatives).
 
 ## Selected Projects
 

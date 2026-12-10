@@ -7,7 +7,7 @@
 | Project Name | Portfolio |
 | Document Type | Security and Privacy Specification (`SECURITY.md`) |
 | Release Version | 1.0.0 |
-| Status | `Approved — Ready for Implementation; Production Release Checks Pending` |
+| Status | `Approved — Phase 7 Local Security, Privacy, and CSP Verification Complete; Phase 8–10 Checks Pending` |
 | Portfolio Owner | Tanmay Bhatnagar |
 | Target Launch Date | December 6, 2026 |
 | Related Documents | `PRD.md`, `CONTENT.md`, `DESIGN.md`, `ARCHITECTURE.md`, `TASKS.md` |
@@ -48,7 +48,7 @@ Throughout this specification, items are explicitly distinguished as:
 ### 2.1 Security Objectives
 
 1. **Confidentiality of Private Development Records and Staged Assets:** Ensure `../Portfolio-Assets/` (original screenshots with local paths, 9 certificate PDFs, `personal-details.md`, `credentials.md`, and the unredacted resume) and deployment credentials are never exposed in the repository, build artifacts, or public hosting.
-2. **Integrity of Approved Website Content:** Enforce factual accuracy, inventory invariants (4 projects, 9 credentials), and explicit exclusions (`PRD.md` `CONT-006`, `CONT-008`) through build-time validation.
+2. **Integrity of Approved Website Content:** Enforce factual accuracy, inventory invariants (4 projects, 6 public credentials after Batch 5.2; 9 original private certificate PDFs remain excluded), and explicit exclusions (`PRD.md` `CONT-006`, `CONT-008`) through build-time validation.
 3. **Integrity of Application and Production Build:** Ensure the exact `dist/` artifact verified by CI is deployed to Cloudflare Pages without untrusted code execution or unverified rebuilds.
 4. **Availability of Essential Public Content:** Deliver static HTML/CSS pages over Cloudflare Pages HTTPS with graceful degradation when JavaScript is disabled.
 5. **Safe Browser-Side Terminal Functionality:** Constrain the interactive React terminal to a deterministic, allowlisted, plain-text client-side command interpreter with zero execution or network privileges.
@@ -65,7 +65,7 @@ Throughout this specification, items are explicitly distinguished as:
 - React interactive terminal island (`InteractiveTerminal.tsx` and `src/lib/terminal/`).
 - Shared TypeScript content layer (`src/data/`).
 - Browser storage (`sessionStorage` for validated terminal history).
-- Public static assets (`src/assets/` optimized images, `public/fonts/` WOFF2 + `OFL.txt`, `public/Tanmay_Bhatnagar_Resume.pdf`, `public/_headers`).
+- Public static assets (`src/assets/` optimized images, `public/fonts/` WOFF2 + `OFL.txt`, `public/Tanmay_Bhatnagar_Resume.pdf`; build-generated `dist/_headers` and `dist/robots.txt`).
 - GitHub Actions verification and deployment workflows.
 - Cloudflare Pages production and preview deployments.
 - Approved external navigation destinations (URL validation and link attributes only).
@@ -119,7 +119,7 @@ Classifying an asset as `Internal` or `Private / Restricted` does **not** automa
 
 | Classification | Assets Covered | Permitted Locations | Public Exposure |
 |---|---|---|---|
-| **Public** | Approved website copy (`CONTENT.md` Section 6.2), approved professional contact info (email, GitHub, LinkedIn), approved project descriptions and repository/release/demo URLs, 9 approved credential titles and 5 public verification URLs, owner-approved sanitized screenshots and 3 project logos, owner-approved sanitized `Tanmay_Bhatnagar_Resume.pdf`, self-hosted `WOFF2` fonts + `OFL.txt` licenses, generated `dist/` HTML/CSS/JS | `src/data/`, `src/assets/`, `public/`, `dist/`, Cloudflare Pages | Allowed after verification |
+| **Public** | Approved website copy (`CONTENT.md` Section 6.2), approved professional contact info (email, GitHub, LinkedIn), approved project descriptions and repository/release/demo URLs, 6 approved public credential titles and 5 public verification URLs, owner-approved sanitized screenshots and 3 project logos, owner-approved sanitized `Tanmay_Bhatnagar_Resume.pdf`, self-hosted `WOFF2` fonts + `OFL.txt` licenses, generated `dist/` HTML/CSS/JS/`_headers`/`robots.txt` | `src/data/`, `src/assets/`, `public/`, `dist/`, Cloudflare Pages | Allowed after verification |
 | **Internal** | Planning and specification docs (`PRD.md`, `CONTENT.md`, `DESIGN.md`, `ARCHITECTURE.md`, `SECURITY.md`, `TASKS.md`), internal asset inventories, build/test configs (`astro.config.mjs`, `tsconfig.json`, `tests/`), `_verification` metadata in `src/data/types.ts`, non-public test logs | Private GitHub repository (root, `tests/`, `.github/`); never copied to `public/` or `dist/` | Prohibited in `dist/` and production |
 | **Private or Restricted** | Original `../Portfolio-Assets/resume/Tanmay_Bhatnagar_Resume.pdf` (contains personal phone number), 9 original certificate PDFs (NPTEL PDFs contain passport photos & roll numbers), raw credential identifiers, NPTEL roll numbers, `personal-details.md`, `credentials.md`, unsanitized screenshots exposing local Windows/Drive paths, sensitive forensic evidence, GitHub/Cloudflare access tokens and deployment credentials | `../Portfolio-Assets/` (local, outside Git) or GitHub Actions encrypted Secrets (tokens only) | Strictly prohibited in Git repo, `dist/`, and public hosting |
 
@@ -332,18 +332,17 @@ Content-Security-Policy:
 
 ### 10.3 CSP Implementation Verification Process
 
-No application code or `public/_headers` file is created during this step. Before finalizing `public/_headers`:
-1. Run `astro build` and inspect all generated HTML, CSS, and JS files in `dist/` to identify any inline scripts or inline styles.
-2. Evaluate externalization or build-time SHA-256 hashes where necessary, avoiding unnecessary `'unsafe-inline'` or `'unsafe-eval'` permissions.
-3. Apply the candidate CSP to a local preview / staging deployment and check for browser CSP violations across `/`, all 4 `/projects/<slug>` pages, and `/404`.
-4. Verify React island hydration, interactive terminal functionality, responsive navigation, `AVIF`/`WebP` images, and self-hosted `WOFF2` fonts.
-5. Lock the verified policy into `public/_headers` and validate the enforced policy against live Cloudflare Pages deployment HTTP responses.
+The restrictive CSP is generated deterministically at build time by `src/lib/security/headers.ts` via the `astro:build:done` hook in `astro.config.mjs`, writing `dist/_headers` directly from the completed `dist/` HTML files without manually maintained hashes:
+1. `astro build` emits 12 static HTML pages with zero `style=` attributes and zero inline `on*` event handlers (`8` unique inline `<script>` SHA-256 hashes from component modules and Astro island hydration; `3` unique inline `<style>` SHA-256 hashes from `astro-island` and `<noscript>` fallbacks).
+2. `src/lib/security/headers.ts` computes SHA-256 + Base64 digests (`'sha256-...'`), deduplicates and sorts them deterministically, and emits `dist/_headers` without `'unsafe-inline'`, `'unsafe-eval'`, `'unsafe-hashes'`, `data:`, `blob:`, or `*`.
+3. Local Playwright verification (`tests/e2e/csp-enforcement.spec.ts` via loopback `tests/e2e/helpers/csp-server.ts`) enforced the exact `dist/_headers` policy across all 12 routes, interactive terminal, dialogs/zoom, Architecture Diagram, Metadata Privacy Lab, Copy Email, no-JS fallbacks, reduced-motion, framing protection, and negative controls (`script-src`, `style-src`, `connect-src`) with `0` unexpected CSP violations.
+4. *Trust Boundary Note:* Automatic hashing of `dist/**/*.html` assumes trusted build inputs and does not independently establish script trustworthiness; live Cloudflare Pages edge enforcement remains pending `P10-T01`.
 
 ---
 
 ## 11. HTTP Security Headers Strategy
 
-No `_headers` file is created during this step. Final syntax and behavior must be verified against official Cloudflare Pages documentation and actual live HTTP responses during implementation; local development-server behavior must **not** be treated as proof that production headers are correctly configured.
+Final `dist/_headers` syntax and behavior are verified locally via `tests/integration/security-headers.test.ts` and `tests/e2e/csp-enforcement.spec.ts`; live Cloudflare Pages HTTP responses remain pending `P10-T01`. Non-fingerprinted `/fonts/*` assets receive `immutable` caching and require filename versioning or cache purging if replaced.
 
 | Header | Purpose | Recommended Strategy / Value | Applicability & Compatibility | Verification Method |
 |---|---|---|---|---|
@@ -370,7 +369,7 @@ No `_headers` file is created during this step. Final syntax and behavior must b
   - EAD live demo (`https://explainable-autism-detection.onrender.com`, pending full browser workflow check)
   - 5 supplied credential verification URLs (Oracle x2, Coursera x2, Credly x1)
   - Professional email (`mailto:tanmaybhatnagar760@gmail.com`)
-- **Protocol & Redirect Controls:** `src/lib/links.ts` and `src/data/validate.ts` must allow only `https:` for external websites and `mailto:` strictly for the approved email. `javascript:`, `data:`, `file:`, and `http:` URLs are prohibited. Zero user-supplied redirect parameters or `open <url>` commands may exist.
+- **Protocol & Redirect Controls:** `src/lib/links.ts` and `src/data/validate.ts` allow only `https:` for external websites and `mailto:` for the approved email, rejecting `javascript:`, `data:`, `file:`, `http:`, protocol-relative (`//`), backslash-containing root-relative paths (`/\...`, remediating `SEC-7.2-01`), whitespace, and raw/encoded C0/DEL control characters (`%00`–`%1F`, `%7F`), while validating internal paths against `https://portfolio.invalid`. Zero user-supplied redirect parameters or `open <url>` commands exist.
 - **Link Attributes & Accessibility:** External links opening a new tab (`target="_blank"`) must include `rel="noopener noreferrer"` and descriptive accessible text (`(opens in new tab)`).
 - **Terminal Navigation:** `open <project>` resolves only to `/projects/${validatedSlug}`. `github`, `linkedin`, and `resume` print static pre-validated links from `TerminalPayload`.
 - **Link Validation Policy:** Automated link checkers must distinguish confirmed broken links (`404`/`410`) from bot protection (`403`/`429` on LinkedIn, Coursera, Oracle, Credly) or Render cold-start timeouts, verifying inconclusive links manually.
@@ -423,7 +422,7 @@ Per `CONTENT.md` Section 15, the external staging directory outside the reposito
 
 ## 15. Credential and Personal Information Privacy
 
-- **9 Approved Credentials Only:** Preserve the exact 9 entries from `CONTENT.md` Section 11 (including ServiceNow Virtual Internship as a non-employment training program; excluding Vityarthi and MATLAB).
+- **6 Approved Public Credentials Only:** Preserve the exact 6 public entries retained in Batch 5.2 (including ServiceNow Virtual Internship as a non-employment training program; excluding NPTEL, Vityarthi, and MATLAB; all 9 original private certificate PDFs remain private in `../Portfolio-Assets/`).
 - **Strict Exclusions:** Never publish original certificate PDFs, unapproved or unredacted certificate images, raw credential IDs, NPTEL roll numbers, NPTEL passport photos, sensitive QR/barcodes, personal phone numbers, or residential addresses. Owner-approved, individually sanitized certificate previews (`src/assets/credentials/*.png`, Batch 4.4.3) are permitted on `/credentials` and in `<dialog>` previews without implying independent issuer authentication.
 - **Verification Scope Honesty:** Distinguish document inspection (9 PDFs inspected locally) and verification URL reachability (5 URLs returned HTTP `200`) from independent cryptographic/issuer authentication.
 - **Contact & Tracking:** Expose only approved professional contact channels (`tanmaybhatnagar760@gmail.com`, GitHub, LinkedIn). Collect zero analytics, fingerprinting, or visitor tracking without explicit owner approval.
@@ -432,10 +431,10 @@ Per `CONTENT.md` Section 15, the external staging directory outside the reposito
 
 ## 16. Dependency and Software Supply-Chain Security
 
-- **Runtime & Lockfile:** Use a supported Node.js LTS release (e.g., `22.x` LTS, verified compatible with Astro at implementation), commit `package-lock.json`, and use `npm ci` in CI/CD for deterministic installs.
-- **Minimal Footprint:** Keep dependencies minimal (Astro, React, Tailwind CSS, `@astrojs/react`, `@astrojs/sitemap`, Vitest, Playwright). Reject redundant UI/animation/scanner packages.
+- **Runtime & Lockfile:** Node.js `v24.22.3` (`.nvmrc`) and npm `11.19.1` with committed `package-lock.json` (`400` locked entries; `npm ci` in CI/CD).
+- **Minimal Footprint:** Keep dependencies minimal (`astro@7.4.14`, `@astrojs/react@7.1.9`, `@astrojs/sitemap@3.7.7`, `react@19.3.1`, `react-dom@19.3.1`, Tailwind CSS, Vitest, Playwright). Reject redundant UI/animation/scanner packages.
 - **Dependency Review:** Before adding any package, review maintenance status, license compatibility (including `OFL-1.1` for fonts and MIT/Apache-2.0 compatibility), and `install`/`postinstall` script behavior.
-- **Vulnerability Auditing:** Run `npm audit --audit-level=high` in CI. Unresolved high or critical vulnerabilities block production release (`PRD.md` `SEC-007`, `AC-009`).
+- **Vulnerability Auditing:** Run `npm audit --audit-level=high` in CI. Unresolved high or critical vulnerabilities block production release (`PRD.md` `SEC-007`, `AC-009`). As of `2026-12-10T16:13:04.5778253+05:30`, `npm audit --audit-level=high --json` exited `0` (`0` Critical, `0` High, `4` Moderate build-time entries rooted in `css-what@7.0.0` via `astro@7.4.14 -> svgo@4.1.0 -> css-select@6.0.0` for `GHSA-4x64-245j-54h4`, `GHSA-2xp8-p559-r942`, `GHSA-9j36-46c5-8qff`, `0` Low, `0` Info). Repeat dependency auditing before production release.
 - **Operational Guardrails:**
   - `npm audit` alone does not guarantee complete supply-chain security (it only checks known advisories).
   - Never run `npm audit fix --force` automatically.
@@ -521,12 +520,12 @@ Before any production upload, automated CI checks and manual owner inspection mu
 
 ## 22. Security Testing Strategy
 
-All tests below are **pending implementation** within the approved Vitest + Playwright architecture (`ARCHITECTURE.md` Section 20):
+All local unit, integration, and browser security tests below are **implemented and verified locally** within the Vitest + Playwright architecture (`ARCHITECTURE.md` Section 20); live hosting checks remain pending Phase 10:
 
 | Layer | Test Cases | Expected Outcome |
 |---|---|---|
 | **Terminal (Vitest)** | Unknown commands, missing/extra args, invalid project slugs, `128`-char oversized input, whitespace edge cases, prototype keys (`__proto__`, `constructor`, `toString`), HTML-like input (`<script>`), script-like input, unsafe URL args (`open javascript:...`), corrupted `sessionStorage` JSON/types, `200`-block output & `50`-command history bounds, invalid command non-persistence, safe navigation mappings | Deterministic allowlist behavior; zero exceptions; invalid input never persisted or executed |
-| **Content & Build (Vitest)** | Exact 4 projects & 9 credentials, unsafe URL scheme rejection, missing required fields, unapproved asset references, private/excluded term rejection (`Vityarthi`, `MATLAB`, `TODO`, `PENDING`), `dist/` privacy & secret scan | Build/test fails fast on any inventory, URL, or privacy violation |
+| **Content & Build (Vitest)** | Exact 4 projects & 6 public credentials, unsafe URL scheme rejection, missing required fields, unapproved asset references, private/excluded term rejection (`Vityarthi`, `MATLAB`, `TODO`, `PENDING`), `dist/` privacy & secret scan | Build/test fails fast on any inventory, URL, or privacy violation |
 | **Browser (Playwright)** | Hostile XSS strings echoed in terminal remain inert text; terminal hydrates cleanly under CSP with zero console/CSP errors; zero unexpected external network requests; `rel="noopener noreferrer"` on external links; security response headers; preview `noindex`; JS-disabled conventional navigation; custom `/404` | Full functional usability and verified DOM/CSP safety |
 | **Manual Checks** | Sanitized screenshot visual inspection, 11-point resume PDF privacy check, credential presentation (no raw IDs/roll numbers), public asset inventory sign-off, GitHub/Cloudflare permissions review, live HTTPS & production header inspection | Owner sign-off prior to `v1.0.0` production launch |
 
@@ -578,23 +577,23 @@ All tests below are **pending implementation** within the approved Vitest + Play
 - [x] `SAC-SPEC-02`: Trust boundaries and security data-flow diagram documented (`Section 6`).
 - [x] `SAC-SPEC-03`: Asset classification model (`Public`, `Internal`, `Private/Restricted`) established (`Section 4`).
 - [x] `SAC-SPEC-04`: Interactive terminal security controls and 15-command allowlist documented (`Sections 7–8`; expanded to 19 owner-approved commands in Batch 6.2).
-- [x] `SAC-SPEC-05`: Privacy requirements for assets, resume, and 9 credentials documented (`Sections 13–15`).
+- [x] `SAC-SPEC-05`: Privacy requirements for assets, resume, and credentials documented (`Sections 13–15`; 9 original private PDFs, 6 public credentials after Batch 5.2).
 - [x] `SAC-SPEC-06`: Secret management, Git, and Wrangler Direct Upload CI/CD controls documented (`Sections 17–19`).
 - [x] `SAC-SPEC-07`: Security testing strategy (Vitest, Playwright, manual checks) established (`Section 22`).
 - [x] `SAC-SPEC-08`: Vulnerability reporting and incident/rollback procedures documented (`Sections 23–24`).
 
-### 26.2 Implementation Verification (Pending Implementation)
+### 26.2 Implementation Verification (Phase 7 Local Verification Complete)
 
-- [ ] `SAC-IMPL-01`: Terminal security unit tests pass (allowlist, `Object.hasOwn()`, `128`-char cap, `200`-block/`50`-history bounds, invalid input non-persistence).
-- [ ] `SAC-IMPL-02`: `sessionStorage` `try/catch` and schema validation verified against corrupted/unexpected data.
-- [ ] `SAC-IMPL-03`: XSS prevention verified in Playwright with hostile strings and zero `dangerouslySetInnerHTML`/`eval()`.
-- [ ] `SAC-IMPL-04`: `npm audit --audit-level=high` passes with zero unresolved high/critical vulnerabilities.
-- [ ] `SAC-IMPL-05`: Automated `dist/` privacy inspection passes (zero certificate PDFs, `.md`, `.env*`, local paths, raw IDs, or `TODO`/`PENDING`).
-- [ ] `SAC-IMPL-06`: Resume PDF 11-point privacy check passes on owner-supplied `Tanmay_Bhatnagar_Resume.pdf`.
-- [ ] `SAC-IMPL-07`: Selected screenshots sanitized in `src/assets/` copies with metadata stripped and originals in `../Portfolio-Assets/` untouched.
-- [ ] `SAC-IMPL-08`: Safe navigation verified (`https:`/`mailto:` only, `rel="noopener noreferrer"`, zero open redirects).
-- [ ] `SAC-IMPL-09`: Provisional CSP tested against built `dist/` and finalized in `public/_headers` with zero browser violations.
-- [ ] `SAC-IMPL-10`: Zero secrets confirmed in repository, bundles, and `dist/`.
+- [x] `SAC-IMPL-01`: Terminal security unit tests pass (`tests/unit/terminal.test.ts`: allowlist, `ReadonlyMap`, `128`-char cap, `200`-block/`50`-history bounds, invalid input non-persistence).
+- [x] `SAC-IMPL-02`: `sessionStorage` `try/catch` and schema validation verified against corrupted/unexpected data (`tests/unit/terminal.test.ts`, `tests/e2e/terminal-accessibility.spec.ts`).
+- [x] `SAC-IMPL-03`: XSS prevention verified in Playwright with hostile strings and zero `dangerouslySetInnerHTML`/`eval()` (`tests/e2e/smoke.spec.ts`, `tests/e2e/csp-enforcement.spec.ts`).
+- [x] `SAC-IMPL-04`: `npm audit --audit-level=high --json` passed (`2026-12-10T16:13:04+05:30`, `0` high/critical; `4` moderate build-time `css-what@7.0.0` residual entries).
+- [x] `SAC-IMPL-05`: Automated `dist/` privacy inspection passed (`116` files, zero certificate PDFs, `.md`, `.env*`, local paths, raw IDs, `_verification`, or `TODO`/`PENDING`; 7-commit text history clean).
+- [x] `SAC-IMPL-06`: Resume PDF 11-point privacy check evaluated on `Tanmay_Bhatnagar_Resume.pdf` (`7E2A95F6...`; `PyPDF2` structural/text checks newly verified; visual/readability checks rely on `2026-12-05` owner sign-off and unchanged hash).
+- [x] `SAC-IMPL-07`: `26` source PNGs in `src/assets/` and `87` `dist/` image derivatives verified metadata-free (`0` EXIF/XMP/PNG-text chunks), matching `629c6c5` Git blobs and `2026-12-05` owner visual approvals; `../Portfolio-Assets/` untouched.
+- [x] `SAC-IMPL-08`: Safe navigation verified (`https:`/`mailto:` only, `rel="noopener noreferrer"`, zero open redirects; `SEC-7.2-01` backslash/control-char hardening verified in `tests/unit/links.test.ts`).
+- [x] `SAC-IMPL-09`: Restrictive CSP generated deterministically into `dist/_headers` (`8` script hashes, `3` style hashes, `base-uri 'none'`) and verified via loopback HTTP enforcement in `tests/e2e/csp-enforcement.spec.ts` (`12/12` runs, `0` unexpected violations; `net::ERR_ABORTED` filter refinement tracked for Phase 8; live Cloudflare edge pending `P10-T01`).
+- [x] `SAC-IMPL-10`: Zero secrets confirmed in repository working tree, 7-commit text history, bundles, and `dist/`.
 
 ### 26.3 Production Release Verification (Pending Pre-Launch Verification)
 

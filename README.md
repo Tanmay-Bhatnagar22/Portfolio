@@ -4,11 +4,11 @@ This repository contains the development of a professional developer portfolio f
 
 ## Development Status
 
-- **Current Stage:** Phases 1–7 completed locally (`47/60` mandatory tasks, `78.33%`, `7/10` phases complete, `13` remaining; `12` static HTML pages built in safe default `noindex` mode; `222` passing automated test runs: `34` unit across `8` files, `9` integration across `3` files, `179` E2E across `10` spec files and `7` Chromium viewport configurations, `101` intentional skips, `0` failures; `npm audit --audit-level=high` exited `0` with `0` critical/high and `4` moderate build-time `css-what@7.0.0` residual entries).
+- **Current Stage:** Phases 1–8 completed locally (`52/60` mandatory tasks, `86.67%`, `8/10` phases complete, `8` remaining; `12` static HTML pages / `129` files / `9,029,225` bytes built in fail-safe preview `noindex` mode; `238` executed automated tests, all passing: `34` unit across `8` files, `9` integration across `3` files, `195` E2E across `10` spec files and `7` Chromium viewport profiles with `106` intentional skips out of `301` discovered, `0` failures; `85` files type-checked with `0` errors; `49/49` owner-confirmed manual accessibility checks; owner-reported corrected-artifact Lighthouse scores `100` A11y / `100` Best Practices / `93–100` Perf / `0` CLS with preview `noindex` SEO; `npm audit --audit-level=high` exited `0` with `0` critical/high and `4` moderate build-time `css-what` entries; EAD live demo workflow verified on Render in `mock` mode after initial cold-start `503`).
 - **Specifications:** Product, content, design, architecture, security, agent operating rules, and roadmap specifications are maintained in the repository.
-- **Implementation:** Static-first Astro site (`/`, `/about`, `/projects`, `/skills`, `/experience`, `/credentials`, `/contact`, `/projects/tracelens`, `/projects/nexis`, `/projects/aesora`, `/projects/explainable-autism-detection`, `/404`) with a completed, frozen macOS-inspired React interactive terminal (`InteractiveTerminal.tsx`, `client:idle`), build-generated restrictive CSP/headers (`dist/_headers`), `@astrojs/sitemap@3.7.7`, and environment-aware SEO/preview `noindex` (`src/lib/seo/config.ts`). Phase 8 (Testing and Quality Assurance) is next.
-- **Deployment:** Production deployment has not occurred; final production hostname remains pending Phase 9 (`P9-T03`).
-- **Release Target Context:** December 6, 2026 was the initial planning target (`TASKS.md` Section 7); actual release remains gated on Phases 8–10 verification and explicit owner approval.
+- **Implementation:** Static-first Astro site (`/`, `/about`, `/projects`, `/skills`, `/experience`, `/credentials`, `/contact`, `/projects/tracelens`, `/projects/nexis`, `/projects/aesora`, `/projects/explainable-autism-detection`, `/404`) with a completed, frozen macOS-inspired React interactive terminal (`InteractiveTerminal.tsx`, `client:idle`), Midnight Terminal `favicon.ico`, responsive TraceLens logo candidates (`40w/80w`, `48w/96w`), build-generated restrictive CSP/headers (`dist/_headers`), `@astrojs/sitemap@3.7.7`, and environment-aware SEO/preview `noindex` (`src/lib/seo/config.ts`). Phase 9 (CI/CD and Deployment) is next.
+- **Deployment:** Production deployment has not occurred; final production hostname, CI/CD workflows, live Cloudflare edge header checks, and production-mode SEO verification remain pending Phases 9–10 (`P9-T01`–`P10-T04`).
+- **Release Target Context:** December 6, 2026 was the initial historical planning target (`TASKS.md` Section 7); actual release remains gated on Phases 9–10 verification and explicit owner authorization.
 
 ## Implemented & Planned Features
 
@@ -90,7 +90,7 @@ See [TASKS.md](TASKS.md) for the authoritative task breakdown and progress track
 
 ## Security and Privacy
 
-The following controls are implemented or planned for `v1.0.0` (with production CSP headers, full WCAG 2.2 AA audit, and deployment verification pending Phases 7–10):
+The following controls are implemented and locally verified for `v1.0.0` (with CI/CD workflows, production-mode SEO, live Cloudflare edge headers, and post-deployment verification pending Phases 9–10):
 
 - Allowlisted client-side terminal functionality with plain-text rendering.
 - Safe content rendering and validated navigation links.

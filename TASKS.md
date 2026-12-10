@@ -9,14 +9,14 @@
 | Status | `Approved — Active Implementation Roadmap` |
 | Portfolio Owner | Tanmay Bhatnagar |
 | Target Launch Date | December 6, 2026 |
-| Current Phase | Phase 7 Complete (Next: Phase 8 — Testing and Quality Assurance; Phase 7 Git checkpoint pending Batch 7.7.2 owner authorization) |
-| Phase 7 Progress | `5 of 5` mandatory tasks completed (`100%`; Phase 7 Complete; Completed phases: `7 / 10`; Overall: `47 / 60` mandatory tasks, `78.33%`, `13` remaining) |
+| Current Phase | Phase 8 Complete (Next: Phase 9 — CI/CD and Deployment; Phase 8 Git checkpoint pending owner authorization) |
+| Phase 8 Progress | `5 of 5` mandatory tasks completed (`100%`; Phase 8 Complete; Completed phases: `8 / 10`; Overall: `52 / 60` mandatory tasks, `86.67%`, `8` remaining) |
 | Authoritative Specs | `PRD.md`, `CONTENT.md`, `DESIGN.md`, `ARCHITECTURE.md`, `SECURITY.md`, `AGENTS.md` |
 
 ### Current Repository & Environment State
 
-- Phases 1–7 implementation and local security/privacy/SEO verification are complete (`222` passing automated test runs: `34` unit across `8` files, `9` integration across `3` files, `179` E2E across `10` spec files and `7` Chromium viewport configurations, `101` intentional skips, `0` failures; `12` static HTML pages built in safe default `noindex` mode; `npm audit --audit-level=high --json` exited `0` with `0` critical/high and `4` moderate build-time `css-what@7.0.0` residual entries). Phase 6 feature and terminal design freezes remain active; Phase 8 (manual WCAG 2.2 AA, Lighthouse, EAD live check) has not started.
-- Local Git repository on branch `main` is at commit `5aeec1c10c97d7a5dcd80278e76d62491f4731b3` (`0/0` ahead/behind cached `origin/main`), with verified Phase 7 modifications in the working tree awaiting separate owner-authorized Batch 7.7.2 Git checkpoint.
+- Phases 1–8 implementation, local security/privacy/SEO verification, accessibility/Lighthouse corrections, and full regression testing are complete (`238` executed automated tests, all passing: `34` unit across `8` files, `9` integration across `3` files, `195` E2E across `10` spec files and `7` Chromium viewport profiles with `106` intentional skips out of `301` discovered, `0` failures, `0` flaky/timeouts/retries; `14/14` CSP enforcement tests included in the `195` E2E passes; `85` files type-checked with `0` errors/warnings/hints; `49/49` owner-confirmed manual accessibility checks; corrected-artifact Lighthouse scores reported by owner; `npm audit --audit-level=high` exited `0` with `0` critical/high/low and `4` moderate build-time `css-what` entries; EAD live demo workflow verified on `https://explainable-autism-detection.onrender.com` after initial Render `503` cold-start; `12` static HTML pages / `129` files / `9,029,225` bytes / manifest SHA-256 `58f6c451efcf7fe2fb07f3b07b6ed33f97d502fee66d8e92859623af336cc171` in fail-safe preview `noindex` mode).
+- Local Git repository on branch `main` is at commit `a1b8cd5431daf772cc533e27e9f9fbcf865ef51e` (`0/0` ahead/behind `origin/main`), with verified Phase 8 modifications (`9` tracked files + `public/favicon.ico`) in the working tree awaiting owner-authorized Git checkpoint.
 - External original asset staging directory (`../Portfolio-Assets/`) remains outside the repository and untouched.
 
 ---
@@ -48,10 +48,10 @@
 | Phase 5 | Project Case Studies | 6 / 6 (100%) | Complete |
 | Phase 6 | Interactive Terminal | 5 / 5 (100%) | Complete |
 | Phase 7 | Security, Privacy and SEO | 5 / 5 (100%) | Complete |
-| Phase 8 | Testing and Quality Assurance | 0 / 5 | Pending |
+| Phase 8 | Testing and Quality Assurance | 5 / 5 (100%) | Complete |
 | Phase 9 | CI/CD and Deployment | 0 / 4 | Pending |
 | Phase 10 | Production Verification and Closure | 0 / 4 | Pending |
-| **Total** | **All Phases (`v1.0.0`)** | **47 / 60 (78.33%; 13 remaining; 7 / 10 phases complete)** | **In progress** |
+| **Total** | **All Phases (`v1.0.0`)** | **52 / 60 (86.67%; 8 remaining; 8 / 10 phases complete)** | **In progress** |
 
 ---
 
@@ -486,34 +486,39 @@
 ### Phase 8 — Testing and Quality Assurance
 
 - **`P8-T01`: Full Type Checking and Unit Test Suite** `[Mandatory]`
-  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P6-T05`, `P7-T01`
+  - **Status:** `Complete` | **Priority:** Critical | **Dependencies:** `P6-T05`, `P7-T01`
   - **Scope:** Run `astro check && tsc --noEmit` and Vitest unit suite (`tests/unit`: content validation, terminal parser/handlers/security).
   - **Acceptance Criteria:** Zero TypeScript/Astro errors; 100% unit tests passing.
-  - **Verification:** Proposed `npm run check` and `npm run test:unit`.
+  - **Verification:** `npm --ignore-scripts run check` (`85` files checked, `0` errors/warnings/hints) and `npm --ignore-scripts run test:unit` (`8` files, `34/34` passed, `0` failed, `0` skipped).
+  - **Evidence / Blockers:** Reconciled 19-command terminal registry (`15` mandatory + `4` extensions) and verified all security-sensitive unit assertions; zero blockers.
 
 - **`P8-T02`: Production Build Integration and Privacy Inspection** `[Mandatory]`
-  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P4-T07`, `P5-T06`, `P8-T01` (initial build); `P7-T02`, `P7-T04` (final `dist/` verification after security/CSP updates)
+  - **Status:** `Complete` | **Priority:** Critical | **Dependencies:** `P4-T07`, `P5-T06`, `P8-T01` (initial build); `P7-T02`, `P7-T04` (final `dist/` verification after security/CSP updates)
   - **Scope:** Run `astro build` and Vitest integration suite (`tests/integration`) against `dist/` verifying all 12 static HTML pages (11 regular routes + `/404`), 11 homepage sections, 12 case study fields, shared content parity, resume presence, `dist/_headers`/`dist/robots.txt`, and privacy/exclusion scans.
   - **Acceptance Criteria:** All integration and `dist/` privacy assertions pass.
-  - **Verification:** Proposed `npm run build` and `npm run test:integration`.
+  - **Verification:** `npm --ignore-scripts run build` (`12` static HTML pages) and `npm --ignore-scripts run test:integration` (`3` files, `9/9` passed, `0` failed), plus `dist/` privacy, `PyPDF2` resume, and image metadata checks.
+  - **Evidence / Blockers:** Verified fail-safe preview `noindex`, exact CSP hash parity (`8` script, `3` style), `1` approved public PDF (`Tanmay_Bhatnagar_Resume.pdf`), and zero detected privacy/secret leaks; zero blockers.
 
-- **`P8-T03`: Browser & End-to-End Verification (Playwright)** `[Mandatory]`
-  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P8-T02`
+- **`P8-T03`: Browser and E2E Verification** `[Mandatory]`
+  - **Status:** `Complete` | **Priority:** Critical | **Dependencies:** `P8-T02`
   - **Scope:** Run Playwright (`tests/e2e`) against `astro preview` covering: all 4 project routes, custom `/404`, conventional nav, JS-disabled fallback, keyboard navigation, terminal autocomplete & non-trapping, `prefers-reduced-motion`, resume view/download, XSS inertness, and responsive zero-overflow (`scrollWidth <= clientWidth`) at `320px`, `360px`, `390px`, `768px`, and `1280px+` (`PRD.md` `AC-002`–`AC-006`).
   - **Acceptance Criteria:** All E2E checks pass with zero console/CSP errors and zero horizontal overflow.
-  - **Verification:** Proposed `npm run test:e2e`.
+  - **Verification:** Full `npm --ignore-scripts run test:e2e` across all `7` Chromium viewports (`179` passed, `101` intentional skips, `0` failed in initial run) plus Step 8.3-A targeted CSP telemetry hardening (`classifyRequestFailure()`, `14/14` passed in `csp-enforcement.spec.ts`).
+  - **Evidence / Blockers:** Removed blanket `net::ERR_ABORTED` exemption in `tests/e2e/csp-enforcement.spec.ts` so unexpected aborted subresources and documents are recorded; zero blockers.
 
 - **`P8-T04`: Manual Accessibility Audit and Lighthouse Measurements** `[Mandatory]` `[Release Blocker]`
-  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P8-T03`
-  - **Scope:** Perform manual WCAG 2.2 AA audit (keyboard flow, focus visibility, `NVDA`/`VoiceOver` screen-reader live-region restraint, 200% zoom) and measure Lighthouse desktop/mobile (`Performance >= 90`, `Accessibility >= 95`, `Best Practices >= 95`, `SEO >= 95`, `CLS <= 0.1`; ~50 KB JS / ~15 KB CSS tracked as non-blocking optimization targets) (`PRD.md` `AC-001`, `DESIGN.md` Section 16).
+  - **Status:** `Complete` | **Priority:** Critical | **Dependencies:** `P8-T03`
+  - **Scope:** Perform manual WCAG 2.2 AA audit (keyboard flow, focus visibility, `NVDA`/`VoiceOver` or Windows Narrator screen-reader live-region restraint, 200% zoom) and measure Lighthouse desktop/mobile (`Performance >= 90`, `Accessibility >= 95`, `Best Practices >= 95`, `SEO >= 95`, `CLS <= 0.1`; ~50 KB JS / ~15 KB CSS tracked as non-blocking optimization targets) (`PRD.md` `AC-001`, `DESIGN.md` Section 16).
   - **Acceptance Criteria:** Lighthouse targets met AND manual keyboard/screen-reader checks pass (automated scores alone are insufficient).
-  - **Verification:** Lighthouse CLI/DevTools report + manual WCAG 2.2 AA checklist.
+  - **Verification:** Step 8.4-A.1 fixed `/projects` `h1 -> h2` heading hierarchy (`TraceLensShowcase.astro`, `ProjectCard.astro`, `projects.astro`) and hid `20` decorative connector SVGs (`ArchitectureDiagram.astro`); Step 8.4-B.1-B added Midnight Terminal `public/favicon.ico` (`335` bytes, `BaseLayout.astro`) and responsive `40w/80w` + `48w/96w` TraceLens logo candidates (`TraceLensShowcase.astro`, `CaseStudyHeader.astro`). Owner confirmed `49/49` manual accessibility checks (`32/32` keyboard, `5/5` `200%` zoom, `11/11` Windows Narrator + Chrome, `1/1` manual reduced motion; not independent WCAG certification, and `NVDA`/`VoiceOver` were not tested). Owner-reported corrected-artifact Lighthouse scores (new JSONs not independently reviewed): `/` Desktop (`100/100/100/66`, CLS `0`), `/projects` Mobile (`93/100/100/66`, CLS `0`), `/projects/tracelens` Mobile (`95/100/100/66`, CLS `0`), `/contact` Desktop (`100/100/100/63`, CLS `0`); `6` supplementary initial configs deferred to production verification by owner agreement; preview SEO scores reflect intentional `noindex` (`is-crawlable`), with production SEO (`>= 95`) pending `P9-T03`.
+  - **Evidence / Blockers:** Homepage JS (`75,818` B gzip) exceeds the non-blocking `50 KB` guideline (React retained per `100` Desktop Perf); CSS (`8,532` B base / `9,677` B combined gzip) is within the `15 KB` target. Zero local blockers.
 
 - **`P8-T05`: EAD Live Browser Workflow Check, Final Audit, and Regression Testing** `[Mandatory]` `[Release Blocker]` `[Owner-Dependent]`
-  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P7-T03`, `P8-T03`
+  - **Status:** `Complete` | **Priority:** High | **Dependencies:** `P7-T03`, `P8-T03`
   - **Scope:** Verify complete browser workflow on `https://explainable-autism-detection.onrender.com` (if linked as live demo); distinguish bot protection (`403`/`429`) from real `404`/`410` across external links; run final `npm audit --audit-level=high`; re-run affected tests after any fixes (`CONTENT.md` Section 17.2, `PRD.md` `AC-008`).
   - **Acceptance Criteria:** External links verified; EAD demo workflow confirmed (or live link omitted if unavailable); final audit clean; zero regressions.
-  - **Verification:** Manual browser check, link check, `npm audit --audit-level=high`, `npm run check && npm run test:unit && npm run build && npm run test:integration && npm run test:e2e`.
+  - **Verification:** `npm audit --audit-level=high` (`0` critical/high/low, `4` moderate build-time `css-what`), `npm --ignore-scripts run check` (`85` files, `0` errors/warnings/hints), `npm --ignore-scripts run test:unit` (`34/34`), `npm --ignore-scripts run build` (`12` HTML pages, `129` files, `99` images, `9,029,225` B, manifest SHA-256 `58f6c451efcf7fe2fb07f3b07b6ed33f97d502fee66d8e92859623af336cc171`), `npm --ignore-scripts run test:integration` (`9/9`), `npm --ignore-scripts run test:e2e` (`301` discovered: `195` passed, `106` intentional skips, `0` failed/flaky/timeouts/retries across `10` specs and `7` Chromium viewports, including `14/14` CSP tests), `dist/` privacy/PDF/image metadata inspection, and Playwright EAD live workflow check (initial Render `503` cold-start; warm `/`, `/facial`, `/behavioral`, `/research` HTTP `200`; `/api/models/status` HTTP `200` in `mock` mode with `uploads_allowed: false`; both facial and behavioral sample demos passed with mock/research-only disclosures).
+  - **Evidence / Blockers:** Phase 8 complete; Phase 8 Git checkpoint awaits explicit owner authorization. Zero local blockers.
 
 ---
 

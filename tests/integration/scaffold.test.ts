@@ -7,13 +7,17 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
 const distDir = path.join(repoRoot, 'dist');
 
 describe('built static homepage and 404 integration', () => {
-  it('renders dist/index.html with all 11 homepage sections in order, 9 credentials, 5 verify links, and zero dev labels', () => {
+  it('renders dist/index.html with all 11 homepage sections in order, 6 approved public credentials, 5 verify links, and zero dev labels', () => {
     const indexPath = path.join(distDir, 'index.html');
     expect(fs.existsSync(indexPath)).toBe(true);
 
     const html = fs.readFileSync(indexPath, 'utf8');
     expect(html).toContain('<html lang="en">');
     expect(html).toContain('<title>Tanmay Bhatnagar — Portfolio</title>');
+    expect(html).toContain('<link rel="icon" href="/favicon.ico" sizes="any">');
+    expect(fs.existsSync(path.join(distDir, 'favicon.ico'))).toBe(true);
+    const faviconBytes = fs.readFileSync(path.join(distDir, 'favicon.ico'));
+    expect(faviconBytes.subarray(0, 4).equals(Buffer.from([0, 0, 1, 0]))).toBe(true);
     expect(html).toContain('href="#main-content"');
     expect(html).toContain('<main id="main-content"');
     expect(html).toContain('id="top"');
@@ -131,9 +135,24 @@ describe('built static homepage and 404 integration', () => {
     expect(indexHtml).not.toContain('Midnight Terminal · Technical Editorial');
     expect(indexHtml).not.toContain('Engineering Philosophy');
     expect(indexHtml).not.toMatch(/formspree/i);
+    expect(indexHtml).toMatch(/<h2[^>]*id="projects-heading"[^>]*>/);
+    expect(indexHtml).toMatch(/<h3[^>]*id="showcase-tracelens-heading"[^>]*>/);
+    expect(indexHtml).toMatch(/<h3[^>]*id="project-nexis-heading"[^>]*>/);
+    expect(indexHtml).toMatch(/<h3[^>]*id="project-aesora-heading"[^>]*>/);
+    expect(indexHtml).toMatch(/<h3[^>]*id="project-explainable-autism-detection-heading"[^>]*>/);
     const footerHtml = indexHtml.slice(indexHtml.indexOf('<footer'));
     expect(footerHtml).not.toContain('href="/about"');
     expect(footerHtml).toContain('href="#top"');
+
+    const projectsHtml = fs.readFileSync(path.join(distDir, 'projects/index.html'), 'utf8');
+    expect(projectsHtml).toMatch(/<h1[^>]*id="projects-page-heading"[^>]*>/);
+    expect(projectsHtml).toMatch(/<h2[^>]*id="showcase-tracelens-heading"[^>]*>/);
+    expect(projectsHtml).toMatch(/<h2[^>]*id="project-nexis-heading"[^>]*>/);
+    expect(projectsHtml).toMatch(/<h2[^>]*id="project-aesora-heading"[^>]*>/);
+    expect(projectsHtml).toMatch(/<h2[^>]*id="project-explainable-autism-detection-heading"[^>]*>/);
+    expect(projectsHtml).not.toMatch(/<h3\b/);
+    expect(projectsHtml).toContain('sizes="40px"');
+    expect(projectsHtml).toMatch(/tracelens\.[^"'\s]+\.avif\s+80w/);
   });
 
   it('renders dist/404.html with noindex metadata and recovery links', () => {
@@ -214,6 +233,17 @@ describe('built static homepage and 404 integration', () => {
       expect(html).toContain('id="limitations"');
       expect(html).toContain('id="explore"');
       expect(html).toContain('data-architecture-root');
+      if (proj.slug === 'tracelens') {
+        expect(html).toContain('sizes="48px"');
+        expect(html).toMatch(/tracelens\.[^"'\s]+\.avif\s+96w/);
+      }
+      const archSection = html.slice(html.indexOf('data-architecture-root'), html.indexOf('id="functionality"'));
+      const connectorSvgs = archSection.match(/<svg\b[^>]*>/g) ?? [];
+      expect(connectorSvgs.length).toBeGreaterThan(0);
+      for (const svgTag of connectorSvgs) {
+        expect(svgTag).toContain('aria-hidden="true"');
+        expect(svgTag).toContain('focusable="false"');
+      }
       expect(html).toContain('data-decisions-list');
       expect(html).toContain('data-case-study-nav');
       expect(html).toContain('href="#decisions"');

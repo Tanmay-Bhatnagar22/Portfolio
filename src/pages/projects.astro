@@ -33,7 +33,7 @@ const secondaryProjects = PROJECTS.filter((p) => !p.isPrimaryShowcase);
     {
       primaryShowcase && (
         <div id={primaryShowcase.slug} class="mt-10 scroll-mt-20">
-          <TraceLensShowcase project={primaryShowcase} />
+          <TraceLensShowcase project={primaryShowcase} headingLevel="h2" />
         </div>
       )
     }
@@ -42,7 +42,7 @@ const secondaryProjects = PROJECTS.filter((p) => !p.isPrimaryShowcase);
       {
         secondaryProjects.map((project) => (
           <div id={project.slug} class="scroll-mt-20 flex">
-            <ProjectCard project={project} loading="eager" />
+            <ProjectCard project={project} loading="eager" headingLevel="h2" />
           </div>
         ))
       }

@@ -104,7 +104,7 @@ const isEad = architecture.layoutKind === 'policy-gateway';
 
           {/* Connectors: GUI + CLI -> ServiceContainer */}
           <div class="arch-svg-connector" aria-hidden="true">
-            <svg viewBox="0 0 800 44" class="hidden sm:block w-full h-11" fill="none">
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 800 44" class="hidden sm:block w-full h-11" fill="none">
               <defs>
                 <marker id="tl-arrow-1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                   <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
@@ -113,7 +113,7 @@ const isEad = architecture.layoutKind === 'policy-gateway';
               <path d="M 200 0 L 200 20 L 400 20 L 400 40" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#tl-arrow-1)" />
               <path d="M 600 0 L 600 20 L 400 20" stroke="#7AA2F7" stroke-width="1.75" />
             </svg>
-            <svg viewBox="0 0 320 28" class="block sm:hidden w-full h-7" fill="none">
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 320 28" class="block sm:hidden w-full h-7" fill="none">
               <defs>
                 <marker id="tl-arrow-1m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                   <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
@@ -143,7 +143,7 @@ const isEad = architecture.layoutKind === 'policy-gateway';
             </div>
 
             <div class="hidden md:flex md:col-span-2 items-center justify-center" aria-hidden="true">
-              <svg viewBox="0 0 100 32" class="w-full h-8" fill="none">
+              <svg aria-hidden="true" focusable="false" viewBox="0 0 100 32" class="w-full h-8" fill="none">
                 <line x1="0" y1="16" x2="96" y2="16" stroke="#8B98A9" stroke-width="1.5" stroke-dasharray="4 4" />
               </svg>
             </div>
@@ -171,7 +171,7 @@ const isEad = architecture.layoutKind === 'policy-gateway';
 
           {/* Connectors: ServiceContainer -> 4 Core Engines */}
           <div class="arch-svg-connector" aria-hidden="true">
-            <svg viewBox="0 0 800 48" class="hidden md:block w-full h-12" fill="none">
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 800 48" class="hidden md:block w-full h-12" fill="none">
               <defs>
                 <marker id="tl-arrow-2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                   <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
@@ -182,7 +182,7 @@ const isEad = architecture.layoutKind === 'policy-gateway';
               <path d="M 240 20 L 500 20 L 500 44" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#tl-arrow-2)" />
               <path d="M 240 20 L 700 20 L 700 44" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#tl-arrow-2)" />
             </svg>
-            <svg viewBox="0 0 320 28" class="block md:hidden w-full h-7" fill="none">
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 320 28" class="block md:hidden w-full h-7" fill="none">
               <defs>
                 <marker id="tl-arrow-2m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                   <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
@@ -217,7 +217,7 @@ const isEad = architecture.layoutKind === 'policy-gateway';
 
           {/* Connectors: Core Engines -> Persistence & Local Filesystem */}
           <div class="arch-svg-connector" aria-hidden="true">
-            <svg viewBox="0 0 800 48" class="hidden md:block w-full h-12" fill="none">
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 800 48" class="hidden md:block w-full h-12" fill="none">
               <defs>
                 <marker id="tl-arrow-3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                   <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
@@ -235,7 +235,7 @@ const isEad = architecture.layoutKind === 'policy-gateway';
               {/* Editor -> Filesystem */}
               <path d="M 700 0 L 700 22 L 640 22 L 640 44" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#tl-arrow-3)" />
             </svg>
-            <svg viewBox="0 0 320 28" class="block md:hidden w-full h-7" fill="none">
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 320 28" class="block md:hidden w-full h-7" fill="none">
               <defs>
                 <marker id="tl-arrow-3m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                   <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
@@ -299,7 +299,7 @@ const isEad = architecture.layoutKind === 'policy-gateway';
 
           {/* Connectors: CLI -> Batch Path (left) + Watch Path (right) */}
           <div class="arch-svg-connector" aria-hidden="true">
-            <svg viewBox="0 0 800 44" class="hidden md:block w-full h-11" fill="none">
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 800 44" class="hidden md:block w-full h-11" fill="none">
               <defs>
                 <marker id="nx-arrow-1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                   <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
@@ -308,7 +308,7 @@ const isEad = architecture.layoutKind === 'policy-gateway';
               <path d="M 400 0 L 400 18 L 200 18 L 200 40" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#nx-arrow-1)" />
               <path d="M 400 18 L 600 18 L 600 40" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#nx-arrow-1)" />
             </svg>
-            <svg viewBox="0 0 320 28" class="block md:hidden w-full h-7" fill="none">
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 320 28" class="block md:hidden w-full h-7" fill="none">
               <defs>
                 <marker id="nx-arrow-1m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                   <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
@@ -374,7 +374,7 @@ const isEad = architecture.layoutKind === 'policy-gateway';
 
           {/* Connectors: Both Modes -> Alerting & Persistence */}
           <div class="arch-svg-connector" aria-hidden="true">
-            <svg viewBox="0 0 800 44" class="hidden md:block w-full h-11" fill="none">
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 800 44" class="hidden md:block w-full h-11" fill="none">
               <defs>
                 <marker id="nx-arrow-2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                   <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
@@ -384,7 +384,7 @@ const isEad = architecture.layoutKind === 'policy-gateway';
               <path d="M 600 0 L 600 20 L 240 20 L 240 40" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#nx-arrow-2)" />
               <path d="M 320 0 L 320 12 L 600 12 L 600 40" stroke="#8B98A9" stroke-width="1.5" marker-end="url(#nx-arrow-2)" />
             </svg>
-            <svg viewBox="0 0 320 28" class="block md:hidden w-full h-7" fill="none">
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 320 28" class="block md:hidden w-full h-7" fill="none">
               <defs>
                 <marker id="nx-arrow-2m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                   <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
@@ -443,7 +443,7 @@ const isEad = architecture.layoutKind === 'policy-gateway';
 
           {/* Connectors: CLI -> Encrypt + Decrypt */}
           <div class="arch-svg-connector" aria-hidden="true">
-            <svg viewBox="0 0 800 44" class="hidden sm:block w-full h-11" fill="none">
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 800 44" class="hidden sm:block w-full h-11" fill="none">
               <defs>
                 <marker id="ae-arrow-1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                   <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
@@ -452,7 +452,7 @@ const isEad = architecture.layoutKind === 'policy-gateway';
               <path d="M 400 0 L 400 18 L 200 18 L 200 40" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#ae-arrow-1)" />
               <path d="M 400 18 L 600 18 L 600 40" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#ae-arrow-1)" />
             </svg>
-            <svg viewBox="0 0 320 28" class="block sm:hidden w-full h-7" fill="none">
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 320 28" class="block sm:hidden w-full h-7" fill="none">
               <defs>
                 <marker id="ae-arrow-1m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                   <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
@@ -479,7 +479,7 @@ const isEad = architecture.layoutKind === 'policy-gateway';
 
           {/* Connectors: Both Orchestrators -> Crypto & File I/O */}
           <div class="arch-svg-connector" aria-hidden="true">
-            <svg viewBox="0 0 800 52" class="hidden sm:block w-full h-13" fill="none">
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 800 52" class="hidden sm:block w-full h-13" fill="none">
               <defs>
                 <marker id="ae-arrow-2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                   <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
@@ -495,7 +495,7 @@ const isEad = architecture.layoutKind === 'policy-gateway';
               <path d="M 580 0 L 580 32 L 220 32 L 220 48" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#ae-arrow-2)" />
               <path d="M 620 0 L 620 48" stroke="#8B98A9" stroke-width="1.5" marker-end="url(#ae-arrow-2b)" />
             </svg>
-            <svg viewBox="0 0 320 28" class="block sm:hidden w-full h-7" fill="none">
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 320 28" class="block sm:hidden w-full h-7" fill="none">
               <defs>
                 <marker id="ae-arrow-2m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                   <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
@@ -547,7 +547,7 @@ const isEad = architecture.layoutKind === 'policy-gateway';
 
           {/* Connector: Frontend -> FastAPI Gateway */}
           <div class="arch-svg-connector" aria-hidden="true">
-            <svg viewBox="0 0 320 32" class="w-full h-8" fill="none">
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 320 32" class="w-full h-8" fill="none">
               <defs>
                 <marker id="ead-arrow-1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                   <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
@@ -599,7 +599,7 @@ const isEad = architecture.layoutKind === 'policy-gateway';
 
             {/* Connectors: Gateway -> Upload Policy + Rate Limit */}
             <div class="arch-svg-connector" aria-hidden="true">
-              <svg viewBox="0 0 800 44" class="hidden sm:block w-full h-11" fill="none">
+              <svg aria-hidden="true" focusable="false" viewBox="0 0 800 44" class="hidden sm:block w-full h-11" fill="none">
                 <defs>
                   <marker id="ead-arrow-2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                     <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
@@ -608,7 +608,7 @@ const isEad = architecture.layoutKind === 'policy-gateway';
                 <path d="M 400 0 L 400 18 L 200 18 L 200 40" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#ead-arrow-2)" />
                 <path d="M 400 18 L 600 18 L 600 40" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#ead-arrow-2)" />
               </svg>
-              <svg viewBox="0 0 320 28" class="block sm:hidden w-full h-7" fill="none">
+              <svg aria-hidden="true" focusable="false" viewBox="0 0 320 28" class="block sm:hidden w-full h-7" fill="none">
                 <defs>
                   <marker id="ead-arrow-2m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                     <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
@@ -635,7 +635,7 @@ const isEad = architecture.layoutKind === 'policy-gateway';
 
             {/* Connectors: Upload Policy -> Dev Validation (dashed), Rate Limit -> Mock Service */}
             <div class="arch-svg-connector" aria-hidden="true">
-              <svg viewBox="0 0 800 44" class="hidden sm:block w-full h-11" fill="none">
+              <svg aria-hidden="true" focusable="false" viewBox="0 0 800 44" class="hidden sm:block w-full h-11" fill="none">
                 <defs>
                   <marker id="ead-arrow-3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                     <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />
@@ -649,7 +649,7 @@ const isEad = architecture.layoutKind === 'policy-gateway';
                 {/* Rate Limit -> Mock Service */}
                 <path d="M 600 0 L 600 40" stroke="#7AA2F7" stroke-width="1.75" marker-end="url(#ead-arrow-3)" />
               </svg>
-              <svg viewBox="0 0 320 28" class="block sm:hidden w-full h-7" fill="none">
+              <svg aria-hidden="true" focusable="false" viewBox="0 0 320 28" class="block sm:hidden w-full h-7" fill="none">
                 <defs>
                   <marker id="ead-arrow-3m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                     <path d="M 0 1 L 9 5 L 0 9 z" fill="#7AA2F7" />

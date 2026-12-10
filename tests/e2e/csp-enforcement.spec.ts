@@ -18,7 +18,44 @@ interface PageTelemetry {
   readonly consoleErrors: string[];
   readonly pageErrors: string[];
   readonly failedRequests: string[];
+  readonly expectedCancellations: string[];
   readonly externalRequests: string[];
+}
+
+interface RequestFailureRecord {
+  readonly resourceType: string;
+  readonly origin: string;
+  readonly pathname: string;
+  readonly reason: string;
+  readonly isMainFrame: boolean;
+}
+
+interface ExpectedCancellationRule {
+  readonly resourceType: string;
+  readonly allowedOrigin: string;
+  readonly pathname: string;
+  readonly requireMainFrame?: boolean;
+}
+
+type RequestFailureClassification = 'expected_cancellation' | 'unexpected_failure';
+
+function classifyRequestFailure(
+  failure: RequestFailureRecord,
+  expectedCancellations: readonly ExpectedCancellationRule[],
+): RequestFailureClassification {
+  if (failure.reason !== 'net::ERR_ABORTED') {
+    return 'unexpected_failure';
+  }
+
+  const matched = expectedCancellations.some(
+    (rule) =>
+      rule.resourceType === failure.resourceType &&
+      rule.allowedOrigin === failure.origin &&
+      rule.pathname === failure.pathname &&
+      (rule.requireMainFrame === undefined || rule.requireMainFrame === failure.isMainFrame),
+  );
+
+  return matched ? 'expected_cancellation' : 'unexpected_failure';
 }
 
 const ALL_HTML_ROUTES = [
@@ -57,12 +94,17 @@ test.beforeEach(({}, testInfo) => {
   test.skip(!allowed, 'Focused CSP enforcement runs on representative Desktop and Mobile viewports');
 });
 
-async function attachTelemetry(page: Page, allowedOrigin: string): Promise<PageTelemetry> {
+async function attachTelemetry(
+  page: Page,
+  allowedOrigin: string,
+  expectedCancellations: readonly ExpectedCancellationRule[] = [],
+): Promise<PageTelemetry> {
   const telemetry: PageTelemetry = {
     cspViolations: [],
     consoleErrors: [],
     pageErrors: [],
     failedRequests: [],
+    expectedCancellations: [],
     externalRequests: [],
   };
 
@@ -91,8 +133,31 @@ async function attachTelemetry(page: Page, allowedOrigin: string): Promise<PageT
   });
   page.on('requestfailed', (req) => {
     const reason = req.failure()?.errorText ?? 'failed';
-    if (reason !== 'net::ERR_ABORTED') {
-      telemetry.failedRequests.push(`${req.url()} (${reason})`);
+    const rawUrl = req.url();
+    let origin = '';
+    let pathname = rawUrl;
+    try {
+      const parsed = new URL(rawUrl);
+      origin = parsed.origin;
+      pathname = parsed.pathname;
+    } catch {
+      origin = '';
+      pathname = rawUrl;
+    }
+
+    const record: RequestFailureRecord = {
+      resourceType: req.resourceType(),
+      origin,
+      pathname,
+      reason,
+      isMainFrame: req.frame() === page.mainFrame(),
+    };
+    const summary = `[${record.resourceType}] ${record.origin}${record.pathname} (${record.reason})`;
+
+    if (classifyRequestFailure(record, expectedCancellations) === 'expected_cancellation') {
+      telemetry.expectedCancellations.push(summary);
+    } else {
+      telemetry.failedRequests.push(summary);
     }
   });
   page.on('request', (req) => {
@@ -164,6 +229,10 @@ test('verifies enforced HTTP security and cache headers on all 12 HTML routes an
   expect(pdfRes.status).toBe(200);
   expect(pdfRes.headers.get('content-type')).toBe('application/pdf');
   expect(pdfRes.headers.get('cache-control')).toBe('public, max-age=3600, must-revalidate');
+
+  const faviconRes = await fetch(`${server.baseUrl}/favicon.ico`);
+  expect(faviconRes.status).toBe(200);
+  expect((await faviconRes.arrayBuffer()).byteLength).toBeGreaterThan(0);
 });
 
 test('loads all 12 static HTML routes under enforced CSP with zero violations', async ({ page }) => {
@@ -406,5 +475,121 @@ test('enforces CSP negative controls for unauthorized script, style, and fetch',
   expect(directives.some((d) => d.startsWith('style-src'))).toBe(true);
   expect(directives.some((d) => d.startsWith('connect-src'))).toBe(true);
 
+  await context.close();
+});
+
+test('records unexpected aborted subresources and documents while permitting only explicit expected cancellations', async ({
+  browser,
+}) => {
+  const origin = server.baseUrl;
+  const expectedRule: ExpectedCancellationRule = {
+    resourceType: 'document',
+    allowedOrigin: origin,
+    pathname: '/about',
+    requireMainFrame: true,
+  };
+
+  // 1. Deliberately expected cancellation matches exact resourceType + origin + pathname
+  expect(
+    classifyRequestFailure(
+      {
+        resourceType: 'document',
+        origin,
+        pathname: '/about',
+        reason: 'net::ERR_ABORTED',
+        isMainFrame: true,
+      },
+      [expectedRule],
+    ),
+  ).toBe('expected_cancellation');
+
+  // 2. Unexpected aborted script or stylesheet is recorded as unexpected_failure
+  expect(
+    classifyRequestFailure(
+      {
+        resourceType: 'script',
+        origin,
+        pathname: '/_astro/InteractiveTerminal.js',
+        reason: 'net::ERR_ABORTED',
+        isMainFrame: true,
+      },
+      [expectedRule],
+    ),
+  ).toBe('unexpected_failure');
+  expect(
+    classifyRequestFailure(
+      {
+        resourceType: 'stylesheet',
+        origin,
+        pathname: '/_astro/BaseLayout.css',
+        reason: 'net::ERR_ABORTED',
+        isMainFrame: true,
+      },
+      [expectedRule],
+    ),
+  ).toBe('unexpected_failure');
+
+  // 3. Unexpected aborted image or font is recorded as unexpected_failure
+  expect(
+    classifyRequestFailure(
+      {
+        resourceType: 'image',
+        origin,
+        pathname: '/_astro/home-screen.avif',
+        reason: 'net::ERR_ABORTED',
+        isMainFrame: true,
+      },
+      [expectedRule],
+    ),
+  ).toBe('unexpected_failure');
+  expect(
+    classifyRequestFailure(
+      {
+        resourceType: 'font',
+        origin,
+        pathname: '/fonts/geist-sans/geist-sans-400.woff2',
+        reason: 'net::ERR_ABORTED',
+        isMainFrame: true,
+      },
+      [expectedRule],
+    ),
+  ).toBe('unexpected_failure');
+
+  // 4. Unexpected document cancellation is NOT globally ignored
+  expect(
+    classifyRequestFailure(
+      {
+        resourceType: 'document',
+        origin,
+        pathname: '/projects/tracelens',
+        reason: 'net::ERR_ABORTED',
+        isMainFrame: true,
+      },
+      [expectedRule],
+    ),
+  ).toBe('unexpected_failure');
+  expect(
+    classifyRequestFailure(
+      {
+        resourceType: 'document',
+        origin,
+        pathname: '/about',
+        reason: 'net::ERR_ABORTED',
+        isMainFrame: false,
+      },
+      [expectedRule],
+    ),
+  ).toBe('unexpected_failure');
+
+  // 5. Browser-level verification: an aborted stylesheet on loopback is captured in failedRequests
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const telemetry = await attachTelemetry(page, origin, [expectedRule]);
+
+  await page.route('**/*.css', (route) => route.abort('aborted'));
+  await page.goto(`${origin}/`, { waitUntil: 'domcontentloaded' });
+
+  expect(telemetry.failedRequests.some((entry) => entry.startsWith('[stylesheet]') && entry.includes('net::ERR_ABORTED'))).toBe(true);
+  expect(telemetry.expectedCancellations).toEqual([]);
   await context.close();
 });

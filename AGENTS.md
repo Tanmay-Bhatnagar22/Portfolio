@@ -101,7 +101,7 @@ Reference `ARCHITECTURE.md` for structural details.
 ## 6. Design and Content Discipline
 
 Do not duplicate `DESIGN.md` or `CONTENT.md`; enforce their boundaries:
-- **Preserve:** `Midnight Terminal` palette (exact 8 hex tokens), `Technical Editorial` direction, `Geist Sans` + `IBM Plex Mono` typography, approved responsive layouts and homepage section ordering, TraceLens visual prominence without repeated "flagship" labels, approved website copy, 4-project and 9-credential inventories, accurate historical testing counts (clearly labeled as historical), disclosed project limitations, and Explainable Autism Detection's research-prototype / mock-inference disclosures.
+- **Preserve:** `Midnight Terminal` palette (exact 8 hex tokens), `Technical Editorial` direction, `Geist Sans` + `IBM Plex Mono` typography, approved responsive layouts and homepage section ordering, TraceLens visual prominence without repeated "flagship" labels, approved website copy, 4-project and 6-public-credential inventories (with 9 original certificate PDFs kept private in `../Portfolio-Assets/`), accurate historical testing counts (clearly labeled as historical), disclosed project limitations, and Explainable Autism Detection's research-prototype / mock-inference disclosures.
 - **Prohibit:** Emojis anywhere in UI or content, unsupported marketing claims, invented metrics, fabricated credentials, generated replacement screenshots or personal avatars, unapproved visual effects (gradients, neon glows, particles, bento grids), Vityarthi/MATLAB credentials, GitHub Resume Automation, and GitHub activity graphs.
 
 ---
@@ -115,7 +115,7 @@ Follow `SECURITY.md` strictly:
 - Persist only approved, normalized terminal commands in `sessionStorage` (no invalid inputs or tracking).
 - Protect private development records (`../Portfolio-Assets/`, `CONTENT.md`, `_verification` metadata) from leaking into `public/` or `dist/`.
 - Never expose credentials or secrets in code, logs, or artifacts.
-- Review generated `dist/` artifacts and keep CSP restrictive (`public/_headers`); verify compatibility against built output rather than weakening CSP or disabling security controls to pass tests.
+- Review generated `dist/` artifacts and keep CSP restrictive (`dist/_headers`); verify compatibility against built output rather than weakening CSP or disabling security controls to pass tests.
 - Never claim planned security controls are implemented until verified; explicitly report security-sensitive changes and residual risks.
 
 ---

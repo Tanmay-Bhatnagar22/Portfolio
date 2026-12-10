@@ -81,9 +81,16 @@ test('verifies connected architecture diagrams, independent left-side navigation
     await expect(archRoot).toBeVisible();
     await expect(archRoot).toHaveAttribute('data-arch-layout', proj.layoutKind);
 
-    // Verify exact node count and SVG connectors with arrowheads
+    // Verify exact node count and decorative SVG connectors with arrowheads
     const nodeButtons = archRoot.locator('[data-arch-node-btn]');
     await expect(nodeButtons).toHaveCount(proj.expectedCount);
+    const connectorSvgs = archRoot.locator('.arch-svg-connector svg');
+    const connectorSvgCount = await connectorSvgs.count();
+    expect(connectorSvgCount).toBeGreaterThan(0);
+    for (let i = 0; i < connectorSvgCount; i += 1) {
+      await expect(connectorSvgs.nth(i)).toHaveAttribute('aria-hidden', 'true');
+      await expect(connectorSvgs.nth(i)).toHaveAttribute('focusable', 'false');
+    }
     const svgPaths = archRoot.locator('.arch-svg-connector svg path');
     expect(await svgPaths.count()).toBeGreaterThan(0);
 
@@ -109,6 +116,7 @@ test('verifies connected architecture diagrams, independent left-side navigation
     }
     await expect(targetBtn).toHaveAttribute('aria-pressed', 'true');
     await expect(inspector.locator('[data-inspector-title]')).toHaveText(proj.selectNodeName);
+    await expect(inspector).toContainText(proj.selectRelationshipTargetName);
 
     // Capture selected state / project diagrams on Desktop 1280
     if (isDesktop1280) {
@@ -258,5 +266,105 @@ test.describe('no-JavaScript architecture & navigation acceptance', () => {
     await expect(page.locator('details[data-arch-node="tl-ai-stub"]')).toContainText(
       'Placeholder package (src/ai/) reserved for v3.0',
     );
+  });
+
+  test('enforces heading hierarchy on homepage (H3) and /projects (H2) without skipped levels', async ({
+    page,
+  }) => {
+    await page.goto('/', { waitUntil: 'load' });
+    const homeLevels = await page.evaluate(() => ({
+      sectionHeading: document.querySelector('#projects-heading')?.tagName,
+      projectHeadings: [
+        '#showcase-tracelens-heading',
+        '#project-nexis-heading',
+        '#project-aesora-heading',
+        '#project-explainable-autism-detection-heading',
+      ].map((sel) => document.querySelector(sel)?.tagName),
+    }));
+    expect(homeLevels.sectionHeading).toBe('H2');
+    expect(homeLevels.projectHeadings).toEqual(['H3', 'H3', 'H3', 'H3']);
+
+    await page.goto('/projects', { waitUntil: 'load' });
+    const projectsCheck = await page.evaluate(() => {
+      const levels = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].map((el) =>
+        Number(el.tagName[1]),
+      );
+      const skipped: string[] = [];
+      for (let i = 1; i < levels.length; i += 1) {
+        if (levels[i]! > levels[i - 1]! + 1) {
+          skipped.push(`h${levels[i - 1]}->h${levels[i]}`);
+        }
+      }
+      return {
+        pageHeading: document.querySelector('#projects-page-heading')?.tagName,
+        projectHeadings: [
+          '#showcase-tracelens-heading',
+          '#project-nexis-heading',
+          '#project-aesora-heading',
+          '#project-explainable-autism-detection-heading',
+        ].map((sel) => document.querySelector(sel)?.tagName),
+        skipped,
+      };
+    });
+    expect(projectsCheck.pageHeading).toBe('H1');
+    expect(projectsCheck.projectHeadings).toEqual(['H2', 'H2', 'H2', 'H2']);
+    expect(projectsCheck.skipped).toEqual([]);
+  });
+
+  test('loads local favicon and selects high-density TraceLens logo candidates at 2x DPR', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 2,
+    });
+    const page = await context.newPage();
+    const failedResponses: string[] = [];
+    page.on('response', (res) => {
+      if (res.status() >= 400) {
+        failedResponses.push(`${res.status()} ${res.url()}`);
+      }
+    });
+
+    const faviconResp = await page.request.get('/favicon.ico');
+    expect(faviconResp.status()).toBe(200);
+
+    await page.goto('/projects', { waitUntil: 'networkidle' });
+    const showcaseLogo = page.locator('#tracelens img.w-10');
+    await showcaseLogo.scrollIntoViewIfNeeded();
+    await expect
+      .poll(async () => showcaseLogo.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
+      .toBe(true);
+    const showcaseInfo = await showcaseLogo.evaluate(async (el: HTMLImageElement) => {
+      const pic = el.closest('picture');
+      const avifSource = pic?.querySelector('source[type="image/avif"]')?.getAttribute('srcset') ?? '';
+      const resp = await fetch(el.currentSrc);
+      const bmp = await createImageBitmap(await resp.blob());
+      return { currentSrc: el.currentSrc, avifSource, decodedWidth: bmp.width, decodedHeight: bmp.height };
+    });
+    expect(showcaseInfo.avifSource).toContain('80w');
+    expect(showcaseInfo.decodedWidth).toBeGreaterThanOrEqual(78);
+    const showcaseBox = await showcaseLogo.boundingBox();
+    expect(Math.round(showcaseBox?.width ?? 0)).toBe(40);
+
+    await page.goto('/projects/tracelens', { waitUntil: 'networkidle' });
+    const headerLogo = page.locator('header img.w-12');
+    await expect
+      .poll(async () => headerLogo.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
+      .toBe(true);
+    const headerInfo = await headerLogo.evaluate(async (el: HTMLImageElement) => {
+      const pic = el.closest('picture');
+      const avifSource = pic?.querySelector('source[type="image/avif"]')?.getAttribute('srcset') ?? '';
+      const resp = await fetch(el.currentSrc);
+      const bmp = await createImageBitmap(await resp.blob());
+      return { currentSrc: el.currentSrc, avifSource, decodedWidth: bmp.width, decodedHeight: bmp.height };
+    });
+    expect(headerInfo.avifSource).toContain('96w');
+    expect(headerInfo.decodedWidth).toBeGreaterThanOrEqual(90);
+    const headerBox = await headerLogo.boundingBox();
+    expect(Math.round(headerBox?.width ?? 0)).toBe(48);
+
+    expect(failedResponses).toEqual([]);
+    await context.close();
   });
 });

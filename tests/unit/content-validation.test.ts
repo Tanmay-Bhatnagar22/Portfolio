@@ -152,7 +152,7 @@ describe('shared content inventory and validation', () => {
       expect('_verification' in stripped).toBe(false);
     }
 
-    // Batch 4.4.3: All 9 credentials have approved certificate previews and reject unapproved/unsafe previews
+    // All 6 retained public credentials (reduced from the historical 9-credential Batch 4.4.3 inventory in Batch 5.2) have approved certificate previews and reject unapproved/unsafe previews
     for (const cred of bundle.credentials) {
       expect(cred.certificatePreview).toBeDefined();
       expect(cred.certificatePreview!.approved).toBe(true);

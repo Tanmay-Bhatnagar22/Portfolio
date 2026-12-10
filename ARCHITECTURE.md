@@ -17,7 +17,7 @@
 This document defines the technical structure, component boundaries, content pipeline, security boundaries, build/CI workflow, and Cloudflare Pages deployment architecture for version `1.0.0` of the Portfolio website. It operates strictly within the approved requirements of `PRD.md`, `CONTENT.md`, and `DESIGN.md` without redefining them:
 
 - `PRD.md`: Product requirements, route inventory, terminal command allowlist, and acceptance criteria.
-- `CONTENT.md`: Owner-confirmed copy, 4 verified project records, 9 approved credentials, and asset privacy inventory.
+- `CONTENT.md`: Owner-confirmed copy, 4 verified project records, 6 approved public credentials (9 original certificate PDFs remain private), and asset privacy inventory.
 - `DESIGN.md`: `Midnight Terminal` visual tokens, typography, `Technical Editorial` layout, and WCAG 2.2 AA interaction rules.
 - `SECURITY.md` *(subsequent phase)*: Detailed threat modeling, exact CSP directives, and security verification procedures.
 
@@ -175,13 +175,12 @@ Portfolio/
 │       ├── ci.yml                 [proposed] PR and main verification pipeline
 │       └── deploy.yml             [proposed] Owner-triggered Wrangler Direct Upload release
 ├── public/
-│   ├── _headers                   [proposed] Cloudflare Pages security, cache, and noindex rules
-│   ├── robots.txt                 [proposed] Crawler directives + sitemap reference
-│   ├── favicon.svg / favicon.ico  [proposed] Minimal approved favicon assets
-│   ├── Tanmay_Bhatnagar_Resume.pdf [proposed] Owner-supplied sanitized resume PDF (release gate)
+│   ├── favicon.ico                  [implemented] Minimal Midnight Terminal favicon (335 bytes)
+│   ├── Tanmay_Bhatnagar_Resume.pdf  [implemented] Owner-supplied sanitized resume PDF
 │   └── fonts/
-│       ├── GeistSans-*.woff2      [proposed] Self-hosted Geist Sans (400, 500, 600) + OFL.txt
-│       └── IBMPlexMono-*.woff2    [proposed] Self-hosted IBM Plex Mono (400, 500, 600) + OFL.txt
+│       ├── GeistSans-*.woff2        [implemented] Self-hosted Geist Sans (400, 500, 600) + OFL.txt
+│       └── IBMPlexMono-*.woff2      [implemented] Self-hosted IBM Plex Mono (400, 500, 600) + OFL.txt
+│   (Note: `dist/_headers` and `dist/robots.txt` are generated at build time via `astro:build:done`.)
 ├── src/
 │   ├── assets/
 │   │   ├── logos/                 [proposed] Sanitized/resized Metadata.png, Nexis.png, Aesora.png
@@ -199,7 +198,7 @@ Portfolio/
 │   │   ├── types.ts               [proposed] Strict TypeScript interfaces for all content
 │   │   ├── profile.ts             [proposed] Owner identity, Hero/About copy, contact, resume meta
 │   │   ├── projects.ts            [proposed] Exactly 4 approved project case study records
-│   │   ├── credentials.ts         [proposed] Exactly 9 approved credentials + ServiceNow note
+│   │   ├── credentials.ts         [implemented] Exactly 6 approved public credentials + ServiceNow note
 │   │   ├── background.ts          [proposed] Technical skills, Experience, Education
 │   │   └── validate.ts            [proposed] Build-time / test-time content integrity assertions
 │   ├── layouts/
@@ -279,7 +278,7 @@ Static Astro components (`.astro`) are used everywhere except the interactive te
 | `Skills.astro` | Astro (Static) | 5 categorized skill groups without proficiency bars or Astro/TS until verified | `skillGroups` | Semantic `<ul>` lists; `3`-col desktop, `2`-col tablet, `1`-col mobile |
 | `Experience.astro` | Astro (Static) | `4:8` row for `ServiceNow Virtual Intern` | `experiences` | Explicit `Virtual Internship / Training Program` plain-text label |
 | `Education.astro` | Astro (Static) | `4:8` row for VIT Bhopal B.Tech CSE (Cybersecurity & Digital Forensics) | `education` | Semantic headings, no invented GPA |
-| `Credentials.astro` | Astro (Static) | Ordered list of 9 approved credentials + 5 `Verify` external links | `credentials` | Excludes raw IDs, NPTEL roll numbers, and PDFs; `rel="noopener noreferrer"` + `(opens in new tab)` sr-text |
+| `Credentials.astro` | Astro (Static) | Ordered list of 6 approved public credentials + 5 `Verify` external links | `credentials` | Excludes raw IDs, NPTEL roll numbers, and PDFs; `rel="noopener noreferrer"` + `(opens in new tab)` sr-text |
 | `Resume.astro` | Astro (Static) | Independent `<section id="resume">` with View & Download PDF actions + last-updated date | `resumeMeta` | `44x44px` targets; `download="Tanmay_Bhatnagar_Resume.pdf"`; gated if PDF unavailable |
 | `Contact.astro` | Astro (Static) | Independent `<section id="contact">` with `mailto:`, GitHub, LinkedIn | `profile.contact` | No contact form, no phone number, no residential address |
 | `Footer.astro` | Astro (Static) | Minimal attribution, essential links, `Back to top` anchor | `profile` | `<footer>` landmark, `44px` mobile tap height |
@@ -437,7 +436,7 @@ export interface ResumeMetadata {
 ### 8.3 Build-Time Content Validation Rules (`src/data/validate.ts`)
 
 Executed during unit tests and pre-build checks to fail fast on any integrity violation:
-1. **Exact Inventory Counts:** Assert `PROJECTS.length === 4` with exact slugs (`tracelens`, `nexis`, `aesora`, `explainable-autism-detection`) and `CREDENTIALS.length === 9`.
+1. **Exact Inventory Counts:** Assert `PROJECTS.length === 4` with exact slugs (`tracelens`, `nexis`, `aesora`, `explainable-autism-detection`) and `CREDENTIALS.length === 6`.
 2. **Duplicate Slug Detection:** Assert `Set(PROJECTS.map(p => p.slug)).size === PROJECTS.length`.
 3. **Required Fields & Non-Empty Copy:** Assert all 12 case study fields, `alt` text, `caption`, `width`/`height > 0`, and `knownLimitations.length > 0` are present, with zero `TODO` or `PENDING` strings in public fields.
 4. **Excluded Content Guard:** Fail if prohibited terms (`Vityarthi`, `MATLAB`, `GitHub Resume Automation`, emojis, or raw NPTEL roll numbers) appear in any public field.
@@ -756,7 +755,7 @@ Detailed threat modeling and verification checklists are reserved for `SECURITY.
 | **GitHub Actions + Wrangler Direct Upload** | Approved Default | Deploys the exact verified `dist/` artifact on explicit owner trigger without paid branch-protection dependencies | Requires least-privilege Cloudflare API token in GitHub Actions secrets |
 | **Typed `.ts` modules over Content Collections** | Recommended Default | Single source shared seamlessly by Astro and React terminal with strict TS | Less suited for 50+ blog posts, but ideal for 4 fixed case studies |
 | **Local state over global state library** | Recommended Default | Terminal state is self-contained; avoids extra bundle/boilerplate | State does not persist across full page reloads (intended for `v1.0.0`) |
-| **Simulated terminal over shell execution** | Approved | Eliminates RCE/command-injection risks completely | Limited to 15 portfolio commands (meets product goal) |
+| **Simulated terminal over shell execution** | Approved | Eliminates RCE/command-injection risks completely | Limited to 19 allowlisted portfolio commands (15 mandatory + 4 approved extensions) |
 | **Local self-hosted fonts & optimized assets** | Approved | Zero third-party CDN requests, stronger privacy/CSP, lower CLS | Slightly larger repo/build artifacts; requires font license verification |
 | **Cloudflare Pages over server hosting** | Approved | Free tier, global CDN, automatic HTTPS, instant rollbacks | Static-only constraints (aligned with architecture) |
 | **Minimal Vitest + Playwright stack** | Recommended Default | Fast unit/integration/E2E coverage without heavy test frameworks | Playwright browsers run in CI/dev only (zero production bundle impact) |

@@ -24,6 +24,7 @@ const canonicalUrl = !noindex ? buildCanonicalUrl(seoConfig.siteOrigin, currentP
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
     <meta name="description" content={description} />
     {isNoindex && <meta name="robots" content="noindex, nofollow" />}
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}

@@ -9,9 +9,11 @@ import Icons from '../ui/Icons.astro';
 interface Props {
   readonly project: ProjectRecord;
   readonly loading?: 'eager' | 'lazy';
+  readonly headingLevel?: 'h2' | 'h3';
 }
 
-const { project, loading = 'lazy' } = Astro.props;
+const { project, loading = 'lazy', headingLevel = 'h3' } = Astro.props;
+const HeadingTag = headingLevel;
 const logoAsset = project.logoAssetKey ? PROJECT_ASSETS[project.logoAssetKey] : undefined;
 const primaryShot =
   project.screenshots.find((shot) => shot.isPrimaryPreview) ?? project.screenshots[0];
@@ -49,12 +51,12 @@ const headingId = `project-${project.slug}-heading`;
         )
       }
       <div class="min-w-0">
-        <h3
+        <HeadingTag
           id={headingId}
           class="text-[20px] font-semibold leading-[1.35] text-primary m-0"
         >
           {project.name}
-        </h3>
+        </HeadingTag>
         <p class="font-mono text-xs text-secondary m-0 mt-0.5">
           {project.statusLabel}
         </p>

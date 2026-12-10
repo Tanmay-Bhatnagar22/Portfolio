@@ -7,7 +7,7 @@
 | Project Name | Portfolio |
 | Document Type | Security and Privacy Specification (`SECURITY.md`) |
 | Release Version | 1.0.0 |
-| Status | `Approved — Phase 7 Local Security, Privacy, and CSP Verification Complete; Phase 8–10 Checks Pending` |
+| Status | `Approved — Phase 8 Local QA, Security, and Accessibility Verification Complete; Phase 9–10 Checks Pending` |
 | Portfolio Owner | Tanmay Bhatnagar |
 | Target Launch Date | December 6, 2026 |
 | Related Documents | `PRD.md`, `CONTENT.md`, `DESIGN.md`, `ARCHITECTURE.md`, `TASKS.md` |
@@ -17,7 +17,7 @@
 This document establishes proportionate, measurable security and privacy requirements for version `1.0.0` of the Portfolio website. It aligns strictly with the approved product, content, design, and architecture specifications without redefining them:
 
 - `PRD.md`: Product requirements, route inventory, terminal command allowlist, and acceptance criteria.
-- `CONTENT.md`: Owner-confirmed copy, 4 verified project records, 9 approved credentials, and asset privacy inventory.
+- `CONTENT.md`: Owner-confirmed copy, 4 verified project records, 6 approved public credentials (9 original certificate PDFs remain private), and asset privacy inventory.
 - `DESIGN.md`: `Midnight Terminal` visual system, typography, and WCAG 2.2 AA interaction rules.
 - `ARCHITECTURE.md`: Static-first Astro + React island architecture, shared typed content layer, and GitHub Actions + Cloudflare Pages Direct Upload pipeline.
 - `SECURITY.md`: Threat model, trust boundaries, security controls, privacy requirements, and security verification.
@@ -303,9 +303,9 @@ A static Astro build with a React island (`client:idle`), Tailwind CSS, self-hos
 - **Avoid Automatic `unsafe-inline`:** Do not add `'unsafe-inline'` to `script-src` or `style-src` by default merely for convenience.
 - **Astro Inline Scripts/Styles:** During `astro build`, inspect whether Astro's island hydration bootstrap or small inline scripts (if any) emit inline `<script>` or `<style>` blocks. Prefer externalized `.js`/`.css` bundles (`inlineStylesheets: 'never'` or externalized scripts) or exact SHA-256 hashes generated at build time if a minimal inline bootstrap is required.
 
-### 10.2 Provisional Candidate Policy (Untested — Implementation Gate)
+### 10.2 Initial Reference Candidate Policy (Superseded by Build-Generated Policy in Section 10.3)
 
-> **Status:** `Provisional and Untested Candidate Policy — Not Production-Ready Until Verified Against Built dist/`
+> **Status:** `Historical Baseline — Implemented via Deterministic Build Hashing (Section 10.3) and Locally Browser-Verified; Live Cloudflare Edge Enforcement Pending P10-T01`
 
 ```http
 Content-Security-Policy:

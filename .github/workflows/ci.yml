@@ -68,7 +68,7 @@ jobs:
                 echo "PUBLIC_SITE_URL variable is required when PORTFOLIO_BUILD_MODE=production." >&2
                 exit 1
               fi
-              validated_url="$(node -e '
+              validated_url="$(RAW_SITE_URL="$site_url" node -e '
                 const raw = process.env.RAW_SITE_URL ?? "";
                 if (/[\r\n\u0000-\u001f\u007f]/.test(raw)) {
                   console.error("PUBLIC_SITE_URL contains control characters or newlines.");
@@ -95,7 +95,7 @@ jobs:
                   process.exit(1);
                 }
                 process.stdout.write(parsed.origin);
-              ' RAW_SITE_URL="$site_url")"
+              ')"
               site_url="$validated_url"
             elif [ "$mode" != "preview" ]; then
               echo "Invalid PORTFOLIO_BUILD_MODE=$mode; expected preview or production." >&2

@@ -18,7 +18,12 @@ const origin = 'https://tanmaybhatnagar.pages.dev';
 const preview = 'PORTFOLIO_BUILD_MODE=preview\n';
 const production = `PORTFOLIO_BUILD_MODE=production\nPUBLIC_SITE_URL=${origin}\n`;
 const bareOriginError = 'PUBLIC_SITE_URL must be a bare https: origin';
-const shellEnv = { PATH: dirname(process.execPath), SystemRoot: process.env.SystemRoot };
+const shellEnv = {
+  PATH: process.platform === 'win32'
+    ? dirname(process.execPath)
+    : `${dirname(process.execPath)}:/usr/bin:/bin`,
+  SystemRoot: process.env.SystemRoot,
+};
 
 it('parses the CI workflow and validates build-mode Bash syntax', () => {
   const result = spawnSync(bash, ['--noprofile', '--norc', '-n'], {

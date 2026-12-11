@@ -1,0 +1,336 @@
+name: Production Deployment
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Verify CI artifacts and tooling, or deploy to production'
+        required: true
+        type: choice
+        default: verify-only
+        options:
+          - verify-only
+          - production
+      ci_run_id:
+        description: 'Verified CI Verification workflow run ID on main'
+        required: true
+        type: string
+      ci_run_attempt:
+        description: 'Verified CI Verification workflow run attempt'
+        required: true
+        type: string
+        default: '1'
+      target_sha:
+        description: 'Exact 40-character main commit SHA verified by CI'
+        required: true
+        type: string
+      confirm_production:
+        description: 'Type VERIFY_ONLY for verification or DEPLOY_PRODUCTION for production'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: ${{ inputs.mode == 'verify-only' && 'portfolio-verification-only' || 'production-cloudflare-pages' }}
+  cancel-in-progress: false
+
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
+  DEPLOYMENT_MODE: ${{ inputs.mode }}
+
+jobs:
+  deploy:
+    name: Verify CI Artifact and Tooling
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == 'Tanmay-Bhatnagar22' &&
+      github.triggering_actor == 'Tanmay-Bhatnagar22'
+
+    steps:
+      - name: Authorize dispatch inputs and non-secret configuration
+        env:
+          INPUT_RUN_ID: ${{ inputs.ci_run_id }}
+          INPUT_RUN_ATTEMPT: ${{ inputs.ci_run_attempt }}
+          INPUT_TARGET_SHA: ${{ inputs.target_sha }}
+          INPUT_CONFIRM: ${{ inputs.confirm_production }}
+          VAR_PROJECT_NAME: ${{ vars.CF_PAGES_PROJECT_NAME }}
+          VAR_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "Deployment rejected: ref must be refs/heads/main." >&2
+            exit 1
+          fi
+          if [ "$GITHUB_ACTOR" != "Tanmay-Bhatnagar22" ] || [ "$GITHUB_TRIGGERING_ACTOR" != "Tanmay-Bhatnagar22" ]; then
+            echo "Deployment rejected: unauthorized actor or rerun actor." >&2
+            exit 1
+          fi
+          if ! { [ "$DEPLOYMENT_MODE" = "verify-only" ] && [ "$INPUT_CONFIRM" = "VERIFY_ONLY" ]; } &&
+             ! { [ "$DEPLOYMENT_MODE" = "production" ] && [ "$INPUT_CONFIRM" = "DEPLOY_PRODUCTION" ]; }; then
+            echo "Dispatch rejected: select verify-only with VERIFY_ONLY or production with DEPLOY_PRODUCTION." >&2
+            exit 1
+          fi
+          if ! [[ "$INPUT_RUN_ID" =~ ^[1-9][0-9]*$ ]] || ! [[ "$INPUT_RUN_ATTEMPT" =~ ^[1-9][0-9]*$ ]]; then
+            echo "Deployment rejected: ci_run_id and ci_run_attempt must be canonical positive decimals." >&2
+            exit 1
+          fi
+          if ! [[ "$INPUT_TARGET_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Deployment rejected: target_sha must be a 40-character lowercase hex SHA." >&2
+            exit 1
+          fi
+          if [ "$DEPLOYMENT_MODE" = "verify-only" ]; then
+            exit 0
+          fi
+          if ! [[ "$VAR_PROJECT_NAME" =~ ^[a-z0-9][a-z0-9-]*$ ]]; then
+            echo "Deployment rejected: CF_PAGES_PROJECT_NAME variable is missing or invalid." >&2
+            exit 1
+          fi
+          if [ -z "$VAR_SITE_URL" ]; then
+            echo "Deployment rejected: PUBLIC_SITE_URL variable is required." >&2
+            exit 1
+          fi
+
+      - name: Checkout trusted main revision
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js from .nvmrc
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Validate production origin and exact Node.js/npm versions
+        env:
+          VAR_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
+        run: |
+          set -euo pipefail
+          node_ver="$(node --version)"
+          npm_ver="$(npm --version)"
+          expected_node="v$(tr -d '[:space:]' < .nvmrc)"
+          if [ "$node_ver" != "$expected_node" ]; then
+            echo "Node.js version mismatch: expected $expected_node, got $node_ver" >&2
+            exit 1
+          fi
+          if [ "$npm_ver" != "11.19.1" ]; then
+            echo "npm version mismatch: expected 11.19.1, got $npm_ver" >&2
+            exit 1
+          fi
+          if [ "$DEPLOYMENT_MODE" = "verify-only" ]; then
+            exit 0
+          fi
+          node -e '
+            const raw = process.env.VAR_SITE_URL ?? "";
+            if (/[\r\n\u0000-\u001f\u007f]/.test(raw)) {
+              throw new Error("PUBLIC_SITE_URL contains control characters.");
+            }
+            const parsed = new URL(raw.trim());
+            if (
+              parsed.protocol !== "https:" ||
+              !parsed.hostname ||
+              parsed.username !== "" ||
+              parsed.password !== "" ||
+              parsed.pathname !== "/" ||
+              parsed.search !== "" ||
+              parsed.hash !== ""
+            ) {
+              throw new Error("PUBLIC_SITE_URL must be a bare https: origin.");
+            }
+          '
+
+      - name: Verify CI provenance and resolve exact artifacts via GitHub API
+        id: provenance
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CONFIRM_PRODUCTION: ${{ inputs.confirm_production }}
+          CI_RUN_ID: ${{ inputs.ci_run_id }}
+          CI_RUN_ATTEMPT: ${{ inputs.ci_run_attempt }}
+          TARGET_SHA: ${{ inputs.target_sha }}
+        run: node scripts/verify-deployment.mjs verify-api
+
+      - name: Prepare isolated extraction directories and download verified ZIP archives
+        id: extract
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CONFIRM_PRODUCTION: ${{ inputs.confirm_production }}
+          DIST_ARTIFACT_ID: ${{ steps.provenance.outputs.dist_artifact_id }}
+          DIST_ARTIFACT_DIGEST: ${{ steps.provenance.outputs.dist_artifact_digest }}
+          META_ARTIFACT_ID: ${{ steps.provenance.outputs.meta_artifact_id }}
+          META_ARTIFACT_DIGEST: ${{ steps.provenance.outputs.meta_artifact_digest }}
+        run: |
+          set -euo pipefail
+          extract_root="$(mktemp -d "${RUNNER_TEMP}/portfolio-extract-XXXXXX")"
+          dist_dir="${extract_root}/dist"
+          meta_dir="${extract_root}/meta"
+          echo "dist_dir=${dist_dir}" >> "$GITHUB_OUTPUT"
+          echo "meta_dir=${meta_dir}" >> "$GITHUB_OUTPUT"
+          DIST_DIR="$dist_dir" META_DIR="$meta_dir" node scripts/verify-deployment.mjs download-archives
+
+      - name: Install reproducible deployment tooling and audit before credential exposure
+        run: |
+          set -euo pipefail
+          npm ci --prefix tooling/deployment --ignore-scripts --strict-peer-deps --engine-strict
+          npm audit --prefix tooling/deployment --audit-level=high
+
+      - name: Recheck bundle integrity
+        id: bundle
+        env:
+          CONFIRM_PRODUCTION: ${{ inputs.confirm_production }}
+          DIST_DIR: ${{ steps.extract.outputs.dist_dir }}
+          META_DIR: ${{ steps.extract.outputs.meta_dir }}
+          CI_RUN_ID: ${{ inputs.ci_run_id }}
+          CI_RUN_ATTEMPT: ${{ inputs.ci_run_attempt }}
+          VERIFIED_SHA: ${{ steps.provenance.outputs.verified_sha }}
+          PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
+        run: node scripts/verify-deployment.mjs verify-bundle
+
+      - name: Verify Cloudflare Pages production project before upload
+        if: inputs.mode == 'production' && inputs.confirm_production == 'DEPLOY_PRODUCTION'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_PAGES_PROJECT_NAME: ${{ vars.CF_PAGES_PROJECT_NAME }}
+        run: |
+          set -euo pipefail
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "Deployment stopped before upload: required Cloudflare secrets are missing." >&2
+            exit 1
+          fi
+          if ! curl --fail --silent --show-error \
+            -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+            "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects/${CF_PAGES_PROJECT_NAME}" |
+            node -e '
+              const data = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+              if (data.success !== true || data.result?.production_branch !== "main") process.exit(1);
+            ' 2>/dev/null; then
+            echo "Deployment stopped before upload: Cloudflare Pages production project could not be verified." >&2
+            exit 1
+          fi
+
+      - name: Recheck current main HEAD before upload
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CONFIRM_PRODUCTION: ${{ inputs.confirm_production }}
+          VERIFIED_SHA: ${{ steps.provenance.outputs.verified_sha }}
+        run: node scripts/verify-deployment.mjs verify-head
+
+      - name: Upload verified dist and record deployment evidence
+        if: inputs.mode == 'production' && inputs.confirm_production == 'DEPLOY_PRODUCTION'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_PAGES_PROJECT_NAME: ${{ vars.CF_PAGES_PROJECT_NAME }}
+          PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
+          DIST_DIR: ${{ steps.extract.outputs.dist_dir }}
+          VERIFIED_SHA: ${{ steps.provenance.outputs.verified_sha }}
+          CI_RUN_ID: ${{ inputs.ci_run_id }}
+          CI_RUN_ATTEMPT: ${{ inputs.ci_run_attempt }}
+          DIST_ARTIFACT_ID: ${{ steps.provenance.outputs.dist_artifact_id }}
+          DIST_ARTIFACT_NAME: ${{ steps.provenance.outputs.dist_artifact_name }}
+        run: |
+          set -euo pipefail
+          if ! output_dir="$(mktemp -d "${RUNNER_TEMP}/portfolio-wrangler-XXXXXX")"; then
+            echo "Deployment stopped before upload: could not prepare the Wrangler output directory." >&2
+            exit 1
+          fi
+          output_file="$output_dir/deployment.ndjson"
+
+          if WRANGLER_OUTPUT_FILE_PATH="$output_file" \
+            ./tooling/deployment/node_modules/.bin/wrangler pages deploy "$DIST_DIR" \
+              --project-name="$CF_PAGES_PROJECT_NAME" \
+              --branch=main \
+              --commit-hash="$VERIFIED_SHA" \
+              --commit-dirty=false; then
+            echo "Wrangler exited successfully. Checking deployment evidence."
+          else
+            status=$?
+            echo "Wrangler failed (exit $status). Upload outcome may be ambiguous. Reconcile in Cloudflare before retrying." >&2
+            exit "$status"
+          fi
+
+          evidence_status="unconfirmed (Wrangler succeeded; exact deployment could not be verified)"
+          deploy_id="unavailable"
+          deploy_url="unavailable"
+          if current_id="$(node -e '
+            const fs = require("node:fs");
+            const lines = fs.readFileSync(process.argv[1], "utf8").trim().split("\n");
+            const records = lines.map((line) => JSON.parse(line)).filter((record) => record?.type === "pages-deploy");
+            const record = records[0];
+            if (
+              records.length !== 1 || record.version !== 1 ||
+              record.pages_project !== process.env.CF_PAGES_PROJECT_NAME ||
+              typeof record.deployment_id !== "string" ||
+              !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(record.deployment_id)
+            ) process.exit(1);
+            process.stdout.write(record.deployment_id);
+          ' "$output_file" 2>/dev/null)" &&
+            current_url="$(curl --fail --silent --show-error \
+              -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+              "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects/${CF_PAGES_PROJECT_NAME}/deployments/${current_id}" |
+              node -e '
+                const data = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+                const deployment = data.result;
+                if (
+                  data.success !== true || deployment?.id !== process.argv[1] ||
+                  deployment.project_name !== process.env.CF_PAGES_PROJECT_NAME ||
+                  deployment.environment !== "production" ||
+                  deployment.deployment_trigger?.metadata?.branch !== "main" ||
+                  deployment.deployment_trigger?.metadata?.commit_hash !== process.env.VERIFIED_SHA ||
+                  deployment.latest_stage?.name !== "deploy" || deployment.latest_stage?.status !== "success" ||
+                  typeof deployment.url !== "string" ||
+                  !/^https:\/\/[a-z0-9.-]+\/?$/i.test(deployment.url)
+                ) process.exit(1);
+                process.stdout.write(deployment.url);
+              ' "$current_id" 2>/dev/null)"; then
+            evidence_status="confirmed"
+            deploy_id="$current_id"
+            deploy_url="$current_url"
+          fi
+          printf 'Deployment evidence: %s\n' "$evidence_status"
+
+          if ! printf '%s\n' \
+            '## Production Deployment Record' \
+            "- Evidence status: $evidence_status" \
+            "- Source commit SHA: $VERIFIED_SHA" \
+            "- CI run: $CI_RUN_ID (attempt $CI_RUN_ATTEMPT)" \
+            "- Dist artifact: $DIST_ARTIFACT_NAME (ID: $DIST_ARTIFACT_ID)" \
+            "- Canonical origin: $PUBLIC_SITE_URL" \
+            "- Pages deployment ID: $deploy_id" \
+            "- Pages deployment URL: $deploy_url" >> "$GITHUB_STEP_SUMMARY"; then
+            printf 'Wrangler succeeded, but the summary could not be written. Deployment ID: %s, URL: %s\n' "$deploy_id" "$deploy_url" >&2
+          fi
+
+      - name: Record credential-free verification results
+        if: inputs.mode == 'verify-only' && inputs.confirm_production == 'VERIFY_ONLY'
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+          WRANGLER_SEND_ERROR_REPORTS: 'false'
+          VERIFIED_SHA: ${{ steps.provenance.outputs.verified_sha }}
+          CI_RUN_ID: ${{ inputs.ci_run_id }}
+          CI_RUN_ATTEMPT: ${{ inputs.ci_run_attempt }}
+          DIST_ARTIFACT_ID: ${{ steps.provenance.outputs.dist_artifact_id }}
+          DIST_ARTIFACT_DIGEST: ${{ steps.provenance.outputs.dist_artifact_digest }}
+          META_ARTIFACT_ID: ${{ steps.provenance.outputs.meta_artifact_id }}
+          META_ARTIFACT_DIGEST: ${{ steps.provenance.outputs.meta_artifact_digest }}
+          BUILD_MODE: ${{ steps.bundle.outputs.build_mode }}
+          MANIFEST_DIGEST: ${{ steps.bundle.outputs.manifest_digest }}
+        run: |
+          set -euo pipefail
+          wrangler_version="$(./tooling/deployment/node_modules/.bin/wrangler --version)"
+          printf '%s\n' \
+            '## Verification-only results' \
+            "- Source commit: $VERIFIED_SHA" \
+            "- CI run: $CI_RUN_ID (attempt $CI_RUN_ATTEMPT)" \
+            "- Dist artifact ID $DIST_ARTIFACT_ID: $DIST_ARTIFACT_DIGEST" \
+            "- Metadata artifact ID $META_ARTIFACT_ID: $META_ARTIFACT_DIGEST" \
+            "- Build mode: $BUILD_MODE" \
+            "- Manifest SHA-256: $MANIFEST_DIGEST" \
+            '- PASS: CI provenance, raw ZIP digests, extraction, bundle integrity, privacy and current main HEAD' \
+            '- PASS: locked npm ci with lifecycle scripts disabled and npm audit at high severity' \
+            "- PASS: Wrangler CLI version command ($wrangler_version)" >> "$GITHUB_STEP_SUMMARY"

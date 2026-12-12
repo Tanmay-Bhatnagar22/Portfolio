@@ -7,9 +7,9 @@
 | Project Name | Portfolio |
 | Document Type | System Architecture Specification (`ARCHITECTURE.md`) |
 | Release Version | 1.0.0 |
-| Status | `Approved — Ready for Implementation; Production Release Checks Pending` |
+| Status | Deployed December 11, 2026 · Maintenance · Accepted with exceptions · See [TASKS.md](TASKS.md) |
 | Portfolio Owner | Tanmay Bhatnagar |
-| Target Launch Date | December 6, 2026 |
+| Original launch target | December 6, 2026 |
 | Related Documents | `PRD.md`, `CONTENT.md`, `DESIGN.md`, `SECURITY.md`, `TASKS.md` |
 
 ### 1.1 Document Boundaries and Requirement Classification
@@ -21,9 +21,9 @@ This document defines the technical structure, component boundaries, content pip
 - `DESIGN.md`: `Midnight Terminal` visual tokens, typography, `Technical Editorial` layout, and WCAG 2.2 AA interaction rules.
 - `SECURITY.md` *(subsequent phase)*: Detailed threat modeling, exact CSP directives, and security verification procedures.
 
-> **Owner Revision (Batch 4.4):** Static route output includes dedicated pages `/about`, `/projects`, `/skills`, `/experience`, `/credentials`, and `/contact` alongside `/` and `/404` (8 static HTML pages in Batch 4.4; 4 `/projects/<slug>` case study pages remain Phase 5). Sanitized certificate image previews are prepared outside the repository pending explicit owner approval before copying into `src/assets/credentials/`.
+> Batch 4.4 added dedicated section routes. Batch 5.2 finalized four case studies and six approved credential previews.
 >
-> **Owner Revision (Batch 4.4.3):** Sanitized certificate previews are statically imported via `CREDENTIAL_ASSETS` in `src/data/asset-registry.ts` (`src/assets/credentials/*.png`) and rendered on `/credentials` with `CertificateDialog.astro` (native `<dialog>` + `<noscript>` fallback). Shared button styling is centralized in `src/styles/global.css` and `src/components/ui/ActionLink.astro`.
+> Batch 4.4 added dedicated section routes. Batch 5.2 finalized four case studies and six approved credential previews.
 >
 > **Owner Revision (Batch 5.2):** Implemented all 4 static `/projects/<slug>` case studies (`12` total static HTML pages), reduced public credentials from `9` to `6` (removing the 3 NPTEL entries and PNG copies), added shared `src/components/ui/Icons.astro` inline SVG iconography, added CSS motion tokens and `@view-transition` progressive enhancement, redesigned `Contact.astro` (`Get in touch` + `navigator.clipboard.writeText` `Copy Email`, zero forms/Formspree), moved `#top` to document root in `BaseLayout.astro`, and made certificate preview images clickable triggers for `CertificateDialog.astro`.
 >
@@ -154,78 +154,22 @@ flowchart LR
 
 ---
 
-## 5. Proposed Repository Structure
+## 5. Repository structure
 
-The repository follows standard Astro conventions without unnecessary service layers, controllers, or enterprise abstractions.
+| Location | Production responsibility |
+|---|---|
+| `src/pages/`, `src/layouts/`, `src/components/` | Astro routes, shared HTML shell, sections, project explorers and the idle-hydrated React terminal |
+| `src/data/`, `src/lib/` | Typed records, validation, terminal, links, SEO and header generation |
+| `src/styles/`, `src/assets/`, `public/` | Tailwind CSS, optimized images and direct-copy public files |
+| `tests/` | Vitest unit and integration suites plus Playwright browser coverage |
+| `.github/workflows/`, `scripts/`, `tooling/deployment/` | CI and deployment, artifact verifiers and isolated npm lockfile for Wrangler |
+| `dist/` | Generated static output only |
 
-```text
-Portfolio/
-├── .editorconfig                  [existing] Editor formatting rules
-├── .gitignore                     [existing] Excludes node_modules/, dist/, .astro/, .env*
-├── AGENTS.md                      [existing] Agent workspace instructions (populated later)
-├── ARCHITECTURE.md                [existing] This system architecture specification
-├── CONTENT.md                     [existing] Verified content inventory and asset ledger
-├── DESIGN.md                      [existing] Midnight Terminal visual and interaction spec
-├── PRD.md                         [existing] Product requirements and acceptance criteria
-├── README.md                      [existing] Repository overview and local dev guide
-├── SECURITY.md                    [existing] Threat model and security controls (next phase)
-├── TASKS.md                       [existing] Implementation task breakdown (populated later)
-├── .github/
-│   └── workflows/
-│       ├── ci.yml                 [proposed] PR and main verification pipeline
-│       └── deploy.yml             [proposed] Owner-triggered Wrangler Direct Upload release
-├── public/
-│   ├── favicon.ico                  [implemented] Minimal Midnight Terminal favicon (335 bytes)
-│   ├── Tanmay_Bhatnagar_Resume.pdf  [implemented] Owner-supplied sanitized resume PDF
-│   └── fonts/
-│       ├── GeistSans-*.woff2        [implemented] Self-hosted Geist Sans (400, 500, 600) + OFL.txt
-│       └── IBMPlexMono-*.woff2      [implemented] Self-hosted IBM Plex Mono (400, 500, 600) + OFL.txt
-│   (Note: `dist/_headers` and `dist/robots.txt` are generated at build time via `astro:build:done`.)
-├── src/
-│   ├── assets/
-│   │   ├── logos/                 [proposed] Sanitized/resized Metadata.png, Nexis.png, Aesora.png
-│   │   └── projects/              [proposed] Sanitized screenshots per project for Astro Image
-│   ├── components/
-│   │   ├── layout/                [proposed] Header.astro, MobileNav.astro, Footer.astro
-│   │   ├── sections/              [proposed] Hero.astro, About.astro, SelectedProjects.astro,
-│   │   │                                     Skills.astro, Experience.astro, Education.astro,
-│   │   │                                     Credentials.astro, Resume.astro, Contact.astro
-│   │   ├── projects/              [proposed] TraceLensShowcase.astro, ProjectCard.astro,
-│   │   │                                     ScreenshotGallery.astro, CaseStudyMeta.astro
-│   │   ├── ui/                    [proposed] Badge.astro, ActionLink.astro, Icons.astro
-│   │   └── terminal/              [proposed] InteractiveTerminal.tsx (SSR + client:idle island)
-│   ├── data/
-│   │   ├── types.ts               [proposed] Strict TypeScript interfaces for all content
-│   │   ├── profile.ts             [proposed] Owner identity, Hero/About copy, contact, resume meta
-│   │   ├── projects.ts            [proposed] Exactly 4 approved project case study records
-│   │   ├── credentials.ts         [implemented] Exactly 6 approved public credentials + ServiceNow note
-│   │   ├── background.ts          [proposed] Technical skills, Experience, Education
-│   │   └── validate.ts            [proposed] Build-time / test-time content integrity assertions
-│   ├── layouts/
-│   │   └── BaseLayout.astro       [proposed] HTML shell, SEO/OG meta, font preloads, skip link
-│   ├── lib/
-│   │   ├── terminal/              [proposed] Pure TS: parser.ts, registry.ts, handlers.ts,
-│   │   │                                     autocomplete.ts, types.ts
-│   │   └── links.ts               [proposed] URL/protocol validation helpers
-│   ├── pages/
-│   │   ├── index.astro            [proposed] 11-section homepage
-│   │   ├── 404.astro              [proposed] Custom 404 recovery page
-│   │   └── projects/
-│   │       └── [slug].astro       [proposed] Static-generated case study template (4 routes)
-│   └── styles/
-│       ├── tokens.css             [proposed] Midnight Terminal CSS custom properties
-│       └── global.css             [proposed] Tailwind import, typography, focus, reduced-motion
-├── tests/
-│   ├── unit/                      [proposed] Content validation, terminal parser/handlers/security
-│   ├── integration/               [proposed] Built dist/ route, section, asset, and copy checks
-│   └── e2e/                       [proposed] Playwright keyboard, mobile, 404, no-JS checks
-├── astro.config.mjs               [proposed] Static output, React, Tailwind, Sitemap, site URL
-├── package.json                   [proposed] Dependencies and verification scripts
-├── package-lock.json              [proposed] Committed lockfile
-└── tsconfig.json                  [proposed] Strict TypeScript configuration
-```
+### Production artifact record
 
----
+On December 11, 2026, CI run `48831226353`, attempt 1, verified main revision `c2a809f1e9b1b7ad6842534acfa42b64dbc47369`. Artifact `16548896079` contained 131 files totaling 9,008,959 bytes. The manifest SHA-256 was `de89755a2c84ca1f70aa4c15c3d88bd958339e31d0ddaef43939afb094fb9368`.
+
+Cloudflare Pages deployment `4a9b5d35-13f1-4404-a76d-28786a20e138` served https://4a9b5d35.tanmaybhatnagar.pages.dev and https://tanmaybhatnagar.pages.dev. This is historical release evidence. Artifact expiry can limit later retrieval.
 
 ## 6. Routing and Page Architecture
 
@@ -602,7 +546,7 @@ All client-side state is local to its component—no Redux, Zustand, or React Co
 
 ## 17. External Links and Navigation
 
-- **Approved Destinations:** GitHub (`https://github.com/Tanmay-Bhatnagar22`), LinkedIn (`https://www.linkedin.com/in/tanmay-bhatnagar-vit`), 4 project repositories, 3 GitHub releases (`TraceLens`, `Nexis`, and `Aesora`), EAD live demo (`https://explainable-autism-detection.onrender.com`, pending full browser workflow check), 5 credential verification URLs, and `mailto:tanmaybhatnagar760@gmail.com`.
+- **Approved Destinations:** GitHub (`https://github.com/Tanmay-Bhatnagar22`), LinkedIn (`https://www.linkedin.com/in/tanmay-bhatnagar-vit`), 4 project repositories, 3 GitHub releases (`TraceLens`, `Nexis`, and `Aesora`), EAD live demo (`https://explainable-autism-detection.onrender.com`, mock workflow verified in Phase 8), 5 credential verification URLs, and `mailto:tanmaybhatnagar760@gmail.com`.
 - **Safety & Accessibility:** `src/lib/links.ts` enforces `https:` (or `mailto:` for email), applies `target="_blank" rel="noopener noreferrer"` on external links, appends `(opens in new tab)` screen-reader context, and allows zero user-controlled redirects.
 - **Link Verification Policy:** Automated link checks must distinguish confirmed `404`/`410` broken links from bot protection (`403`/`429` on LinkedIn, Coursera, Oracle, or Credly), rate limits, or Render free-tier cold starts; inconclusive automated checks require manual browser verification and documentation.
 
@@ -614,10 +558,10 @@ All client-side state is local to its component—no Redux, Zustand, or React Co
 - **Sitemap & `robots.txt`:** `@astrojs/sitemap@3.7.7` generates `dist/sitemap-index.xml` and `dist/sitemap-0.xml` (covering the 11 indexable HTML routes and excluding `/404`) only when `PORTFOLIO_BUILD_MODE=production` with a valid `https:` `PUBLIC_SITE_URL`. `src/lib/seo/config.ts` generates `dist/robots.txt` via `astro:build:done` (referencing `Sitemap:` only in production mode).
 - **Indexing Controls:**
   - **Default / Preview Builds (`PORTFOLIO_BUILD_MODE` unset or `'preview'`):** Fail-safe non-indexable; emits `<meta name="robots" content="noindex, nofollow">` on all 12 HTML pages, `X-Robots-Tag: noindex, nofollow` in `dist/_headers`, omits canonical URLs and sitemap, and uses `User-agent: * / Allow: /` in `dist/robots.txt` so crawlers can observe the explicit `noindex` directives. (`noindex` is a search-engine directive, not an access control.)
-  - **Production-Mode Builds (`PORTFOLIO_BUILD_MODE=production`):** Requires a valid bare `https:` origin in `PUBLIC_SITE_URL` (no credentials, path, query, or fragment) and rejects non-`main` `CF_PAGES_BRANCH`; enables indexing for the 11 regular HTML routes while keeping `404.astro` `noindex, nofollow`. Local production-mode verification used a reserved `https://portfolio.example` test origin; the final production hostname remains pending `P9-T03`.
+  - **Production-Mode Builds (`PORTFOLIO_BUILD_MODE=production`):** Requires a valid bare `https:` origin in `PUBLIC_SITE_URL` (no credentials, path, query, or fragment) and rejects non-`main` `CF_PAGES_BRANCH`; enables indexing for the 11 regular HTML routes while keeping `404.astro` `noindex, nofollow`. Local production-mode verification used a reserved `https://portfolio.example` test origin; production uses https://tanmaybhatnagar.pages.dev.
 - **Structured Data (`Person` JSON-LD):** Deferred from `v1.0.0` (do not introduce a structured-data dependency for initial release).
 - **Open Graph Image:** Optional `1200 × 630px` preview image remains a non-blocking enhancement (not created or required for `v1.0.0` launch).
-- **Public Domain Configuration:** Keep the final Cloudflare Pages hostname (`<project>.pages.dev`) or custom domain pending deployment configuration—do not invent or hardcode an unverified hostname. Production canonical URLs and sitemap generation must be configured with the verified domain before launch.
+- **Production origin** — CI supplies the verified public origin for canonical URLs and sitemap generation.
 
 ---
 
@@ -637,7 +581,7 @@ All client-side state is local to its component—no Redux, Zustand, or React Co
 
 ## 20. Testing Architecture
 
-All testing tools are proposed for the implementation phase; **no tools are installed and no tests have been executed**.
+The released revision used Vitest and Playwright. See [README.md](README.md) for executed and skipped counts.
 
 | Layer | Recommended Tooling | Verification Scope |
 |---|---|---|
@@ -650,7 +594,7 @@ All testing tools are proposed for the implementation phase; **no tools are inst
 
 ## 21. Build and Environment Architecture
 
-### 21.1 Proposed `package.json` Scripts (Recommended Implementation Default)
+### 21.1 Implemented `package.json` scripts
 
 ```json
 {
@@ -675,6 +619,10 @@ All testing tools are proposed for the implementation phase; **no tools are inst
 ---
 
 ## 22. CI/CD Architecture
+
+The implemented `ci.yml` isolates pull requests in preview mode. Only trusted main builds publish deployment artifacts. `scripts/verify-dist.mjs` checks privacy and generates verification metadata separately from the site. Owner-confirmed `workflow_dispatch` starts `deploy.yml`. The deployment verifier checks the repository, workflow, run attempt, SHA and artifact identities against GitHub, validates raw ZIP digests before extraction, then checks the manifest and bundle contents.
+
+The deployment job installs and audits locked tooling separately, rechecks bundle integrity, validates the Cloudflare project and checks current main HEAD before Wrangler Direct Upload. Only the relevant production steps receive credentials. No application rebuild occurs. These checks depend on trusted maintainers, runners and build inputs.
 
 ### 22.1 Primary Deployment Strategy: GitHub Actions + Cloudflare Pages Direct Upload (Wrangler)
 
@@ -715,7 +663,7 @@ Triggered on relevant `pull_request` events and `push` to `main`, following a st
 - **Deployment Mechanism:** Direct Upload of the CI-verified `dist/` artifact via Wrangler from `.github/workflows/deploy.yml` (Cloudflare Git auto-build disabled to avoid duplicate deployments).
 - **Build Command (CI):** `npm run build` | **Output Directory:** `dist`
 - **No Serverless Runtime:** Zero Cloudflare Workers or Pages Functions in `v1.0.0`.
-- **HTTPS & Headers:** Automatic Cloudflare HTTPS; build-generated `dist/_headers` (`src/lib/security/headers.ts`) configures `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`, `X-Frame-Options: DENY`, mode-dependent `X-Robots-Tag: noindex, nofollow`, and cache policies (`/_astro/*` and `/fonts/*` long-lived immutable, `/Tanmay_Bhatnagar_Resume.pdf` `max-age=3600, must-revalidate`, HTML not marked `immutable`). Live Cloudflare edge header behavior remains pending `P10-T01`.
+- **HTTPS & Headers:** Automatic Cloudflare HTTPS; build-generated `dist/_headers` (`src/lib/security/headers.ts`) configures `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`, `X-Frame-Options: DENY`, mode-dependent `X-Robots-Tag: noindex, nofollow`, and cache policies (`/_astro/*` and `/fonts/*` long-lived immutable, `/Tanmay_Bhatnagar_Resume.pdf` `max-age=3600, must-revalidate`, HTML not marked `immutable`). Live Cloudflare edge header headers were observed on production HTTPS responses.
 - **Preview vs. Production:** Preview deployments emit `X-Robots-Tag: noindex, nofollow` (or HTML `noindex`). Preview URLs are **not** confidential access controls.
 - **Custom 404 & Rollback:** `dist/404.html` handles unknown routes; Cloudflare Pages deployment history provides instant one-click rollback to any previous verified build.
 
@@ -780,9 +728,12 @@ Detailed threat modeling and verification checklists are reserved for `SECURITY.
 - [x] Selected screenshots sanitized in `src/assets/` (`26` PNGs), `WOFF2` fonts + `OFL.txt` verified, and `dist/_headers` / CSP validated against built `dist/` (`tests/e2e/csp-enforcement.spec.ts`).
 - [x] `SECURITY.md` threat model, `links.ts` hardening (`SEC-7.2-01`), and CSP directives completed and verified locally.
 
-### 27.3 Production Release Criteria (Pending Pre-Launch Verification)
-- [ ] Owner-supplied sanitized `Tanmay_Bhatnagar_Resume.pdf` (phone number removed) placed in `public/` and verified.
-- [ ] Full browser workflow verified for `https://explainable-autism-detection.onrender.com` (if linked live).
-- [ ] Final public domain / Cloudflare Pages URL configured for canonical URLs and sitemap.
-- [ ] GitHub Actions CI passes (`npm ci`, type-check, unit/integration/E2E tests, build, `npm audit`, privacy checks).
-- [ ] Live Cloudflare Pages deployment passes Lighthouse targets (`>= 90` Perf, `>= 95` A11y/BP/SEO, `CLS <= 0.1`), manual WCAG 2.2 AA audit, and HTTP security header verification.
+### 27.3 Production Release Criteria (Release evidence)
+- [x] Owner-supplied sanitized `Tanmay_Bhatnagar_Resume.pdf` (phone number removed) placed in `public/` and verified.
+- [x] Full browser workflow verified for `https://explainable-autism-detection.onrender.com` (if linked live).
+- [x] Final public domain / Cloudflare Pages URL configured for canonical URLs and sitemap.
+- [x] GitHub Actions CI passes (`npm ci`, type-check, unit/integration/E2E tests, build, `npm audit`, privacy checks).
+- [x] Owner accepted production headers, browser checks and Lighthouse results with the exceptions below.
+
+
+SEO scored 92 on both devices (EXC-SEO-001). Production CLS was unmeasured (EXC-CLS-001). The owner accepted direct `/404` behavior and deemed live preview checks inapplicable because no preview was deployed. See [PRD.md](PRD.md) for the four decisions.

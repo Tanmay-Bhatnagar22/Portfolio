@@ -1,16 +1,12 @@
 # Tanmay Bhatnagar — Developer Portfolio
 
-This repository contains the development of a professional developer portfolio for **Tanmay Bhatnagar**, a B.Tech Computer Science and Engineering undergraduate specializing in Cybersecurity and Digital Forensics. The site is designed to present verified engineering projects, technical case studies, skills, experience, education, and credentials.
+[Visit the live portfolio](https://tanmaybhatnagar.pages.dev/)
 
-## Development Status
+Tanmay Bhatnagar’s portfolio presents four engineering case studies through conventional navigation and an optional simulated terminal. Both interfaces draw from the same typed content. The **Midnight Terminal** visual system pairs a Technical Editorial layout with Geist Sans and IBM Plex Mono.
 
-- **Current Stage:** Phases 1–8 completed locally (`52/60` mandatory tasks, `86.67%`, `8/10` phases complete, `8` remaining; `12` static HTML pages / `129` files / `9,029,225` bytes built in fail-safe preview `noindex` mode; `238` executed automated tests, all passing: `34` unit across `8` files, `9` integration across `3` files, `195` E2E across `10` spec files and `7` Chromium viewport profiles with `106` intentional skips out of `301` discovered, `0` failures; `85` files type-checked with `0` errors; `49/49` owner-confirmed manual accessibility checks; owner-reported corrected-artifact Lighthouse scores `100` A11y / `100` Best Practices / `93–100` Perf / `0` CLS with preview `noindex` SEO; `npm audit --audit-level=high` exited `0` with `0` critical/high and `4` moderate build-time `css-what` entries; EAD live demo workflow verified on Render in `mock` mode after initial cold-start `503`).
-- **Specifications:** Product, content, design, architecture, security, agent operating rules, and roadmap specifications are maintained in the repository.
-- **Implementation:** Static-first Astro site (`/`, `/about`, `/projects`, `/skills`, `/experience`, `/credentials`, `/contact`, `/projects/tracelens`, `/projects/nexis`, `/projects/aesora`, `/projects/explainable-autism-detection`, `/404`) with a completed, frozen macOS-inspired React interactive terminal (`InteractiveTerminal.tsx`, `client:idle`), Midnight Terminal `favicon.ico`, responsive TraceLens logo candidates (`40w/80w`, `48w/96w`), build-generated restrictive CSP/headers (`dist/_headers`), `@astrojs/sitemap@3.7.7`, and environment-aware SEO/preview `noindex` (`src/lib/seo/config.ts`). Phase 9 (CI/CD and Deployment) is next.
-- **Deployment:** Production deployment has not occurred; final production hostname, CI/CD workflows, live Cloudflare edge header checks, and production-mode SEO verification remain pending Phases 9–10 (`P9-T01`–`P10-T04`).
-- **Release Target Context:** December 6, 2026 was the initial historical planning target (`TASKS.md` Section 7); actual release remains gated on Phases 9–10 verification and explicit owner authorization.
+Version 1.0.0 shipped on December 11, 2026 and is in maintenance. On December 12, the owner formally accepted [all 60 mandatory tasks across 10 phases](TASKS.md) (100%) with four documented exceptions.
 
-## Implemented & Planned Features
+## Features
 
 - Responsive static-first homepage and dedicated routes (`/about`, `/projects`, `/skills`, `/experience`, `/credentials`, `/contact`) using the `Midnight Terminal` visual identity and `Technical Editorial` layout.
 - Client-side macOS-inspired interactive terminal (`client:idle`) supporting 19 owner-approved allowlisted commands (15 mandatory capabilities plus `about`, `cd`, `pwd`, `projects`), validated `sessionStorage` history (`50`-command FIFO), `200`-block output cap, dedicated `aria-live` status region, hidden `.terminal-scrollback` scrollbar, and non-trapping keyboard navigation.
@@ -20,7 +16,7 @@ This repository contains the development of a professional developer portfolio f
 - Certifications and credentials (6 retained public entries) with sanitized certificate previews (clickable image & `View Certificate` native `<dialog>`) and public verification links (`Verify`) for 5 issuer-verifiable credentials.
 - Static resume viewing and downloading (`/Tanmay_Bhatnagar_Resume.pdf`).
 - Direct professional contact links (`Get in touch`: email with `Copy Email`, GitHub, and LinkedIn; no contact form).
-- **Security and Privacy Hardening (Phase 7):** Build-generated restrictive CSP (`base-uri 'none'`, `frame-ancestors 'none'`, `connect-src 'none'`, deterministic SHA-256 script/style hashes) and HTTP security headers in `dist/_headers`, hardened URL validation (`src/lib/links.ts`), fail-safe default/preview `noindex, nofollow` (`X-Robots-Tag` and HTML meta), `@astrojs/sitemap@3.7.7` integration, and privacy-verified public assets (`Tanmay_Bhatnagar_Resume.pdf`, 26 source PNGs, 87 optimized derivatives).
+
 
 ## Selected Projects
 
@@ -33,7 +29,7 @@ The initial release features four approved projects:
 
 ## Approved Technology Stack
 
-The table below lists the approved stack installed via `npm` and locked in `package-lock.json`.
+Application and deployment dependencies have separate npm lockfiles.
 
 | Technology | Purpose |
 |---|---|
@@ -69,53 +65,50 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for detailed technical specifications.
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Technical implementation architecture |
 | [SECURITY.md](SECURITY.md) | Security and privacy requirements |
 | [AGENTS.md](AGENTS.md) | Coding-agent operating instructions |
-| [TASKS.md](TASKS.md) | Implementation roadmap and progress |
+| [TASKS.md](TASKS.md) | Release evidence and remaining checks |
 
-## Development Roadmap
+## Security and accessibility
 
-The `v1.0.0` implementation is structured across ten sequential phases:
+The build generates a restrictive Content Security Policy with script and style hashes. The terminal displays plain text, validates stored history and limits navigation to approved destinations. CI checks public output for private records and metadata. Original certificates and source documents stay outside the build.
 
-1. Planning and Documentation
-2. Project Foundation
-3. Content and Asset Preparation
-4. Core Website Implementation
-5. Project Case Studies
-6. Interactive Terminal
-7. Security, Privacy and SEO
-8. Testing and Quality Assurance
-9. CI/CD and Deployment
-10. Production Verification and Closure
+Skip links, visible focus, reduced motion, keyboard completion and live announcements support keyboard and screen-reader use. The owner confirmed 10/10 production accessibility checks, including 200% zoom and reflow at 320px. These checks do not certify full WCAG 2.2 AA conformance.
 
-See [TASKS.md](TASKS.md) for the authoritative task breakdown and progress tracker.
+## Production evidence
 
-## Security and Privacy
+CI run `48831226353` (attempt 1, revision `c2a809f`) passed the build, artifact privacy and provenance checks. Vitest passed 114 unit and 9 integration tests. Playwright passed 195 and skipped 106. In total, 318 passed and none failed. The recorded audit found no high or critical issues. Four accepted moderate findings involve the css-what dependency chain.
 
-The following controls are implemented and locally verified for `v1.0.0` (with CI/CD workflows, production-mode SEO, live Cloudflare edge headers, and post-deployment verification pending Phases 9–10):
+| Lighthouse | Desktop | Mobile |
+|---|---:|---:|
+| Performance | 100 | 99 |
+| Accessibility | 100 | 100 |
+| Best Practices | 100 | 100 |
+| SEO | 92 | 92 |
 
-- Allowlisted client-side terminal functionality with plain-text rendering.
-- Safe content rendering and validated navigation links.
-- Restrictive Content Security Policy (CSP) and HTTP security headers.
-- Dependency lockfile reproducibility and vulnerability auditing.
-- Privacy-reviewed public assets, with original private assets excluded from the repository and public build.
-- Controlled production deployment of CI-verified static artifacts.
+SEO fell below 95. The owner accepted the result under EXC-SEO-001 after manual robots.txt and sitemap checks. The reports used a tracking query. Clean-URL results and individual metrics including production CLS are unavailable. The owner accepted the missing CLS evidence under EXC-CLS-001. CLS ≤ 0.1 was never verified on production.
 
-See [SECURITY.md](SECURITY.md) for the threat model, trust boundaries, and verification requirements.
+Missing URLs returned the custom HTTP 404 page. The owner accepted HTTP 200 on direct `/404` with `noindex, nofollow` (EXC-404-001). No preview was deployed, so live preview checks were inapplicable (EXC-PREVIEW-001). Build safeguards remain active. Browser and mobile-data checks succeeded despite intermittent Windows curl TLS resets of unknown cause. See [production acceptance](PRD.md) for limits.
 
-## Development Setup
+## Local development
 
-```powershell
-npm ci
+Use Node.js 24.22.3 and npm 11.19.1. From the repository root run `npm ci`, then `npm run dev`. For local verification, stop the development server and run the following commands.
+
+```sh
 npm run check
 npm run test:unit
 npm run build
 npm run test:integration
+npx playwright install chromium
 npm run test:e2e
 ```
 
-## Deployment
+Use `npm run preview` to inspect the build. Local builds default to preview mode with indexing disabled.
 
-Cloudflare Pages is the approved static hosting platform, with GitHub Actions and Wrangler Direct Upload planned for controlled production deployment of verified artifacts.
+## Production and rollback
+
+GitHub Actions verifies the trusted main revision and stores the static build separately from verification metadata. The owner dispatches deployment manually. After checking provenance, SHA-256 digests and current main HEAD, isolated Wrangler tooling uploads the same files to Cloudflare Pages without rebuilding.
+
+For an owner-authorized rollback, select a known-good production deployment in Cloudflare Pages, verify its identity against the release record and roll back to it. Recheck HTTPS, routes, headers, indexing directives and asset privacy. Record the restored deployment and reason.
 
 ## License
 
-Repository licensing for this portfolio has not yet been finalized.
+The [MIT License](LICENSE) covers original code and technical documentation. Personal content, resumes, credentials, screenshots, branding and third-party material are excluded, including when embedded in code. Read [NOTICE.md](NOTICE.md) before reuse.

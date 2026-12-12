@@ -7,9 +7,9 @@
 | Project Name | Portfolio |
 | Document Type | Product Requirements Document (PRD) |
 | Release Version | 1.0.0 |
-| Status | Approved — Ready for Implementation; Production Release Checks Pending |
+| Status | Deployed December 11, 2026 · Maintenance · Accepted with exceptions · See [TASKS.md](TASKS.md) |
 | Portfolio Owner | Tanmay Bhatnagar |
-| Target Launch Date | December 6, 2026 |
+| Original launch target | December 6, 2026 |
 | Hosting Budget | Zero ($0 / Free Tier) |
 | Related Documents | `ARCHITECTURE.md`, `DESIGN.md`, `CONTENT.md`, `SECURITY.md`, `TASKS.md` |
 
@@ -371,7 +371,7 @@ Detailed security controls will be maintained in `SECURITY.md`. Baseline require
 
 ## 15. Release Milestones
 
-The following dates are target milestones rather than fixed guarantees:
+The original planning milestones are retained for context. Production shipped December 11, 2026.
 
 | Target Date | Milestone | Primary Deliverables |
 |---|---|---|
@@ -385,7 +385,7 @@ The following dates are target milestones rather than fixed guarantees:
 
 Passing automated Lighthouse scores alone must not be treated as proof of accessibility or security compliance. Release `1.0.0` requires all of the following target checks to pass:
 
-- **AC-001 (Lighthouse Targets):** Production build achieves target Lighthouse scores of Performance >= 90, Accessibility >= 95, Best Practices >= 95, and SEO >= 95 across representative desktop and mobile runs (target benchmarks, not existing measurements).
+- **AC-001 (Lighthouse Targets):** Production build achieves target Lighthouse scores of Performance >= 90, Accessibility >= 95, Best Practices >= 95, and SEO >= 95 across representative desktop and mobile runs.
 - **AC-002 (Conventional Navigation):** Every navigation link, section anchor, project card, and custom 404 recovery link resolves cleanly with zero console errors, including when terminal JavaScript is disabled.
 - **AC-003 (Terminal Command Execution and Keyboard Accessibility):** All 19 allowlisted commands (the 15 original mandatory capabilities and 4 approved extensions) execute accurately against shared content sources, with working Up/Down history, Tab autocompletion, `open <project>` routing, and accessible completion instructions/alternatives. Manual keyboard testing must verify that `Escape` dismisses any active completion state, `Shift+Tab` moves focus backward cleanly, `Tab` retains normal focus navigation when completion is not applicable, and no keyboard trap occurs.
 - **AC-004 (Invalid Command Handling):** Unknown commands, empty inputs, and malformed arguments return safe, non-executing text responses without crashes or HTML injection.
@@ -411,22 +411,33 @@ Passing automated Lighthouse scores alone must not be treated as proof of access
 
 ---
 
-## 18. Assumptions and Unresolved Decisions
+## 18. Production acceptance record
 
-The following items are documented explicitly and must be resolved in subsequent documentation (`CONTENT.md`, `DESIGN.md`, `ARCHITECTURE.md`, `SECURITY.md`) without silent assumptions:
+The approved revisions retain four case studies, six public credentials after removing three NPTEL entries, 19 terminal commands, dedicated section routes and the TraceLens-only synthetic lab. The site uses a sanitized PDF, direct contact links, self-hosted OFL fonts and build-generated CSP hashes. Historical milestones yield to these decisions.
 
-1. **Resume Delivery Format:** Whether the resume will be hosted as a static PDF asset in the repository, an HTML/print view, or an external verified link is pending confirmation in `CONTENT.md` / `ARCHITECTURE.md`.
-2. **Contact Channel Mechanism:** With zero backend budget and no form-handling server, whether contact will use a `mailto:` link, a static-compatible form endpoint, or social links only is pending confirmation.
-3. **Verified Project Content and Screenshots:** Exact repository URLs, live demo/download availability, actual application screenshots, testing evidence, and project descriptions for TraceLens, Nexis, Aesora, and Explainable Autism Detection are pending verification in `CONTENT.md`.
-4. **Experience, Education, and Certifications Inventory:** Exact dates, titles, institutions, and verified certification names (excluding Vityarthi and MATLAB) are pending population and verification in `CONTENT.md`.
-5. **Font Licensing Verification:** Confirming exact distribution licenses for self-hosted Geist Sans and IBM Plex Mono `WOFF2` files is pending in `DESIGN.md` / `ARCHITECTURE.md`.
-6. **CSP Policy Details:** Exact Content Security Policy directives compatible with Astro's hydration/inline script behavior and Cloudflare Pages headers will be finalized in `SECURITY.md` and `ARCHITECTURE.md`.
+| Requirements | Evidence and limits at the deployed revision |
+|---|---|
+| FR, TERM, DES, CONT · AC-002–007, AC-011 | Static pages, shared content, bounded terminal, responsive layouts, resume and case studies implemented. Phase 8 browser tests cover invalid input, navigation, keyboard behavior and viewport checks. Owner confirmed the main live flows. Full production command-by-command and console results were not supplied. |
+| NFR-001–005, A11Y · AC-001 | Static generation, optimized local assets, no tracking and JS-independent navigation implemented. Owner confirmed 10/10 accessibility checks. Performance, accessibility and best practices met targets on both devices. Production CLS ≤ 0.1 remains unverified. |
+| AC-008 | Owner found no broken links. The walkthrough does not establish exhaustive external availability. |
+| SEC · AC-009 | Recorded audit and privacy gates passed. HTTPS and enforcing headers observed. Windows curl intermittently reset TLS connections for unknown reasons despite successful browser and mobile-data verification. |
+| NFR-006–008 · AC-010 | Production deployed with canonical metadata. Owner verified robots.txt and 11 sitemap URLs. Preview noindex tested locally. No preview deployment existed (EXC-PREVIEW-001). Actual search indexing is unknown. |
 
----
+### Owner decisions of December 12, 2026
+
+The owner formally accepted the production browser verification and the following four exceptions for v1.0.0.
+
+**EXC-SEO-001** — On December 12, 2026 the owner accepted 92 desktop and 92 mobile against the unmet SEO target of 95. Lighthouse reported a CSP violation retrieving robots.txt. Manual robots.txt and sitemap checks passed. Preserve CSP. The audit used a tracking query parameter. No clean canonical audit or individual FCP, LCP, TBT, CLS or Speed Index measurements were supplied.
+
+**EXC-404-001** — Direct `/404` returns HTTP 200 with `noindex, nofollow`. The owner accepted this because nonexistent URLs return HTTP 404 with the custom recovery page.
+
+**EXC-PREVIEW-001** — Live preview verification was inapplicable because no preview deployment was created. Preserve build-level preview indexing safeguards and check any future deployed preview.
+
+**EXC-CLS-001** — The owner accepted the absence of production CLS measurements. The target of CLS ≤ 0.1 remains unverified.
 
 ## 19. Definition of Done (`v1.0.0`)
 
-Portfolio `v1.0.0` is considered complete only when all of the following conditions are met:
+The owner accepted all 60 mandatory tasks across 10 phases (100%). Implementation and production deployment are complete. The original criteria below apply subject to Section 18. See [TASKS.md](TASKS.md) for the distinction between measured results and acceptance by exception.
 
 1. `PRD.md`, `ARCHITECTURE.md`, `DESIGN.md`, `CONTENT.md`, `SECURITY.md`, and `TASKS.md` are completed and aligned.
 2. All mandatory functional (`FR-*`), terminal (`TERM-*`), design (`DES-*`), content (`CONT-*`), non-functional (`NFR-*`), security (`SEC-*`), and accessibility (`A11Y-*`) requirements are implemented and verified.

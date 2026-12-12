@@ -9,9 +9,9 @@
 | Design System Name | Midnight Terminal |
 | Design Direction | Technical Editorial |
 | Release Version | 1.0.0 |
-| Status | Approved — Ready for Implementation; Production Release Checks Pending |
+| Status | Deployed December 11, 2026 · Maintenance · Accepted with exceptions · See [TASKS.md](TASKS.md) |
 | Portfolio Owner | Tanmay Bhatnagar |
-| Target Launch Date | December 6, 2026 |
+| Original launch target | December 6, 2026 |
 | Related Documents | `PRD.md`, `CONTENT.md`, `ARCHITECTURE.md`, `SECURITY.md`, `TASKS.md` |
 
 ---
@@ -137,7 +137,7 @@ No additional colors are required; all WCAG 2.2 AA text, boundary, and focus req
 
 ### 4.3 Responsive Type Scale and Hierarchy
 
-Values below are **implementation defaults** (pending owner review) designed for editorial clarity, comfortable reading density, and WCAG 2.2 text-resize compliance (up to 200% zoom).
+Values below are **implementation defaults** designed for editorial clarity, comfortable reading density, and WCAG 2.2 text-resize compliance (up to 200% zoom).
 
 | Role | Element / Token | Mobile (`< 768px`) | Desktop (`>= 1024px`) | Line Height | Weight | Tracking | Font Family |
 |---|---|---|---|---|---|---|---|
@@ -172,7 +172,7 @@ Values below are **implementation defaults** (pending owner review) designed for
 
 ## 5. Layout Foundation
 
-All numerical spacing and breakpoint values below are **implementation defaults** (pending owner review) chosen to maintain an editorial rhythm without excessive card boxing.
+All numerical spacing and breakpoint values below are **implementation defaults** chosen to maintain an editorial rhythm without excessive card boxing.
 
 | Property | Implementation Default | Justification |
 |---|---|---|
@@ -285,15 +285,15 @@ Individual Project Case Studies (`/projects/<slug>`) and the Custom 404 Page (`/
 - **Accessibility:** Clear semantic structure; no unverified GPA/coursework invented.
 
 #### 8. Certifications & Credentials
-- **Purpose:** Display all 9 approved credential entries supported by inspected source documents, with supplied public verification links where available, while excluding raw IDs, roll numbers, and PDFs.
-- **Content Hierarchy:** Section `h2` (`Certifications & Credentials`) -> Ordered list/table of 9 approved entries showing: Official Title, Issuing Organization, Credential Type (`Professional Certification`, `Professional Certificate`, `Course Completion Certificate`, `Digital Badge`, `Academic Course Certificate`, `Virtual Internship Certificate`), Issue Date / Session, and `Verify` external link (for the 5 entries with supplied verification URLs previously checked for HTTP reachability).
-- **Desktop Layout:** Clean 2-column grid or structured hairline-divided editorial list (`Title + Issuer` left, `Type + Date + Verify link` right).
-- **Tablet Layout:** Hairline-divided rows or 2-column grid.
+- **Purpose:** Display all 6 approved credential entries supported by inspected source documents, with supplied public verification links where available, while excluding raw IDs, roll numbers, and PDFs.
+- **Content Hierarchy:** Section `h2` (`Certifications & Credentials`) -> Responsive grid of 6 approved entries showing: Official Title, Issuing Organization, Credential Type (`Professional Certification`, `Professional Certificate`, `Course Completion Certificate`, `Digital Badge`, `Academic Course Certificate`, `Virtual Internship Certificate`), Issue Date / Session, and `Verify` external link (for the 5 entries with supplied verification URLs previously checked for HTTP reachability).
+- **Desktop Layout:** Three columns of sanitized preview cards.
+- **Tablet Layout:** Two columns of cards.
 - **Mobile Layout:** Single-column stacked entries with `1px solid #1F2A37` separators.
 - **Typography:** Title `16px` (`500`); issuer & type `14px` (`#8B98A9`); date `IBM Plex Mono` `13px`.
 - **Spacing:** `16px` vertical padding per row.
 - **Interactive Elements:** `Verify` external links (`target="_blank" rel="noopener noreferrer"`) with external-link icon and accessible context (e.g., `Verify Google Cybersecurity credential (opens in new tab)`).
-- **Accessibility:** No raw credential IDs, no NPTEL roll numbers, no certificate PDFs or image previews; concise ServiceNow entry without duplicating full Experience bullets; avoid implying independent credential authentication beyond document inspection and HTTP reachability.
+- **Accessibility:** No raw credential IDs, no NPTEL roll numbers, only sanitized image previews, no certificate PDFs; concise ServiceNow entry without duplicating full Experience bullets; avoid implying independent credential authentication beyond document inspection and HTTP reachability.
 
 #### 9. Resume
 - **Purpose:** Provide frictionless, accessible in-browser viewing and downloading of the approved public resume PDF.
@@ -489,9 +489,9 @@ Every case study route renders the following structured sections (allowing Trace
 
 ### 12.3 Certifications & Credentials (`CONTENT.md` `Section 11`)
 
-- Display all **9 approved credential entries** supported by inspected source documents (`CONTENT.md` `Section 11`), showing: Official Title, Issuer, Issue Date / Session, Credential Type badge, and `Verify` link for the **5 supplied verification URLs** previously checked for HTTP `200` reachability.
+- Display all **6 approved credential entries** supported by inspected source documents (`CONTENT.md` `Section 11`), showing: Official Title, Issuer, Issue Date / Session, Credential Type badge, and `Verify` link for the **5 supplied verification URLs** previously checked for HTTP `200` reachability.
 - **Verification Scope Distinction:** Document inspection and HTTP `200` reachability checks do **not** constitute independent credential authentication; do not describe links or entries as independently authenticated by third-party issuers.
-- **Strict Exclusions:** No raw credential IDs, no NPTEL roll numbers, no certificate PDFs, no certificate image previews, and no Vityarthi or MATLAB credentials.
+- **Strict Exclusions:** No raw credential IDs, no NPTEL roll numbers, no certificate PDFs, no unapproved previews, and no Vityarthi or MATLAB credentials.
 - ServiceNow appears concisely under Credentials (`Virtual Internship Program`, `ServiceNow University (with AICTE & SmartBridge)`, `May 25, 2026`) without repeating the full Experience responsibilities block.
 
 ---
@@ -597,7 +597,7 @@ Every case study route renders the following structured sections (allowing Trace
 | Technical Skills (Categorized 3-Col Grid)                                |
 | Experience (4:8 Row — ServiceNow Virtual Intern, non-employment)         |
 | Education (4:8 Row — VIT Bhopal, B.Tech CSE Cybersecurity & Forensics)   |
-| Certifications & Credentials (9 Approved Entries + 5 Supplied URLs)      |
+| Certifications & Credentials (6 Approved Entries + 5 Supplied URLs)      |
 | +----------------------------------+ +---------------------------------+ |
 | | Resume (<section id="resume">)   | | Contact (<section id="contact">)| |
 | | [View Resume] [Download PDF]     | | Email · GitHub · LinkedIn       | |
@@ -731,15 +731,19 @@ MOBILE COLLAPSED (Default)                 EXPANDED / DESKTOP ACTIVE
 
 ## 19. Design Acceptance Checklist
 
+The shipped Midnight Terminal layout uses Technical Editorial typography, an asymmetric desktop hero, stacked narrow layouts and a shared resume/contact row on large screens. The terminal begins with `whoami` and `ls projects/`. Expand and Compact change mobile height without requesting keyboard focus. Tab or Right Arrow completes suggestions, Escape dismisses them and Up/Down recalls commands. Normal Tab and Shift+Tab navigation remain available.
+
+Phase 8 exercised seven Chromium viewport profiles. The owner confirmed 10/10 live checks covering keyboard navigation, focus visibility, skip links, reverse tabbing, 200% zoom, 320px reflow, reduced motion, mobile navigation, screen-reader use and terminal announcements. These samples do not certify WCAG 2.2 AA. See [production evidence](README.md) for the scores and limitations.
+
 | ID | Criterion | Verification Method | PRD Mapping | Status |
 |---|---|---|---|---|
-| `DAC-01` | Only the 8 approved `Midnight Terminal` hex tokens are used; `#1F2A37` is never used as sole interactive border; solid `#7AA2F7` buttons use `#0B0F14` text | Specification contrast audit & CSS token check | `DES-001`, `A11Y-005` | Specification Verified; Implementation Pending |
-| `DAC-02` | `Geist Sans` and `IBM Plex Mono` are self-hosted in `WOFF2` with verified OFL-1.1 licenses and `font-display: swap` | Build output & license check | `DES-002`, `DES-003`, `NFR-002` | Pending Implementation Verification |
-| `DAC-03` | All 13 IA items follow the authoritative `PRD.md` Section 8.1 sequence (including `About` before `Selected Projects` and distinct `Resume` / `Contact` sections); TraceLens has primary visual prominence without repeated "flagship" labels | Specification & DOM/visual audit | `FR-001`, `FR-002`, `FR-003` | Specification Verified; Implementation Pending |
-| `DAC-04` | Explainable Autism Detection is framed as a mock-inference research prototype; Aesora claims no independent audit; Credentials distinguish 9 approved entries, 5 supplied HTTP-reachable URLs, and lack of independent authentication | Copy & badge audit | `FR-006`, `CONT-001`, `CONT-005` | Specification Verified; Implementation Pending |
-| `DAC-05` | No emojis, gradients, neon glows, particles, bento grids, skill percentages, raw credential IDs, or Vityarthi/MATLAB items appear | Automated grep & visual review | `DES-005`, `CONT-004`, `CONT-006` | Pending Implementation Verification |
-| `DAC-06` | Terminal supports all 15 commands, Up/Down history, Tab + alternative completion without repeatedly trapping Tab, `Shift+Tab`/`Escape` exit, no auto-focus, and `prefers-reduced-motion` | Manual keyboard & reduced-motion test | `TERM-001` – `TERM-014`, `AC-003` | Pending Implementation Verification |
-| `DAC-07` | Zero horizontal page overflow (`scrollWidth <= clientWidth`) at `320px`, `360px`, `390px`, `768px`, and `1280px+`; `44 × 44px` touch-target design standard applied; mobile terminal expands/collapses cleanly | Responsive viewport testing | `NFR-005`, `AC-005`, `TERM-009` | Pending Implementation Verification |
-| `DAC-08` | Conventional navigation, resume links, and all static content work with terminal JS disabled | JS-disabled browser check | `NFR-004`, `TERM-007`, `AC-002` | Pending Implementation Verification |
-| `DAC-09` | Selected screenshots are sanitized in implementation copies (no local paths) with crisp terminal text, `width`/`height`, and `alt` text | Asset inspection & DOM audit | `SEC-008`, `A11Y-004`, `AC-009` | Pending Production Verification |
-| `DAC-10` | Target Lighthouse benchmarks (`Performance >= 90`, `Accessibility >= 95`, `Best Practices >= 95`, `SEO >= 95`), `Target CLS <= 0.1`, and manual WCAG 2.2 AA audit pass | Lighthouse + manual keyboard/SR audit | `A11Y-001` – `A11Y-007`, `AC-001` | Pending Production Verification |
+| `DAC-01` | Only the 8 approved `Midnight Terminal` hex tokens are used; `#1F2A37` is never used as sole interactive border; solid `#7AA2F7` buttons use `#0B0F14` text | Specification contrast audit & CSS token check | `DES-001`, `A11Y-005` | Implemented · see evidence above |
+| `DAC-02` | `Geist Sans` and `IBM Plex Mono` are self-hosted in `WOFF2` with verified OFL-1.1 licenses and `font-display: swap` | Build output & license check | `DES-002`, `DES-003`, `NFR-002` | Implemented · see evidence above |
+| `DAC-03` | Implemented navigation and section order follow the authoritative `PRD.md` Section 8.1 sequence (including `About` before `Selected Projects` and distinct `Resume` / `Contact` sections); TraceLens has primary visual prominence without repeated "flagship" labels | Specification & DOM/visual audit | `FR-001`, `FR-002`, `FR-003` | Implemented · see evidence above |
+| `DAC-04` | Explainable Autism Detection is framed as a mock-inference research prototype; Aesora claims no independent audit; Credentials distinguish 6 approved entries, 5 supplied HTTP-reachable URLs, and lack of independent authentication | Copy & badge audit | `FR-006`, `CONT-001`, `CONT-005` | Implemented · see evidence above |
+| `DAC-05` | No emojis, gradients, neon glows, particles, bento grids, skill percentages, raw credential IDs, or Vityarthi/MATLAB items appear | Automated grep & visual review | `DES-005`, `CONT-004`, `CONT-006` | Implemented · see evidence above |
+| `DAC-06` | Terminal supports all 19 commands, Up/Down history, Tab + alternative completion without repeatedly trapping Tab, `Shift+Tab`/`Escape` exit, no auto-focus, and `prefers-reduced-motion` | Manual keyboard & reduced-motion test | `TERM-001` – `TERM-014`, `AC-003` | Implemented · see evidence above |
+| `DAC-07` | Zero horizontal page overflow (`scrollWidth <= clientWidth`) at `320px`, `360px`, `390px`, `768px`, and `1280px+`; `44 × 44px` touch-target design standard applied; mobile terminal expands/collapses cleanly | Responsive viewport testing | `NFR-005`, `AC-005`, `TERM-009` | Implemented · see evidence above |
+| `DAC-08` | Conventional navigation, resume links, and all static content work with terminal JS disabled | JS-disabled browser check | `NFR-004`, `TERM-007`, `AC-002` | Implemented · see evidence above |
+| `DAC-09` | Selected screenshots are sanitized in implementation copies (no local paths) with crisp terminal text, `width`/`height`, and `alt` text | Asset inspection & DOM audit | `SEC-008`, `A11Y-004`, `AC-009` | Implemented · see evidence above |
+| `DAC-10` | Target Lighthouse benchmarks (`Performance >= 90`, `Accessibility >= 95`, `Best Practices >= 95`, `SEO >= 95`), `Target CLS <= 0.1`, and manual WCAG 2.2 AA audit pass | Lighthouse + manual keyboard/SR audit | `A11Y-001` – `A11Y-007`, `AC-001` | Accepted under EXC-SEO-001 and EXC-CLS-001 · SEO 92/92, production CLS unmeasured |

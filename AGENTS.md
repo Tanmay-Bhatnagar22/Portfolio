@@ -1,8 +1,9 @@
 # AGENTS.md — AI Coding Agent Operating Instructions
 
-**Status:** `Approved — Active Agent Instructions`  
+**Status:** `Approved — Maintenance and release instructions`
+
 **Owner:** Tanmay Bhatnagar  
-**Target Launch:** December 6, 2026 (`v1.0.0`)
+**Production launch:** December 11, 2026 (`v1.0.0`)
 
 ---
 
@@ -28,6 +29,8 @@ This file defines the binding operating rules for AI coding agents working in th
 ---
 
 ## 2. Project Context
+
+Implementation and production deployment are complete. The owner accepted v1.0.0 on December 12, 2026 with four exceptions recorded in [PRD.md](PRD.md). Do not extend them to future releases without explicit approval. Preserve the deployed behavior and design. Limit maintenance to assigned fixes, evidence collection and explicitly approved changes. Review [TASKS.md](TASKS.md) before changing acceptance status. Never infer a waiver from deployment. Obtain separate owner authorization for staging, commits, pushes, history changes, repository visibility or settings changes and each deployment. Revalidate public fork permissions, branch protection and workflow compatibility after conversion. Repeat the applicable checks for each revision and preserve artifact provenance.
 
 This repository builds Tanmay Bhatnagar's professional developer portfolio (`v1.0.0`):
 - **Architecture:** Static-first Astro site with selective React islands (`InteractiveTerminal.tsx`), strict TypeScript, and Tailwind CSS (`ARCHITECTURE.md`).
@@ -205,4 +208,4 @@ For documentation-only tasks, omit irrelevant implementation test details and ex
 
 ## 15. Working Style and Escalation
 
-Work one major step at a time along the approved roadmap. Avoid unnecessary changes, explain significant technical recommendations, proceed independently on routine authorized work, escalate material contradictions, ask before irreversible or security-sensitive actions, report blockers honestly, and prioritize correctness over artificial progress. **The December 6, 2026 launch target must never override security, privacy, or release acceptance criteria.**
+Work one major step at a time along the approved roadmap. Avoid unnecessary changes, explain significant technical recommendations, proceed independently on routine authorized work, escalate material contradictions, ask before irreversible or security-sensitive actions, report blockers honestly, and prioritize correctness over artificial progress. **A maintenance or release deadline must never override security, privacy, or release acceptance criteria.**

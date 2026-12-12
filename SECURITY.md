@@ -7,9 +7,9 @@
 | Project Name | Portfolio |
 | Document Type | Security and Privacy Specification (`SECURITY.md`) |
 | Release Version | 1.0.0 |
-| Status | `Approved — Phase 8 Local QA, Security, and Accessibility Verification Complete; Phase 9–10 Checks Pending` |
+| Status | Deployed December 11, 2026 · Maintenance · Accepted with exceptions · See [TASKS.md](TASKS.md) |
 | Portfolio Owner | Tanmay Bhatnagar |
-| Target Launch Date | December 6, 2026 |
+| Original launch target | December 6, 2026 |
 | Related Documents | `PRD.md`, `CONTENT.md`, `DESIGN.md`, `ARCHITECTURE.md`, `TASKS.md` |
 
 ### 1.1 Sources of Truth and Document Boundaries
@@ -133,33 +133,33 @@ Traditional **SQL injection**, **server-side OS command injection**, **server-si
 
 ### 5.2 STRIDE Analysis
 
-All residual risk ratings below represent **target residual risk** expected *if* planned controls are implemented and verified. **Verified residual risk** remains `Pending Verification` until implementation and testing evidence is obtained.
+Residual ratings are estimates. Evidence below covers implemented mitigations within the reviewed scope. Section 27 distinguishes verified checks from configuration still requiring confirmation.
 
-| Category | Threat Scenario | Assets / Boundary | Existing Architectural Boundary | Planned Mitigation & Target Residual Risk |
+| Category | Threat Scenario | Assets / Boundary | Existing Architectural Boundary | Mitigation and target residual risk |
 |---|---|---|---|---|
-| **Spoofing / Tampering** | Attacker embeds the portfolio in a malicious `<iframe>` (clickjacking / UI redressing) or spoofs site origin/links | Visitor browser <-> Cloudflare Pages | Static read-only site limits state-changing actions | Enforce `frame-ancestors 'none'` (CSP) and `X-Frame-Options: DENY`; validate `https:`/`mailto:` schemes. **Target Residual:** Low (external phishing domains remain outside owner control; *Pending Verification*). |
-| **Tampering** | Malicious terminal input or prototype-pollution keys (`__proto__`, `constructor`, `toString`) alter command dispatch; or corrupted `sessionStorage` alters history | Visitor input / `sessionStorage` <-> `InteractiveTerminal.tsx` | Allowlist-only command interpreter design (`ARCHITECTURE.md` Section 11) | Use `Map` or `Object.create(null)` + `Object.hasOwn()`, strict slug allowlist, `try/catch` + schema validation on `sessionStorage`. **Target Residual:** Low (*Pending Verification*). |
-| **Tampering / Elevation of Privilege** | Compromised npm dependency, malicious `postinstall` script, or tampered CI workflow modifies `dist/` or executes an unauthorized deployment | Build/CI environment <-> Production artifact / Cloudflare Pages | Locked `package-lock.json`, `npm ci`, Wrangler Direct Upload design | Pin GitHub Actions by commit SHA, run `npm audit --audit-level=high`, isolate PR CI from deploy secrets, validate repo/workflow/run/SHA/artifact identity, require owner `workflow_dispatch` on `main`. **Target Residual:** Low–Medium (zero-day supply-chain risk cannot be eliminated; *Pending Verification*). |
-| **Repudiation** | Inadequate deployment attribution, missing authorization evidence, or insufficient auditability makes it unclear who authorized a live release or which commit produced it | GitHub Actions <-> Cloudflare Pages | Owner-triggered `workflow_dispatch` on `main` | Restrict `deploy.yml` to `refs/heads/main`, bind artifact selection to exact commit SHA and verified `ci.yml` run ID, retain workflow/Cloudflare audit logs separately from `dist/`. **Target Residual:** Low (*Pending Verification*). |
-| **Information Disclosure** | Accidental publication of unredacted resume (phone number), unsanitized screenshots (`C:\Users\...` paths), certificate PDFs, or raw credential IDs | `../Portfolio-Assets/` <-> Repo / `dist/` | External staging directory outside Git; planned `validate.ts` exclusion guards | Mandatory sanitization on copies only, metadata stripping, manual inspection + automated `dist/` privacy scan before release. **Target Residual:** Low–Medium (depends on disciplined manual review; *Pending Verification*). |
-| **Information Disclosure** | Exposure of Cloudflare API token in repo, logs, or untrusted PR workflow | GitHub Actions Secrets <-> Cloudflare | Zero secrets needed for `astro build`; secrets isolated to `deploy.yml` | Least-privilege scoped token, never expose secrets to `pull_request` triggers, mask secrets, rotate on suspicion. **Target Residual:** Low (*Pending Verification*). |
-| **Information Disclosure** | Search engines index preview deployments or sensitive pre-release branches | Preview URLs <-> Public Internet | Planned preview `X-Robots-Tag: noindex, nofollow` / meta `noindex` | Treat unlisted preview URLs as potentially public; never deploy private/unredacted assets to previews. **Target Residual:** Medium if unauthenticated previews are assumed private (*Pending Verification*). |
-| **Denial of Service** | Oversized terminal input, unbounded output scrollback, or massive history exhausts resources in the visitor's local browser tab | Terminal input <-> React state | Client-side only (no server availability impact) | Enforce `128`-char input cap, `200`-block output FIFO cap, `50`-command history cap, strip control chars. **Target Residual:** Low (local to visitor's own tab; *Pending Verification*). |
-| **Tampering / Information Disclosure / Elevation of Privilege** | DOM-based XSS via terminal echo, route slug, or unsafe URL executes arbitrary JS in visitor's origin (altering DOM, reading `sessionStorage`, or acting within origin) | Terminal / URLs <-> Browser DOM | React text escaping; no `eval()`/`dangerouslySetInnerHTML` | Restrictive CSP (no `unsafe-eval`, avoid `unsafe-inline`), URL scheme validation, hostile-string Playwright tests. **Target Residual:** Low (*Pending Verification*). |
+| **Spoofing / Tampering** | Attacker embeds the portfolio in a malicious `<iframe>` (clickjacking / UI redressing) or spoofs site origin/links | Visitor browser <-> Cloudflare Pages | Static read-only site limits state-changing actions | Enforce `frame-ancestors 'none'` (CSP) and `X-Frame-Options: DENY`; validate `https:`/`mailto:` schemes. **Target Residual:** Low (external phishing domains remain outside owner control; see Sections 26–27). |
+| **Tampering** | Malicious terminal input or prototype-pollution keys (`__proto__`, `constructor`, `toString`) alter command dispatch; or corrupted `sessionStorage` alters history | Visitor input / `sessionStorage` <-> `InteractiveTerminal.tsx` | Allowlist-only command interpreter design (`ARCHITECTURE.md` Section 11) | Use `Map` or `Object.create(null)` + `Object.hasOwn()`, strict slug allowlist, `try/catch` + schema validation on `sessionStorage`. **Target Residual:** Low (see Sections 26–27). |
+| **Tampering / Elevation of Privilege** | Compromised npm dependency, malicious `postinstall` script, or tampered CI workflow modifies `dist/` or executes an unauthorized deployment | Build/CI environment <-> Production artifact / Cloudflare Pages | Locked `package-lock.json`, `npm ci`, Wrangler Direct Upload design | Pin GitHub Actions by commit SHA, run `npm audit --audit-level=high`, isolate PR CI from deploy secrets, validate repo/workflow/run/SHA/artifact identity, require owner `workflow_dispatch` on `main`. **Target Residual:** Low–Medium (zero-day supply-chain risk cannot be eliminated; see Sections 26–27). |
+| **Repudiation** | Inadequate deployment attribution, missing authorization evidence, or insufficient auditability makes it unclear who authorized a live release or which commit produced it | GitHub Actions <-> Cloudflare Pages | Owner-triggered `workflow_dispatch` on `main` | Restrict `deploy.yml` to `refs/heads/main`, bind artifact selection to exact commit SHA and verified `ci.yml` run ID, retain workflow/Cloudflare audit logs separately from `dist/`. **Target Residual:** Low (see Sections 26–27). |
+| **Information Disclosure** | Accidental publication of unredacted resume (phone number), unsanitized screenshots (`C:\Users\...` paths), certificate PDFs, or raw credential IDs | `../Portfolio-Assets/` <-> Repo / `dist/` | External staging directory outside Git; planned `validate.ts` exclusion guards | Mandatory sanitization on copies only, metadata stripping, manual inspection + automated `dist/` privacy scan before release. **Target Residual:** Low–Medium (depends on disciplined manual review; see Sections 26–27). |
+| **Information Disclosure** | Exposure of Cloudflare API token in repo, logs, or untrusted PR workflow | GitHub Actions Secrets <-> Cloudflare | Zero secrets needed for `astro build`; secrets isolated to `deploy.yml` | Least-privilege scoped token, never expose secrets to `pull_request` triggers, mask secrets, rotate on suspicion. **Target Residual:** Low (see Sections 26–27). |
+| **Information Disclosure** | Search engines index preview deployments or sensitive pre-release branches | Preview URLs <-> Public Internet | Planned preview `X-Robots-Tag: noindex, nofollow` / meta `noindex` | Treat unlisted preview URLs as potentially public; never deploy private/unredacted assets to previews. **Target Residual:** Medium if unauthenticated previews are assumed private (see Sections 26–27). |
+| **Denial of Service** | Oversized terminal input, unbounded output scrollback, or massive history exhausts resources in the visitor's local browser tab | Terminal input <-> React state | Client-side only (no server availability impact) | Enforce `128`-char input cap, `200`-block output FIFO cap, `50`-command history cap, strip control chars. **Target Residual:** Low (local to visitor's own tab; see Sections 26–27). |
+| **Tampering / Information Disclosure / Elevation of Privilege** | DOM-based XSS via terminal echo, route slug, or unsafe URL executes arbitrary JS in visitor's origin (altering DOM, reading `sessionStorage`, or acting within origin) | Terminal / URLs <-> Browser DOM | React text escaping; no `eval()`/`dangerouslySetInnerHTML` | Restrictive CSP (no `unsafe-eval`, avoid `unsafe-inline`), URL scheme validation, hostile-string Playwright tests. **Target Residual:** Low (see Sections 26–27). |
 
 ### 5.3 Qualitative Risk Matrix
 
-Risk ratings distinguish **Inherent Risk** (before controls), **Planned Security Mitigations**, **Target Residual Risk** (expected after successful implementation), and **Verified Residual Risk** (confirmed only after implementation and testing evidence).
+Risk ratings distinguish **Inherent Risk** (before controls), **Security mitigations**, **Target Residual Risk** (expected after successful implementation), and **Verified Residual Risk** (confirmed only after implementation and testing evidence).
 
-| Risk Item | Inherent Risk (Likelihood / Impact) | Planned Security Mitigations | Target Residual Risk | Verified Residual Risk |
+| Risk Item | Inherent Risk (Likelihood / Impact) | Security mitigations | Target Residual Risk | Verified Residual Risk |
 |---|---|---|---|---|
-| Accidental publication of unredacted resume or raw screenshot paths | High / High | External `../Portfolio-Assets/` boundary, owner-supplied sanitized PDF gate, `dist/` scan + manual review | Low | Pending Implementation & Release Verification |
-| DOM-based XSS in interactive terminal or URL handling | Medium / High | Plain-text React rendering, `Map`/`Object.hasOwn()`, URL scheme allowlist, restrictive CSP | Low | Pending Implementation & Testing |
-| Compromised npm package, GitHub Action, or unauthorized deployment | Low–Medium / High | `npm ci`, `npm audit --audit-level=high`, minimal dependencies, SHA-pinned Actions, PR/deploy secret isolation, strict artifact provenance | Low–Medium | Pending Implementation & CI Verification |
-| Cloudflare deployment token leak | Low / High | Least-privilege token in GitHub Secrets, `workflow_dispatch` on `main` only, zero secrets in `pull_request` | Low | Pending Implementation & CI Verification |
-| Prototype-property lookup or malformed `sessionStorage` crash | Medium / Low–Medium | `Object.hasOwn()` / `Map` registry, `try/catch` + allowlist validation on storage read | Low | Pending Implementation & Unit Testing |
-| Preview deployment treated as confidential | Medium / Medium | Explicit `noindex` header/meta + policy forbidding private assets in preview builds | Low–Medium | Pending Deployment Verification |
-| Malicious external destination behavior post-click | Low / Medium | Approved destination allowlist, `https:` enforcement, `rel="noopener noreferrer"` | Low (external sites out of control) | Pending Link & Attribute Verification |
+| Accidental publication of unredacted resume or raw screenshot paths | High / High | External `../Portfolio-Assets/` boundary, owner-supplied sanitized PDF gate, `dist/` scan + manual review | Low | Artifact and owner review passed |
+| DOM-based XSS in interactive terminal or URL handling | Medium / High | Plain-text React rendering, `Map`/`Object.hasOwn()`, URL scheme allowlist, restrictive CSP | Low | Local CSP and browser tests passed |
+| Compromised npm package, GitHub Action, or unauthorized deployment | Low–Medium / High | `npm ci`, `npm audit --audit-level=high`, minimal dependencies, SHA-pinned Actions, PR/deploy secret isolation, strict artifact provenance | Low–Medium | CI and audit passed with moderate findings |
+| Cloudflare deployment token leak | Low / High | Least-privilege token in GitHub Secrets, `workflow_dispatch` on `main` only, zero secrets in `pull_request` | Low | Workflow isolation reviewed, provider scope unverified |
+| Prototype-property lookup or malformed `sessionStorage` crash | Medium / Low–Medium | `Object.hasOwn()` / `Map` registry, `try/catch` + allowlist validation on storage read | Low | Unit tests passed |
+| Preview deployment treated as confidential | Medium / Medium | Explicit `noindex` header/meta + policy forbidding private assets in preview builds | Low–Medium | Local preview tested, live check inapplicable |
+| Malicious external destination behavior post-click | Low / Medium | Approved destination allowlist, `https:` enforcement, `rel="noopener noreferrer"` | Low (external sites out of control) | Owner walkthrough, external behavior remains variable |
 
 ---
 
@@ -305,7 +305,7 @@ A static Astro build with a React island (`client:idle`), Tailwind CSS, self-hos
 
 ### 10.2 Initial Reference Candidate Policy (Superseded by Build-Generated Policy in Section 10.3)
 
-> **Status:** `Historical Baseline — Implemented via Deterministic Build Hashing (Section 10.3) and Locally Browser-Verified; Live Cloudflare Edge Enforcement Pending P10-T01`
+> **Status:** `Historical Baseline — Implemented via Deterministic Build Hashing (Section 10.3) and Locally Browser-Verified; Production response checked December 12`
 
 ```http
 Content-Security-Policy:
@@ -336,13 +336,13 @@ The restrictive CSP is generated deterministically at build time by `src/lib/sec
 1. `astro build` emits 12 static HTML pages with zero `style=` attributes and zero inline `on*` event handlers (`8` unique inline `<script>` SHA-256 hashes from component modules and Astro island hydration; `3` unique inline `<style>` SHA-256 hashes from `astro-island` and `<noscript>` fallbacks).
 2. `src/lib/security/headers.ts` computes SHA-256 + Base64 digests (`'sha256-...'`), deduplicates and sorts them deterministically, and emits `dist/_headers` without `'unsafe-inline'`, `'unsafe-eval'`, `'unsafe-hashes'`, `data:`, `blob:`, or `*`.
 3. Local Playwright verification (`tests/e2e/csp-enforcement.spec.ts` via loopback `tests/e2e/helpers/csp-server.ts`) enforced the exact `dist/_headers` policy across all 12 routes, interactive terminal, dialogs/zoom, Architecture Diagram, Metadata Privacy Lab, Copy Email, no-JS fallbacks, reduced-motion, framing protection, and negative controls (`script-src`, `style-src`, `connect-src`) with `0` unexpected CSP violations.
-4. *Trust Boundary Note:* Automatic hashing of `dist/**/*.html` assumes trusted build inputs and does not independently establish script trustworthiness; live Cloudflare Pages edge enforcement remains pending `P10-T01`.
+4. *Trust Boundary Note:* Automatic hashing of `dist/**/*.html` assumes trusted build inputs and does not independently establish script trustworthiness; production returned the enforcing header.
 
 ---
 
 ## 11. HTTP Security Headers Strategy
 
-Final `dist/_headers` syntax and behavior are verified locally via `tests/integration/security-headers.test.ts` and `tests/e2e/csp-enforcement.spec.ts`; live Cloudflare Pages HTTP responses remain pending `P10-T01`. Non-fingerprinted `/fonts/*` assets receive `immutable` caching and require filename versioning or cache purging if replaced.
+Final `dist/_headers` syntax and behavior are verified locally via `tests/integration/security-headers.test.ts` and `tests/e2e/csp-enforcement.spec.ts`; production response evidence appears in Section 27. Non-fingerprinted `/fonts/*` assets receive `immutable` caching and require filename versioning or cache purging if replaced.
 
 | Header | Purpose | Recommended Strategy / Value | Applicability & Compatibility | Verification Method |
 |---|---|---|---|---|
@@ -366,7 +366,7 @@ Final `dist/_headers` syntax and behavior are verified locally via `tests/integr
   - 4 project repositories (`TraceLens`, `Nexis`, `Aesora`, `Explainable-Autism-Detection`)
   - 3 GitHub release tags (`TraceLens` `v2.0.0-cli`, `Nexis` `v1.0.0`, `Aesora` `Aesora-v1-0-0`)
     - *Editorial Correction Resolved (Phase 1, Step 1.9.1):* The previous non-blocking wording discrepancy in `ARCHITECTURE.md` Section 17 (`"2 GitHub releases (TraceLens, Nexis, Aesora—3 releases total)"`) was corrected to `3 GitHub releases (TraceLens, Nexis, and Aesora)` during Step 1.9.1.
-  - EAD live demo (`https://explainable-autism-detection.onrender.com`, pending full browser workflow check)
+  - EAD live demo (`https://explainable-autism-detection.onrender.com`, mock workflow verified in Phase 8)
   - 5 supplied credential verification URLs (Oracle x2, Coursera x2, Credly x1)
   - Professional email (`mailto:tanmaybhatnagar760@gmail.com`)
 - **Protocol & Redirect Controls:** `src/lib/links.ts` and `src/data/validate.ts` allow only `https:` for external websites and `mailto:` for the approved email, rejecting `javascript:`, `data:`, `file:`, `http:`, protocol-relative (`//`), backslash-containing root-relative paths (`/\...`, remediating `SEC-7.2-01`), whitespace, and raw/encoded C0/DEL control characters (`%00`–`%1F`, `%7F`), while validating internal paths against `https://portfolio.invalid`. Zero user-supplied redirect parameters or `open <url>` commands exist.
@@ -520,7 +520,7 @@ Before any production upload, automated CI checks and manual owner inspection mu
 
 ## 22. Security Testing Strategy
 
-All local unit, integration, and browser security tests below are **implemented and verified locally** within the Vitest + Playwright architecture (`ARCHITECTURE.md` Section 20); live hosting checks remain pending Phase 10:
+All local unit, integration, and browser security tests below are **implemented and verified locally** within the Vitest + Playwright architecture (`ARCHITECTURE.md` Section 20); see Section 27 for hosted checks:
 
 | Layer | Test Cases | Expected Outcome |
 |---|---|---|
@@ -576,7 +576,7 @@ All local unit, integration, and browser security tests below are **implemented 
 - [x] `SAC-SPEC-01`: Proportionate STRIDE threat model and qualitative risk matrix defined (`Section 5`).
 - [x] `SAC-SPEC-02`: Trust boundaries and security data-flow diagram documented (`Section 6`).
 - [x] `SAC-SPEC-03`: Asset classification model (`Public`, `Internal`, `Private/Restricted`) established (`Section 4`).
-- [x] `SAC-SPEC-04`: Interactive terminal security controls and 15-command allowlist documented (`Sections 7–8`; expanded to 19 owner-approved commands in Batch 6.2).
+- [x] `SAC-SPEC-04`: Interactive terminal security controls and 19-command allowlist documented (`Sections 7–8`; expanded to 19 owner-approved commands in Batch 6.2).
 - [x] `SAC-SPEC-05`: Privacy requirements for assets, resume, and credentials documented (`Sections 13–15`; 9 original private PDFs, 6 public credentials after Batch 5.2).
 - [x] `SAC-SPEC-06`: Secret management, Git, and Wrangler Direct Upload CI/CD controls documented (`Sections 17–19`).
 - [x] `SAC-SPEC-07`: Security testing strategy (Vitest, Playwright, manual checks) established (`Section 22`).
@@ -592,18 +592,54 @@ All local unit, integration, and browser security tests below are **implemented 
 - [x] `SAC-IMPL-06`: Resume PDF 11-point privacy check evaluated on `Tanmay_Bhatnagar_Resume.pdf` (`7E2A95F6...`; `PyPDF2` structural/text checks newly verified; visual/readability checks rely on `2026-12-05` owner sign-off and unchanged hash).
 - [x] `SAC-IMPL-07`: `26` source PNGs in `src/assets/` and `87` `dist/` image derivatives verified metadata-free (`0` EXIF/XMP/PNG-text chunks), matching `629c6c5` Git blobs and `2026-12-05` owner visual approvals; `../Portfolio-Assets/` untouched.
 - [x] `SAC-IMPL-08`: Safe navigation verified (`https:`/`mailto:` only, `rel="noopener noreferrer"`, zero open redirects; `SEC-7.2-01` backslash/control-char hardening verified in `tests/unit/links.test.ts`).
-- [x] `SAC-IMPL-09`: Restrictive CSP generated deterministically into `dist/_headers` (`8` script hashes, `3` style hashes, `base-uri 'none'`) and verified via loopback HTTP enforcement in `tests/e2e/csp-enforcement.spec.ts` (`12/12` runs, `0` unexpected violations; `net::ERR_ABORTED` filter refinement tracked for Phase 8; live Cloudflare edge pending `P10-T01`).
+- [x] `SAC-IMPL-09`: Restrictive CSP generated deterministically into `dist/_headers` (`8` script hashes, `3` style hashes, `base-uri 'none'`) and verified via loopback HTTP enforcement in `tests/e2e/csp-enforcement.spec.ts` (`12/12` runs, `0` unexpected violations; `net::ERR_ABORTED` filter refinement tracked for Phase 8; production CSP observed).
 - [x] `SAC-IMPL-10`: Zero secrets confirmed in repository working tree, 7-commit text history, bundles, and `dist/`.
 
-### 26.3 Production Release Verification (Pending Pre-Launch Verification)
+### 26.3 Production Release Verification (December 2026 evidence)
 
-- [ ] `SAC-REL-01`: Owner-approved sanitized `Tanmay_Bhatnagar_Resume.pdf` deployed and verified (view & download).
-- [ ] `SAC-REL-02`: All published screenshots and logos approved by owner.
-- [ ] `SAC-REL-03`: Zero unapproved private assets or excluded items (`Vityarthi`, `MATLAB`, `GitHub Resume Automation`) in production `dist/`.
-- [ ] `SAC-REL-04`: CI passes with zero unresolved high/critical dependency vulnerabilities.
-- [ ] `SAC-REL-05`: Live production HTTP security headers (`CSP`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`) verified.
-- [ ] `SAC-REL-06`: Live production HTTPS verified on Cloudflare Pages.
-- [ ] `SAC-REL-07`: Authorized production deployment of the exact CI-verified `dist/` artifact completed via `deploy.yml`.
-- [ ] `SAC-REL-08`: Preview deployments verified to emit `noindex` (`X-Robots-Tag` or HTML meta).
-- [ ] `SAC-REL-09`: Live routes (`/`, 4 `/projects/<slug>`, `/404`), JS-disabled fallback, and terminal functionality verified.
-- [ ] `SAC-REL-10`: Post-deployment privacy spot-check completed against live public URLs.
+- `SAC-REL-01` — Owner accepted the production walkthrough and verified resume download. Inline viewing was not separately documented.
+- [x] `SAC-REL-02`: All published screenshots and logos approved by owner.
+- [x] `SAC-REL-03`: Zero unapproved private assets or excluded items (`Vityarthi`, `MATLAB`, `GitHub Resume Automation`) in production `dist/`.
+- [x] `SAC-REL-04`: CI passes with zero unresolved high/critical dependency vulnerabilities.
+- [x] `SAC-REL-05`: Live production HTTP security headers (`CSP`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`) verified.
+- [x] `SAC-REL-06`: Live production HTTPS verified on Cloudflare Pages.
+- [x] `SAC-REL-07`: Authorized production deployment of the exact CI-verified `dist/` artifact completed via `deploy.yml`.
+- `SAC-REL-08` — Not applicable under EXC-PREVIEW-001. No preview was deployed. Preserve build-level `noindex` safeguards.
+- [x] `SAC-REL-09`: Live routes (`/`, 4 `/projects/<slug>`, `/404`), JS-disabled fallback, and terminal functionality verified.
+- [x] `SAC-REL-10`: Post-deployment privacy spot-check completed against live public URLs.
+
+## 27. Production and repository review
+
+### Production boundaries
+
+The December 11 release passed CI, production artifact privacy and deployment provenance checks. The recorded audit found no high or critical issues. Four accepted moderate findings remain in the css-what chain. Reassess them at maintenance and release checks. The owner confirmed download of the approved resume and public asset privacy. Separate live inline PDF viewing evidence is incomplete.
+
+On December 12, HTTPS responses included enforcing Content-Security-Policy with self-only default, image and font sources, self plus SHA-256 hashes for scripts and styles, and `'none'` for connect-src, object-src, base-uri, frame-ancestors and form-action. X-Content-Type-Options was `nosniff`, X-Frame-Options was `DENY`, Referrer-Policy was `strict-origin-when-cross-origin` and Permissions-Policy disabled camera, microphone and geolocation. Keep all directives intact under EXC-SEO-001.
+
+Browser and mobile-data verification succeeded. Intermittent Windows curl TLS resets have no established cause or confirmed resolution. A missing page returned HTTP 404 while the direct /404 resource returned 200. The owner accepted the direct route with `noindex, nofollow` under EXC-404-001 and formally accepted the browser verification on December 12.
+
+### Historical sanitization baseline
+
+At deployed revision `c2a809f`, main and remote main were synchronized with 13 commits, 153 tracked files and 156 historical paths. The remote review found no other branches or tags. No stashes were present. Author and committer used GitHub noreply addresses. Integrity checks reported no corruption and three dangling local trees requiring no cleanup.
+
+Eight regex categories covered all 13 reachable commits. Manual review of matching lines identified no credentials. Historical Gitleaks v8.30.1 scanned 13 commits, approximately 1.60 MB in 1.19 seconds, with no leaks found and exit 0. Current-source checks at that baseline found zero absolute file links, concrete Windows user paths or Antigravity workspace references. These results apply only to inspected material and patterns. Arbitrary secrets may evade detection.
+
+The owner explicitly accepted the following disclosures if history becomes public.
+
+- SAN-003 retains three historical sanitized NPTEL images, absent from the current tree and site.
+- SAN-009 retains historical absolute documentation paths.
+- SAN-010 retains historical AI workspace paths.
+
+Preserve history. Conversion makes historical objects accessible even when current pages omit them.
+
+### SAN-012 · Closed December 12, 2026 · False positive
+
+Gitleaks v8.30.1 with full redaction returned 13 generic API key findings in an ignored local debug log (directory exit 1). The log is untracked and absent from reachable Git history. The history scan found no leaks in 13 commits (exit 0). The owner identified a repeated animation transition identifier in Chromium Viz diagnostics associated with `SurfaceAnimationManager` in `debug.log`. All 13 findings were false positives. No credential exposure was identified and no rotation is required. The ignored file and scanner rules are unchanged.
+
+### Private repository controls and conversion
+
+The recorded review found zero direct collaborators, webhooks or deploy keys. Actions defaults were read-only, PR creation and approval were disabled, and fork PR workflows were disabled under private settings. GitHub-created actions and full commit SHA enforcement were selected. Confirm persistence and successful workflow execution under those settings. The owner confirmed the Google Cloud Build and Render access review and 6/6 historical Actions log and artifact privacy checks. Final integration scopes were not independently verified.
+
+Workflow review found least-privilege permissions, full SHA pins, checkout without persistent credentials, isolated PR previews and trusted main publication. Manual owner authorization and explicit confirmation precede CI provenance, raw ZIP digest, bundle integrity and artifact privacy checks. Locked deployment tooling, production credential isolation, main HEAD revalidation and Cloudflare deployment evidence are documented in [ARCHITECTURE.md](ARCHITECTURE.md). This review did not include independent penetration testing.
+
+The repository remains private. Public conversion requires a final commit and push, passing CI, a fresh scan of committed history and explicit owner authorization. After conversion, enable and verify branch protection, check public fork workflow settings and token permissions, and reassess public logs, artifacts and integrations.

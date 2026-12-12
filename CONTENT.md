@@ -7,9 +7,9 @@
 | Project Name | Portfolio |
 | Document Type | Content Inventory and Verification Record |
 | Release Version | 1.0.0 |
-| Status | Approved — Ready for Implementation; Production Release Checks Pending |
+| Status | Deployed December 11, 2026 · Maintenance · Accepted with exceptions · See [TASKS.md](TASKS.md) |
 | Portfolio Owner | Tanmay Bhatnagar |
-| Target Launch Date | December 6, 2026 |
+| Original launch target | December 6, 2026 |
 | Related Documents | `PRD.md`, `ARCHITECTURE.md`, `DESIGN.md`, `SECURITY.md`, `TASKS.md` |
 
 ---
@@ -82,7 +82,7 @@ Rules:
 
 ---
 
-## 6. Professional Identity and Proposed Website Copy
+## 6. Professional Identity and Approved Website Copy
 
 ### 6.1 Structured Identity Inventory
 
@@ -140,7 +140,7 @@ TraceLens is the primary project showcase and must receive greater visual promin
 | 17. Live demonstration URL | Not applicable (local desktop GUI and CLI toolkit). | SOURCE-VERIFIED (`README.md`) |
 | 18. Download or release URL | `https://github.com/Tanmay-Bhatnagar22/TraceLens/releases` (all-releases destination per Batch 5.3; historical `v2.0.0-cli` tag verified via `/releases/latest`) | SOURCE-VERIFIED (`/releases/latest` redirect; Batch 5.3) |
 | 19. License information | MIT License (`Copyright (c) 2026 Tanmay Bhatnagar`). | SOURCE-VERIFIED (`LICENSE`) |
-| 20. Source references and verification status | `README.md`, `pyproject.toml`, `LICENSE` on `main` (`48cf9141746e0c10aa7fa862c229eddca43b3069`); `version-2` branch (`6d1deb73c273e5aa616b2e50db3a205417d8c07e`) also present. | SOURCE-VERIFIED (committed `main`); asset privacy review PENDING |
+| 20. Source references and verification status | `README.md`, `pyproject.toml`, `LICENSE` on `main` (`48cf9141746e0c10aa7fa862c229eddca43b3069`); `version-2` branch (`6d1deb73c273e5aa616b2e50db3a205417d8c07e`) also present. | SOURCE-VERIFIED (committed `main`); approved implementation copies privacy-reviewed |
 
 ---
 
@@ -167,7 +167,7 @@ TraceLens is the primary project showcase and must receive greater visual promin
 | 17. Live demonstration URL | Not applicable (local host-level Java CLI utility). | SOURCE-VERIFIED (`README.md`) |
 | 18. Download or release URL | `https://github.com/Tanmay-Bhatnagar22/Nexis/releases/tag/v1.0.0` | SOURCE-VERIFIED (`/releases/latest` redirect) |
 | 19. License information | MIT License (`LICENSE`). | SOURCE-VERIFIED (`LICENSE`, `README.md`) |
-| 20. Source references and verification status | `README.md`, `pom.xml`, `LICENSE` on `main` (`eb465fbca87eed44dd1f383e836fe54f684e0588`). | SOURCE-VERIFIED (committed `main`); asset privacy review PENDING |
+| 20. Source references and verification status | `README.md`, `pom.xml`, `LICENSE` on `main` (`eb465fbca87eed44dd1f383e836fe54f684e0588`). | SOURCE-VERIFIED (committed `main`); approved implementation copies privacy-reviewed |
 
 ---
 
@@ -228,7 +228,7 @@ Editorial and accuracy constraints (`PRD.md` `FR-006`):
 | 14. Original logo availability | No project logo exists (not required); `frontend/src/assets/synthetic-facial-sample.svg` is a synthetic demo asset. | SOURCE-VERIFIED (`README.md`) |
 | 15. Actual application screenshot inventory | **5 staged web UI screenshots** in `projects/Explainable-Autism-Detection/` (`homepage.png`, `facial analysis.png`, `behaviourial analysis.png`, `research.png`, `about.png`). All 5 are clean, high-resolution (`3840px` wide) captures displaying explicit Demo Mode and non-clinical disclaimers. | SOURCE-VERIFIED (staged image inspection) |
 | 16. Repository URL | `https://github.com/Tanmay-Bhatnagar22/Explainable-Autism-Detection` | OWNER-CONFIRMED / SOURCE-VERIFIED |
-| 17. Live demonstration URL | `https://explainable-autism-detection.onrender.com` — `GET /api/models/status` returned HTTP `200` (`mode: "mock"`, `uploads_allowed: false`); verifies endpoint availability and mock-mode configuration only, pending full browser workflow check. | SOURCE-VERIFIED (endpoint HTTP `200`; full browser workflow PENDING) |
+| 17. Live demonstration URL | `https://explainable-autism-detection.onrender.com` — `GET /api/models/status` returned HTTP `200` (`mode: "mock"`, `uploads_allowed: false`); verifies endpoint availability and mock-mode configuration only, mock workflow verified in Phase 8. | SOURCE-VERIFIED (endpoint HTTP `200`; Phase 8 mock workflow verified) |
 | 18. Download or release URL | No GitHub Release tags (`/releases` has no tagged releases). | SOURCE-VERIFIED (`/releases/latest` redirect) |
 | 19. License information | Apache License 2.0 (`SPDX-License-Identifier: Apache-2.0`, `Copyright 2026 Explainable-Autism-Detection Contributors`), with explicit non-clinical disclaimer. | SOURCE-VERIFIED (`LICENSE`, `README.md`) |
 | 20. Source references and verification status | `README.md` (`main` SHA `48fc5d8f370b4b56016911645ecc84277d876b2e`), `render.yaml`, `LICENSE`, `backend/requirements.txt`, `frontend/package.json` (`deployment/render` SHA `7c83f314bfaebf810a65aac0022ca7a74a411590`), and live `/api/models/status`. | SOURCE-VERIFIED (committed `main` & `deployment/render` + live HTTP); 5 staged UI screenshots privacy-cleared |
@@ -363,7 +363,7 @@ $
 | `experience` | Section 9 Experience | `ServiceNow Virtual Intern` (`ServiceNow` / `ServiceNow University` / `AICTE` / `SmartBridge`, May 2026), clearly labeled as a virtual internship/training program | None (or `#experience`) | Owner-confirmed |
 | `education` | Section 10 Education | `B.Tech in Computer Science Engineering (Cybersecurity and Digital Forensics)`, `Vellore Institute of Technology, Bhopal`, `Sep 2024 – 2028` | None (or `#education`) | Owner-confirmed |
 | `certifications` | Section 11 Certifications | Concise inventory of verified credential titles, issuers, and issue dates (no raw credential IDs, NPTEL roll numbers, or Vityarthi/MATLAB; detailed verification links on `/credentials`) | `/credentials` | Owner-confirmed (Batch 6.3.2) |
-| `resume` | Section 12 Resume Inventory | Resume filename, last-updated date (from future approved PDF), and accessible view/download action | `/Tanmay_Bhatnagar_Resume.pdf` | Pending delivery & integrity check of sanitized PDF |
+| `resume` | Section 12 Resume Inventory | Resume filename, last-updated date (December 5, 2026), and accessible view/download action | `/Tanmay_Bhatnagar_Resume.pdf` | Pending delivery & integrity check of sanitized PDF |
 | `github` | Section 13 Contact Inventory | Verified GitHub URL and link action | `https://github.com/Tanmay-Bhatnagar22` | Confirmed |
 | `linkedin` | Section 13 Contact Inventory | Verified LinkedIn URL and link action | `https://www.linkedin.com/in/tanmay-bhatnagar-vit` | Confirmed |
 | `contact` | Section 13 Contact Inventory | `tanmaybhatnagar760@gmail.com`, GitHub, and LinkedIn links | None (or `#contact`) | Owner-confirmed |
@@ -386,7 +386,7 @@ No original staged assets may be moved, deleted, renamed, redacted, or modified.
 | Explainable Autism Detection | Repo: `frontend/src/assets/synthetic-facial-sample.svg` | `synthetic-facial-sample.svg` | SVG | `224x224` | Synthetic geometric face asset (not a project logo; no logo required) | Not used as logo | APPROVED FOR USE (synthetic) | None | Apache-2.0 (`EAD Contributors`) |
 | Resume | `resume/Tanmay_Bhatnagar_Resume.pdf` | `Tanmay_Bhatnagar_Resume.pdf` | PDF | 1 page (`158.7 KB`) | Owner resume; **contains personal phone number on page 1** | Public resume view & download | REQUIRES SANITIZATION | Redact phone number; keep selectable text | Owner |
 | Certifications (9 PDFs) | `certifications/*.pdf` | 9 PDFs | PDF | `68.8 KB – 3.1 MB` | Original certificates (NPTEL PDFs include photo & Roll No) | Internal verification only | EXCLUDED (do not publish PDFs) | Not applicable | Issuers / Owner |
-| Global SEO / Social | To be designed in `DESIGN.md` | Pending | PNG/WebP | `1200x630` | Open Graph preview image (if required) | Social/link unfurl metadata | PENDING | 1200x630 PNG/WebP, Midnight Terminal palette | Owner |
+| Global SEO / Social | Optional preview | Deferred | PNG/WebP | `1200x630` | Open Graph preview image (if required) | Social/link unfurl metadata | PENDING | 1200x630 PNG/WebP, Midnight Terminal palette | Owner |
 
 ### 15.2 Staged Application Screenshot Inventory (`41` Staged Images Total: `38` Screenshots + `3` Logos)
 
@@ -451,22 +451,13 @@ No original staged assets may be moved, deleted, renamed, redacted, or modified.
 
 ---
 
-## 17. Remaining Production Release Requirements and Implementation Checks
+## 17. Deployed content
 
-All owner content decisions (website copy, ServiceNow placement under both Experience and Certifications, exclusion of raw credential IDs/NPTEL roll numbers, and screenshot sanitization scope) are resolved.
+The four published projects are TraceLens, Nexis, Aesora and Explainable Autism Detection. The last remains a research prototype with simulated inference. Its Phase 8 browser walkthrough passed after a Render cold start.
 
-### 17.1 Asset Preparation Checks (During Implementation; Do Not Block Architecture or Design)
+The six public records in `src/data/credentials.ts` cover Oracle AI Database SQL, Oracle Java Foundations, Google Cybersecurity, The Bits and Bytes of Computer Networking, Cybersecurity Fundamentals and the ServiceNow Virtual Internship Program. ServiceNow represents training, not employment. Five entries have verification links. The three NPTEL entries remain excluded. Historical retention of sanitized images grants no publication approval for the website.
 
-1. **Selected Screenshot Sanitization:** Sanitize only copies of selected CLI/history screenshots during the asset preparation and implementation phase to remove local Windows user paths, preserving original staged assets in `../Portfolio-Assets/` unchanged.
-
-### 17.2 Production Release Requirements (Required Before `v1.0.0` Deployment)
-
-1. **Updated Public Resume PDF:** Owner must supply the updated `Tanmay_Bhatnagar_Resume.pdf` (personal phone number removed); verify PDF integrity/readability and record the last-updated date from the approved PDF.
-2. **All Mandatory Sections Verified:** Hero, About, Selected Projects, Experience, Education, Certifications, Resume, and Contact must have zero `PENDING` or `REQUIRES SANITIZATION` items in production-bound assets.
-3. **Full Browser Verification for EAD Live Demo:** Verify the complete `https://explainable-autism-detection.onrender.com` browser workflow (beyond the HTTP `200` `/api/models/status` check) if linking it as a live demonstration.
-4. **Portfolio Implementation Skills (Non-Blocker):** Update Astro and TypeScript skill attribution once supported by actual Portfolio implementation evidence (omission is not a production release blocker).
-
----
+The owner approved the sanitized resume, 17 screenshots and three logos. Production artifact privacy checks and the owner’s public asset review passed. Staging notes below and earlier source-review records refer to originals. Preserve them outside the repository.
 
 ## 18. Content Readiness Checklist
 
@@ -478,8 +469,8 @@ All owner content decisions (website copy, ServiceNow placement under both Exper
 - [x] Explainable Autism Detection `/api/models/status` endpoint verified (`HTTP 200`, `mode: "mock"`) and 5 staged UI screenshots privacy-cleared.
 - [x] Updated `Tanmay_Bhatnagar_Resume.pdf` (phone number removed) supplied, integrity-verified (`142,846` bytes, `1` page, SHA-256 `7e2a95f6f443b8d697630acac9d601ac1e799f9ada646a70ff7da0bac90c1f39`), visually reviewed by owner, and `lastUpdated` (`December 5, 2026`) recorded (2026-12-05).
 - [x] Copies of selected `TraceLens`, `Nexis`, and `Aesora` screenshots sanitized during asset preparation/implementation (originals preserved unchanged); all `17` sanitized screenshots and `3` logos owner-approved for public portfolio use (2026-12-05).
-- [ ] Full browser workflow verified for `https://explainable-autism-detection.onrender.com` (if linked live).
-- [ ] Zero `PENDING` markers, `TODO`s, or placeholders remain in production-bound content files.
+- [x] Full browser workflow verified for `https://explainable-autism-detection.onrender.com` (if linked live).
+- [x] Production artifact passed the public content privacy and placeholder checks.
 
 ---
 

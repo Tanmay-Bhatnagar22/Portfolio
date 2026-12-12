@@ -6,40 +6,37 @@
 |---|---|
 | Project Name | Portfolio (`v1.0.0`) |
 | Document Type | Central Implementation Roadmap & Task Tracker (`TASKS.md`) |
-| Status | `Approved — Active Implementation Roadmap` |
+| Status | Deployed December 11, 2026 · Maintenance · Formal acceptance complete with owner-approved exceptions |
 | Portfolio Owner | Tanmay Bhatnagar |
-| Target Launch Date | December 6, 2026 |
-| Current Phase | Phase 8 Complete (Next: Phase 9 — CI/CD and Deployment; Phase 8 Git checkpoint pending owner authorization) |
-| Phase 8 Progress | `5 of 5` mandatory tasks completed (`100%`; Phase 8 Complete; Completed phases: `8 / 10`; Overall: `52 / 60` mandatory tasks, `86.67%`, `8` remaining) |
-| Authoritative Specs | `PRD.md`, `CONTENT.md`, `DESIGN.md`, `ARCHITECTURE.md`, `SECURITY.md`, `AGENTS.md` |
+| Original launch target | December 6, 2026 |
+| Accepted progress | 60/60 mandatory tasks (100%), 10/10 phases complete |
+| Owner acceptance | December 12, 2026 · Includes the production browser walkthrough and final closure report |
 
-### Current Repository & Environment State
+### Release record
 
-- Phases 1–8 implementation, local security/privacy/SEO verification, accessibility/Lighthouse corrections, and full regression testing are complete (`238` executed automated tests, all passing: `34` unit across `8` files, `9` integration across `3` files, `195` E2E across `10` spec files and `7` Chromium viewport profiles with `106` intentional skips out of `301` discovered, `0` failures, `0` flaky/timeouts/retries; `14/14` CSP enforcement tests included in the `195` E2E passes; `85` files type-checked with `0` errors/warnings/hints; `49/49` owner-confirmed manual accessibility checks; corrected-artifact Lighthouse scores reported by owner; `npm audit --audit-level=high` exited `0` with `0` critical/high/low and `4` moderate build-time `css-what` entries; EAD live demo workflow verified on `https://explainable-autism-detection.onrender.com` after initial Render `503` cold-start; `12` static HTML pages / `129` files / `9,029,225` bytes / manifest SHA-256 `58f6c451efcf7fe2fb07f3b07b6ed33f97d502fee66d8e92859623af336cc171` in fail-safe preview `noindex` mode).
-- Local Git repository on branch `main` is at commit `a1b8cd5431daf772cc533e27e9f9fbcf865ef51e` (`0/0` ahead/behind `origin/main`), with verified Phase 8 modifications (`9` tracked files + `public/favicon.ico`) in the working tree awaiting owner-authorized Git checkpoint.
-- External original asset staging directory (`../Portfolio-Assets/`) remains outside the repository and untouched.
+The owner reports deployment of `c2a809f1e9b1b7ad6842534acfa42b64dbc47369` on December 11. See [architecture](ARCHITECTURE.md) for artifact identity and [security](SECURITY.md) for the audit scope. Entries for Phases 1–8 describe historical checkpoints. Their preview measurements, then-open dependencies and local file counts apply only to those checkpoints.
 
 ---
 
 ## 2. Task Tracking Conventions
 
 - **Task IDs:** `P<phase>-T<number>` (e.g., `P1-T01`, `P2-T01`, `P6-T03`).
-- **Statuses:** `Pending` | `In progress` | `Blocked` | `Complete` | `Deferred`.
+- **Statuses:** `Pending` | `In progress` | `Blocked` | `Complete` | `Accepted with exceptions` | `Deferred`.
 - **Classifications:**
   - `[Mandatory]` — Required for `v1.0.0` implementation.
   - `[Release Blocker]` — Mandatory pre-deployment gate; production launch cannot proceed while unresolved.
   - `[Owner-Dependent]` — Requires explicit owner input, asset delivery, or authorization.
   - `[Optional / Deferred]` — Tracked separately in Section 7; excluded from `v1.0.0` release gating.
-- **Verification Commands:** Commands referencing `package.json` scripts (e.g., `npm run check`, `npm run test:unit`, `npm run build`) are **proposed commands** requiring confirmation during Phase 2 foundation setup (`P2-T04`).
+- **Verification commands** are defined in `package.json` and the workflows.
 - **Completion Rule:** A task may be marked `Complete` only when its acceptance criteria are met, required verification is executed, evidence is recorded, and required owner approvals are obtained.
 
 ---
 
 ## 3. Progress Summary
 
-> **Note:** Progress below tracks completed mandatory tasks versus total mandatory tasks. Task counts reflect discrete tracking units, not uniform engineering effort.
+> **Note:** Counts include tasks accepted under explicit owner exceptions. The original criteria below remain the technical baseline. Acceptance does not establish that every target was measured or met.
 
-| Phase | Name | Mandatory Complete / Total | Status |
+| Phase | Name | Mandatory Accepted / Total | Status |
 |---|---|---|---|
 | Phase 1 | Planning and Documentation | 9 / 9 (100%) | Complete |
 | Phase 2 | Project Foundation | 7 / 7 (100%) | Complete |
@@ -49,9 +46,9 @@
 | Phase 6 | Interactive Terminal | 5 / 5 (100%) | Complete |
 | Phase 7 | Security, Privacy and SEO | 5 / 5 (100%) | Complete |
 | Phase 8 | Testing and Quality Assurance | 5 / 5 (100%) | Complete |
-| Phase 9 | CI/CD and Deployment | 0 / 4 | Pending |
-| Phase 10 | Production Verification and Closure | 0 / 4 | Pending |
-| **Total** | **All Phases (`v1.0.0`)** | **52 / 60 (86.67%; 8 remaining; 8 / 10 phases complete)** | **In progress** |
+| Phase 9 | CI/CD and Deployment | 4 / 4 (100%) | Complete |
+| Phase 10 | Production Verification and Closure | 4/4 (100%) | Complete with exceptions |
+| **Total** | **All Phases (`v1.0.0`)** | **60/60 (100%, 10/10 phases complete)** | **Maintenance** |
 
 ---
 
@@ -287,17 +284,17 @@
   - **Evidence / Blockers:** Implemented `src/pages/404.astro` and applied Batch 4.2 refinements (`loading="lazy"` on below-the-fold `TraceLensShowcase`, removed `Case study (Phase 5)` and `Phase 6` dev labels, moved `<noscript>` mobile nav below the `56px` header bar for `320px` zero-overflow). Live Cloudflare Pages HTTP `404` status and full WCAG 2.2 AA / Lighthouse / CLS audits remain tracked in Phase 8 and Phase 10. Zero blockers.
 
 - **Owner Revision — Batch 4.4 (`Hybrid Multi-Page Architecture, Functional Terminal, Audited Skills & Certificate Previews`)**
-  - **Status:** `Implemented — Pending Owner Review`
+  - **Historical status** — Implemented, later included in production.
   - **Scope:** Implemented macOS-inspired interactive React terminal (`InteractiveTerminal.tsx` + `src/lib/terminal/*`, `client:idle`, 15 mandatory + safe shell commands, SSR initial `whoami` & `ls projects/`, `sessionStorage` bounded history, `Tab` non-trap), dedicated static routes (`/about`, `/projects`, `/skills`, `/experience`, `/credentials`, `/contact`) with `aria-current="page"`, expanded About (`ABOUT_CONTENT`), audited skills (`src/data/background.ts`), Experience `View Internship Certificate` link, and out-of-repo sanitized certificate previews (`scratch/p4-4-cert-review.html`).
   - **Blockers:** Sanitized certificate image previews await explicit owner approval before copying into `src/assets/credentials/`. Individual `/projects/<slug>` case study routes remain Phase 5.
 
 - **Owner Revision — Batch 4.4.1 (`Curated Skills & Equal-Sized Project Cards`)**
-  - **Status:** `Implemented — Pending Owner Review`
+  - **Historical status** — Implemented, later included in production.
   - **Scope:** Curated `SKILL_GROUPS` across all 5 categories (removing routine supporting dependencies from general Skills while preserving them in project records; omitted `PyExifTool` due to lack of project evidence since TraceLens uses `piexif`), replaced `Full Skill Matrix` with `View Technical Skills`, aligned homepage/Skills page/terminal `skills` command, standardized `ProjectCard.astro` with full-height flex-column layout, bottom-aligned action bar (`mt-auto`), `16:10` `object-contain` screenshot container, and restored `loading="lazy"` on below-the-fold project previews with reliable Playwright decode verification.
   - **Blockers:** Same as Batch 4.4 (certificate previews awaiting owner approval; `/projects/<slug>` case studies in Phase 5).
 
 - **Owner Revision — Batch 4.4.2 (`Technical Skills Card Alignment`)**
-  - **Status:** `Implemented — Pending Owner Review`
+  - **Historical status** — Implemented, later included in production.
   - **Scope:** Replaced `items-start` on `#skills` ([Skills.astro](src/components/sections/Skills.astro)) and `/skills` ([skills.astro](src/pages/skills.astro)) with a 6-column desktop (`3+2`: `lg:col-span-2` on row 1, `lg:col-span-3` on row 2), 2-column tablet (`2+2+1`: `md:col-span-1` on cards 1–4, `md:col-span-2` on card 5), and single-column mobile grid using `items-stretch` and `h-full` with zero hardcoded heights or content changes.
   - **Blockers:** Same as Batch 4.4 (certificate previews awaiting owner approval; `/projects/<slug>` case studies in Phase 5).
 
@@ -356,39 +353,39 @@
 - **Owner Revision — Batch 5.2 (`UI, Iconography, Credential Scope & Interaction Refinements`)**
   - **Status:** `Complete`
   - **Scope:** Reduced public credentials from `9` to `6` (removing the 3 NPTEL records and `src/assets/credentials/nptel-*.png` implementation copies while retaining 5 verification URLs and all 9 private PDFs in `../Portfolio-Assets/`); fixed homepage `About` spacing and removed `Engineering Philosophy` (`src/pages/about.astro`, `src/data/profile.ts`, `src/data/types.ts`, `src/data/validate.ts`); repaired `Back to top` by moving `#top` from sticky `<header>` to document root in `BaseLayout.astro`; removed `Midnight Terminal · Technical Editorial` from `Footer.astro`; aligned mobile `TraceLensShowcase.astro` to image-first order; removed visible screenshot dimension labels in `ScreenshotGallery.astro`; made certificate preview images clickable `<button>` triggers with body scroll lock and double-click guard in `CertificateDialog.astro` and `ScreenshotDialog.astro`; updated `Verify` intro text to `#7AA2F7`; redesigned `Contact.astro` (`Get in touch` structured rows + `Copy Email` via Clipboard API, zero forms/Formspree) and `/contact`; added `src/components/ui/Icons.astro` inline SVG iconography and CSS motion tokens + `@view-transition` + `prefers-reduced-motion: reduce` support; reconciled `PRD.md`, `CONTENT.md`, `DESIGN.md`, `ARCHITECTURE.md`, `SECURITY.md`, `AGENTS.md`, and `README.md`.
-  - **Tracker Note:** Original mandatory baseline denominator remains `37/60` (`61.67%`; `5/10` phases complete). Phase 6 formal closure, Phase 7, and Phase 8 remain pending.
+  - **Historical checkpoint** — The mandatory task count was `37/60` (`61.67%`; `5/10` phases complete). Phases 6–8 followed this checkpoint.
 
 - **Owner Revision — Batch 5.3 (`Final Visual and Interaction Polish`)**
   - **Status:** `Complete`
   - **Scope:** Corrected homepage `Experience.astro` heading/action spacing (`>= 20px`); centered `InteractiveTerminal.tsx` title via 3-column grid and stabilized terminal height across `clear`, short commands, and long scrollable output; updated `--radius-control` to `8px`; updated TraceLens release destination to `https://github.com/Tanmay-Bhatnagar22/TraceLens/releases` (`View Releases`); simplified `Footer.astro` to owner attribution and `Back to top`; refined `about.astro` `What I Build` to `Selected Work` editorial rows; made project screenshots clickable and zoomable (`100%`/`150%`/`200%` + double-click toggle + keyboard controls) in `ScreenshotGallery.astro` and `ScreenshotDialog.astro` with full-width gallery layout and compact `#explore` repository note; and switched Aesora `Audit status` and EAD `Current development scope` / `Academic Research Prototype` disclosures to neutral styling aligning secondary desktop project card screenshots.
-  - **Tracker Note:** Original mandatory baseline denominator remains `37/60` (`61.67%`; `5/10` phases complete). Phase 6 formal closure, Phase 7, and Phase 8 remain pending.
+  - **Historical checkpoint** — The mandatory task count was `37/60` (`61.67%`; `5/10` phases complete). Phases 6–8 followed this checkpoint.
 
 - **Owner Revision — Batch 5.4 (`Final Targeted UI Corrections`)**
   - **Status:** `Complete`
   - **Scope:** Eliminated nested `<dialog>` overflow in `ScreenshotDialog.astro` so 100% zoom fits dynamically inside the bounded viewport and `150%`/`200%` zoom pans inside a single `.screenshot-viewport` with scoped hidden scrollbar chrome; removed `Direct Channels · Static Portfolio` eyebrow from `src/pages/contact.astro`; updated `--radius-control` to `12px` (retaining `6px` for terminal quick-command/inline controls and tech tags, `8px` for cards/dialogs); and switched `ProjectCard.astro` preview `<Picture>` to `loading="eager"` so below-the-fold EAD previews decode reliably on `/projects`.
-  - **Tracker Note:** Original mandatory baseline denominator remains `37/60` (`61.67%`; `5/10` phases complete). Phase 6 formal closure, Phase 7, and Phase 8 remain pending.
+  - **Historical checkpoint** — The mandatory task count was `37/60` (`61.67%`; `5/10` phases complete). Phases 6–8 followed this checkpoint.
 
 - **Owner Revision — Batch 5.5 (`Technical Storytelling and Interactive Case Studies`)**
   - **Status:** `Complete`
   - **Scope:** Implemented interactive component-topology architecture explorers (`ArchitectureDiagram.astro` + `src/data/project-architecture.ts`, 29 nodes across all 4 case studies) using native `<details>`/`<summary>` disclosures and progressive-enhancement jump links; added 12 evidence-backed Engineering Decision Records (`EngineeringDecisions.astro` + `src/data/engineering-decisions.ts`, 3 per project) distinguishing documented choices from objective architectural analysis; and added shared responsive `On This Page` quick navigation (`CaseStudyNavigation.astro` + `src/data/case-study-sections.ts`) with `IntersectionObserver` active-section highlighting and mobile collapsible `<details>`.
   - **Verification:** `npm run check` (`69 files: 0 errors, 0 warnings`), `npm run test:unit` (`23 passed`), `npm run build` (`12` pages), `npm run test:integration` (`5 passed`), `npm run test:e2e` (`119 passed, 42 skipped` across `7` Chromium viewports), `git diff --check` clean; production CSP (`P7-T04`), live EAD workflow (`P8-T05`), and full Lighthouse/WCAG audit (`P8-T04`) remain pending in Phases 7–8.
-  - **Tracker Note:** Original mandatory baseline denominator remains `37/60` (`61.67%`; `5/10` phases complete). Phase 6 formal closure, Phase 7, and Phase 8 remain pending.
+  - **Historical checkpoint** — The mandatory task count was `37/60` (`61.67%`; `5/10` phases complete). Phases 6–8 followed this checkpoint.
 
 - **Owner Revision — Batch 5.6 (`Metadata Privacy Lab` — Final Planned Major Feature for `v1.0.0`)**
   - **Status:** `Complete`
   - **Scope:** Implemented the TraceLens-exclusive educational Metadata Privacy Lab (`MetadataPrivacyLab.astro`, `src/data/metadata-privacy-lab.ts`, `src/lib/metadata-privacy-lab.ts`) on `/projects/tracelens#metadata-privacy-lab` with three synthetic samples (`Image`, `Document`, `Audio`), expandable `<details>` field explanations, derived counters (`Example fields`, `Sensitive fields remaining`, `Fields removed`), idempotent `Simulate sanitization` and `Reset example` actions, accessible `role="status"` completion feedback, safe focus handoff, `<noscript>` static educational fallback, and TraceLens-only `CaseStudyNavigation` entry. Reconciled Batch 5.5 `TASKS.md` tracking, `NEXIS-03` persistence wording, and `batch-5-4.spec.ts` unused `vpWidth` hint. Engineering Notes, Engineering Journal, blogs, command palettes, and contact forms remain excluded.
-  - **Tracker Note:** Original mandatory baseline denominator remains `37/60` (`61.67%`; `5/10` phases complete). Phase 6 formal closure, Phase 7, and Phase 8 remain pending.
+  - **Historical checkpoint** — The mandatory task count was `37/60` (`61.67%`; `5/10` phases complete). Phases 6–8 followed this checkpoint.
 
 - **Owner Revision — Batch 5.7 (`Consolidated Phase 5 Verification, Feature Freeze & Git Checkpoint Preparation`)**
-  - **Status:** `Complete — Ready for Owner Acceptance and Separately Authorized Git Checkpoint`
+  - **Historical status** — Phase 5 checkpoint recorded in Git.
   - **Scope:** Consolidated audit of Batches 5.1–5.6: verified `main` at `629c6c5c51acfa1ae5c72c7910e0ddf84108b6b4` with `0` staged changes, `42` tracked modifications (`3` approved NPTEL PNG deletions, `39` modified files), and `23` untracked files (`5,261` lines, `209,932` bytes; `0` BOM/CRLF/trailing-whitespace/conflict defects); verified all `35` retained protected assets (`17` screenshots, `3` logos, `6` cert previews, `6` WOFF2, `2` OFL, `1` resume PDF) plus `package.json` and `package-lock.json` hashes unchanged; audited `Icons.astro` SVG provenance (custom/hand-authored inline SVGs + GitHub/LinkedIn marks; third-party attribution verification recommended before release if any paths were adapted), `dist/` (`12` HTML pages, `718,458` B HTML, `8,923,113` B total, `0` leaks), CSP compatibility inventory, and `42` justified `Desktop Chromium`-scoped E2E skips.
-  - **Feature Freeze:** `Portfolio v1.0.0` feature scope is frozen after Batches 5.1–5.6; pre-release changes are restricted to verified defects, security/accessibility/content/performance fixes, documentation corrections, and remaining mandatory roadmap tasks (`Phases 6–10`). Website is not production-ready and has not been deployed.
-  - **Tracker Note:** Original mandatory baseline denominator remains `37/60` (`61.67%`; `5/10` phases complete). Phase 6 formal closure, Phase 7, and Phase 8 remain pending. No `git add`, `git commit`, `git push`, or deployment occurred.
+  - **Feature Freeze:** `Portfolio v1.0.0` feature scope is frozen after Batches 5.1–5.6; pre-release changes are restricted to verified defects, security/accessibility/content/performance fixes, documentation corrections, and remaining mandatory roadmap tasks (`Phases 6–10`). Deployment followed in Phase 9.
+  - **Historical checkpoint** — The mandatory task count was `37/60` (`61.67%`; `5/10` phases complete). Phases 6–8 followed this checkpoint. No `git add`, `git commit`, `git push`, or deployment occurred.
 
 - **Owner Revision — Batch 5.8 (`Final Owner Acceptance Corrections`)**
-  - **Status:** `Complete — Pending Owner Visual Review`
+  - **Historical status** — Included in the subsequent release.
   - **Scope:** Addressed three owner-reported discrepancies within frozen feature scope: (1) replaced grouped expandable architecture cards in `ArchitectureDiagram.astro` with project-specific connected component diagrams (HTML/CSS Grid + static SVG connectors with directional arrowheads and trust boundaries), direct `<button>` node selection (`aria-pressed`), a single shared component-inspection panel, and `<noscript>` fallback disclosures across all 29 nodes; (2) separated `CaseStudyNavigation.astro` from `CaseStudyMeta.astro` into an independent sticky left-side `ON THIS PAGE` borderless editorial navigator at `>= 1280px` (`xl:`) while preserving full-width screenshot galleries and compact `<details>` navigation below `1280px`; (3) removed the duplicate standalone owner name from `Footer.astro`, retaining only `© 2026 Tanmay Bhatnagar` and `Back to top`; and investigated blank screenshot previews (confirmed caused by `loading="lazy"` on below-the-fold screenshots when full-page captures run without prior scrolling).
-  - **Tracker Note:** Original mandatory baseline denominator remains `37/60` (`61.67%`; `5/10` phases complete). Phase 6 formal closure, Phase 7, and Phase 8 remain pending. Existing staged Phase 5 checkpoint tree preserved; new corrections remain unstaged pending owner visual acceptance.
+  - **Historical checkpoint** — The mandatory task count was `37/60` (`61.67%`; `5/10` phases complete). Phases 6–8 followed this checkpoint. Existing staged Phase 5 checkpoint tree preserved; new corrections remain unstaged pending owner visual acceptance.
 
 ---
 
@@ -525,57 +522,64 @@
 ### Phase 9 — CI/CD and Deployment
 
 - **`P9-T01`: Configure GitHub Actions CI Verification (`.github/workflows/ci.yml`)** `[Mandatory]` `[Release Blocker]`
-  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P8-T01`–`P8-T05`
+  - **Status:** `Complete` | **Priority:** Critical | **Dependencies:** `P8-T01`–`P8-T05`
   - **Scope:** Create `ci.yml` (`pull_request` and `push` to `main`, `permissions: { contents: read }`, zero deploy secrets, SHA-pinned actions) running `npm ci`, `check`, `test:unit`, `build`, `test:integration`, `test:e2e`, `npm audit --audit-level=high`, and `dist/` privacy checks; upload verified `dist/` artifact with separate internal verification metadata (`ARCHITECTURE.md` Section 22.2, `SECURITY.md` Section 19).
   - **Acceptance Criteria:** `ci.yml` passes on `main` and uploads verified `dist/` without exposing internal metadata in `dist/`.
   - **Verification:** Inspect workflow run logs and artifact contents in GitHub Actions.
+  - **Evidence and limits** — CI 48831226353 attempt 1 passed on the deployed SHA. 114 unit + 9 integration + 195 E2E passed (318 total), 106 skipped, zero failures. Build, privacy and audit gates passed.
 
 - **`P9-T02`: Configure Owner-Triggered Deployment Workflow (`.github/workflows/deploy.yml`)** `[Mandatory]` `[Release Blocker]` `[Owner-Dependent]`
-  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P9-T01`
+  - **Status:** `Complete` | **Priority:** Critical | **Dependencies:** `P9-T01`
   - **Scope:** Create `deploy.yml` (`workflow_dispatch`, restricted to `refs/heads/main`, `concurrency: cancel-in-progress: false`, SHA-pinned actions, pinned Wrangler version, least-privilege Cloudflare API token & Account ID in GitHub Secrets) validating repo, `ci.yml` run status, exact commit SHA, artifact identity/integrity, and preview/production separation (`SECURITY.md` Section 19). Disable competing Cloudflare Git auto-build.
   - **Acceptance Criteria:** Only exact CI-verified `main` `dist/` artifact can deploy; untrusted PR artifacts rejected.
   - **Verification:** Workflow configuration audit + Cloudflare Pages Direct Upload config check.
+  - **Evidence and limits** — Reviewed dispatch authorization, isolated tooling and artifact checks. Deployment provenance passed for artifact 16548896079.
 
 - **`P9-T03`: Finalize Public Hostname, Canonical URLs, Sitemap, and Pre-Release Gates** `[Mandatory]` `[Release Blocker]` `[Owner-Dependent]`
-  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P7-T05`, `P9-T01`, `P9-T02`
+  - **Status:** `Complete` | **Priority:** Critical | **Dependencies:** `P7-T05`, `P9-T01`, `P9-T02`
   - **Scope:** Confirm Cloudflare Pages hostname / custom domain; set `PORTFOLIO_BUILD_MODE=production` and `PUBLIC_SITE_URL` in CI for canonical URLs, `dist/sitemap-index.xml`, and `dist/robots.txt`; **trigger a fresh `ci.yml` build and full verification** because `dist/` changes; confirm all mandatory release blockers (Section 6) are cleared.
   - **Acceptance Criteria:** Verified hostname configured; fresh `ci.yml` green on target `main` SHA; all pre-deployment blockers cleared.
   - **Verification:** `ci.yml` run green on final `main` commit SHA.
+  - **Evidence and limits** — Production origin https://tanmaybhatnagar.pages.dev configured for the verified build. Owner checked robots.txt and 11 canonical sitemap URLs.
 
 - **`P9-T04`: Authorize and Deploy Verified Production Artifact** `[Mandatory]` `[Release Blocker]` `[Owner-Dependent]`
-  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P9-T03`
+  - **Status:** `Complete` | **Priority:** Critical | **Dependencies:** `P9-T03`
   - **Scope:** Obtain explicit owner authorization and trigger `deploy.yml` (`workflow_dispatch` on `main`) to upload the exact CI-verified `dist/` artifact to Cloudflare Pages production (`AGENTS.md` Section 12).
   - **Acceptance Criteria:** Wrangler Direct Upload succeeds without rebuilding unchecked artifacts; live deployment active.
   - **Verification:** `deploy.yml` run log + Cloudflare Pages deployment record.
-  - **Blockers:** Explicit owner production deployment authorization.
+  - **Evidence and limits** — Cloudflare Direct Upload succeeded without rebuild. Deployment 4a9b5d35-13f1-4404-a76d-28786a20e138 serves the verified bundle.
 
 ---
 
 ### Phase 10 — Production Verification and Closure
 
 - **`P10-T01`: Verify Live Production Routes, HTTPS, Headers, CSP, and Indexing** `[Mandatory]` `[Release Blocker]`
-  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P9-T04`
+  - **Status:** `Accepted with exceptions` | **Priority:** Critical | **Dependencies:** `P9-T04`
   - **Scope:** Verify live `/`, all 4 `/projects/<slug>` routes (direct access + browser refresh), custom `/404` (HTTP 404), HTTPS, live HTTP security headers (`CSP`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`), zero CSP console errors, production indexing enabled, and preview `noindex` (`PRD.md` `AC-009`, `AC-010`, `SECURITY.md` `SAC-REL-05`–`08`).
   - **Acceptance Criteria:** All routes, HTTPS, headers, enforced CSP, and indexing rules verified on live responses.
   - **Verification:** `curl -I` / HTTP response checks + browser DevTools inspection.
+  - **Evidence and limits** — December 12 HTTPS checks returned 200 for home and all four case studies, with enforcing security headers observed. A missing URL returned the custom 404 with noindex. The owner accepted direct `/404` returning 200 with `noindex, nofollow` (EXC-404-001) and the completed production browser checks. No preview was deployed, so live verification was inapplicable (EXC-PREVIEW-001). Build-level safeguards remain in force. Search indexing is unverified.
 
 - **`P10-T02`: Verify Live Production Functionality and Asset Privacy** `[Mandatory]` `[Release Blocker]`
-  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P10-T01`
+  - **Status:** `Complete` | **Priority:** Critical | **Dependencies:** `P10-T01`
   - **Scope:** Verify live terminal hydration and 19 allowlisted commands, conventional navigation, JS-disabled fallback, `Tanmay_Bhatnagar_Resume.pdf` view & download, external links (`rel="noopener noreferrer"`), 6 public credentials presentation, deployment artifact identity, and public asset privacy spot-check (`SECURITY.md` `SAC-REL-09`–`10`).
   - **Acceptance Criteria:** All functional flows and privacy checks pass on live production URL.
   - **Verification:** Live browser walkthrough + URL spot-check.
+  - **Evidence and limits** — Owner confirmed conventional and mobile navigation, terminal, JS-disabled fallback, resume download, case studies, credential links and public asset privacy. No broken links were found in that walkthrough. Counted on functional acceptance and verified artifact provenance. The record does not enumerate each live command or link attribute.
 
 - **`P10-T03`: Verify Live Production Accessibility and Performance** `[Mandatory]` `[Release Blocker]`
-  - **Status:** `Pending` | **Priority:** Critical | **Dependencies:** `P10-T01`
+  - **Status:** `Accepted with exceptions` | **Priority:** Critical | **Dependencies:** `P10-T01`
   - **Scope:** Run Lighthouse against live production URL (`Perf >= 90`, `A11y >= 95`, `BP >= 95`, `SEO >= 95`, `CLS <= 0.1`) and spot-check keyboard/screen-reader behavior (`PRD.md` `AC-001`, `AC-011`).
   - **Acceptance Criteria:** Live production meets all Lighthouse and WCAG 2.2 AA release criteria.
   - **Verification:** Production Lighthouse report + manual accessibility spot-check.
+  - **Evidence and limits** — Owner confirmed 10/10 accessibility checks. Desktop/mobile scores were 100/99 performance, 100/100 accessibility, 100/100 best practices and 92/92 SEO. The owner accepted SEO below 95 (EXC-SEO-001) and missing production CLS evidence (EXC-CLS-001). CLS ≤ 0.1 was not verified.
 
 - **`P10-T04`: Final `README.md` Updates and Project Closure Report** `[Mandatory]` `[Owner-Dependent]`
-  - **Status:** `Pending` | **Priority:** High | **Dependencies:** `P10-T02`, `P10-T03`
+  - **Status:** `Complete` | **Priority:** High | **Dependencies:** `P10-T02`, `P10-T03`
   - **Scope:** Update `README.md` with verified setup, build/test commands, known limitations, actual testing evidence, live deployment URL, and Cloudflare Pages rollback procedure; produce final project closure report. Do not create a GitHub Release unless separately authorized.
   - **Acceptance Criteria:** `README.md` accurate; closure evidence recorded; `v1.0.0` Definition of Done (`PRD.md` Section 19) satisfied.
   - **Verification:** Document inspection + owner closure sign-off.
+  - **Evidence and limits** — README, licensing and closure report delivered. Implementation is in maintenance. The owner accepted the closure report. Final documentation reconciliation completes Section 19 under the four December 12 decisions in [PRD.md](PRD.md).
 
 ---
 
@@ -584,7 +588,7 @@
 | Specification | Requirement / Criterion IDs | Implementing / Verifying Tasks |
 |---|---|---|
 | **`PRD.md`** | `FR-001`–`FR-010` (13 IA items, 4 projects, TraceLens prominence, EAD prototype, shared data, Astro/React/TS/Tailwind) | `P2-T03`, `P3-T01`–`P3-T05`, `P4-T01`–`P4-T07`, `P5-T01`–`P5-T06`, `P6-T01` |
-| **`PRD.md`** | `TERM-001`–`TERM-014` (Option A, initial output, 15 commands, history, non-trapping Tab, reduced motion, security) | `P4-T03`, `P6-T01`–`P6-T05`, `P8-T03`, `P10-T02` |
+| **`PRD.md`** | `TERM-001`–`TERM-014` (Option A, initial output, 19 commands, history, non-trapping Tab, reduced motion, security) | `P4-T03`, `P6-T01`–`P6-T05`, `P8-T03`, `P10-T02` |
 | **`PRD.md`** | `DES-001`–`DES-006`, `CONT-001`–`CONT-008` (8 tokens, WOFF2 fonts, no emojis/exclusions, factual content) | `P3-T02`–`P3-T07`, `P4-T01`–`P4-T06`, `P7-T02` |
 | **`PRD.md`** | `NFR-001`–`NFR-008`, `SEC-001`–`SEC-008`, `A11Y-001`–`A11Y-007` | `P4-T01`–`P4-T07`, `P7-T01`–`P7-T05`, `P8-T03`–`P8-T05`, `P10-T01`–`P10-T03` |
 | **`PRD.md`** | `AC-001`–`AC-011` (Lighthouse, nav, terminal, mobile, resume, case studies, links, security, deploy, readiness) | `P8-T01`–`P8-T05`, `P9-T04`, `P10-T01`–`P10-T03` |
@@ -622,7 +626,7 @@
 
 ---
 
-## 7. Schedule, Critical Path, and Risks
+## 7. Historical Schedule, Critical Path, and Risks
 
 > **Schedule Policy:** December 6, 2026 is a **planning target**, not a guarantee. Security, privacy, and mandatory quality gates take precedence over the launch date.
 
@@ -633,7 +637,7 @@
 | **Dec 6, 2026** | Verification & Launch | Complete Phase 7 (Security/SEO), Phase 8 (QA/Audit), Phase 9 (CI/CD & Deploy), Phase 10 (Live Verification & Closure) |
 
 - **Critical Path:** `P1-T08` (Complete) -> `P1-T09` (Complete) -> `P2-T01`–`P2-T07` -> `P3-T01`–`P3-T05` -> Phases 4/5/6 (initial `astro build`) -> iterative Phase 7 (`P7-T01`–`P7-T05`) & Phase 8 (`P8-T01`–`P8-T05`) -> `P9-T01`–`P9-T04` -> `P10-T01`–`P10-T04`.
-- **Owner-Dependent Risks:** Delay in supplying sanitized `Tanmay_Bhatnagar_Resume.pdf` (`P3-T08`), reviewing sanitized screenshots (`P3-T06`), authorizing dependency installs (`P2-T02`), or authorizing production deployment (`P9-T04`).
+- **Historical owner dependencies (resolved)** — Delay in supplying sanitized `Tanmay_Bhatnagar_Resume.pdf` (`P3-T08`), reviewing sanitized screenshots (`P3-T06`), authorizing dependency installs (`P2-T02`), or authorizing production deployment (`P9-T04`).
 
 ---
 
@@ -645,3 +649,9 @@ The following items are explicitly **non-blocking** or **deferred** from `v1.0.0
 - **Optional `1200x630` Open Graph social preview image:** Non-blocking optional enhancement (`CONTENT.md` Section 15.1, `ARCHITECTURE.md` Section 18).
 - **Bundle size guidelines (`~50 KB` JS, `~15 KB` CSS):** Non-blocking optimization targets (`ARCHITECTURE.md` Section 19).
 - **Post-`v1.0.0` PRD enhancements (`OPT-001`–`OPT-004`):** Additional case studies, light mode, custom domain (if outside `$0` constraint), or additional allowlisted terminal commands (`PRD.md` Section 6.3).
+
+## 9. Repository preparation extension
+
+Outside the original 60 tasks, the owner approved MIT for original implementation and technical documentation subject to [exclusions](NOTICE.md). The owner accepted SAN-003, SAN-009 and SAN-010 historical retention. See [security review](SECURITY.md) for the 13-commit baseline and remaining controls.
+
+SAN-012 is closed as a false positive. The repository remains private. Conversion requires a separately authorized final commit and push, passing CI, a fresh secret scan of committed history, verification of Actions settings and explicit owner authorization. After conversion, configure and verify branch protection and recheck public fork workflow settings, permissions, integrations and artifact visibility. Future releases require fresh verification and separate authorization.
